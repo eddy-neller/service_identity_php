@@ -10,7 +10,6 @@ use ApiPlatform\OpenApi\Model;
 use App\Presentation\SendMail\Dto\SendMailInput;
 use App\Presentation\SendMail\State\SendMailProcessor;
 use ArrayObject;
-use Symfony\Component\Serializer\Annotation\Groups;
 
 /**
  * @codeCoverageIgnore
@@ -43,6 +42,7 @@ use Symfony\Component\Serializer\Annotation\Groups;
                 ),
             ),
             input: SendMailInput::class,
+            output: false,
             name: 'send-mail',
             processor: SendMailProcessor::class,
         ),
@@ -50,15 +50,4 @@ use Symfony\Component\Serializer\Annotation\Groups;
 )]
 final class SendMailResource
 {
-    #[Groups(['send_mail:write'])]
-    public string $name;
-
-    #[Groups(['send_mail:write'])]
-    public string $email;
-
-    #[Groups(['send_mail:write'])]
-    public string $subject;
-
-    #[Groups(['send_mail:write'])]
-    public string $message;
 }

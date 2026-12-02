@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace App\Presentation\User\Dto\Account\Me;
 
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use Symfony\Component\Serializer\Annotation\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 final class UserMeAvatarInput
 {
-    #[Groups(['me:write'])]
     #[Assert\NotNull(message: 'Please upload an avatar.')]
     #[Assert\File(
         maxSize: '3M',

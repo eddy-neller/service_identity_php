@@ -110,17 +110,20 @@ ce qu'il reçoit. La classe `#[ApiResource]` ne porte que ses opérations, jamai
   publique. Ne pas factoriser les propriétés communes dans un trait ou une classe parente, cela
   recréerait ce couplage.
 - **Un Presenter par Output**, dans `Presenter/<sous-domaine>/`, méthode `toOutput()`.
-- **Les `#[Groups]` restent obligatoires** : `AutoGroup` pose toujours des groupes dans le contexte,
-  et une propriété sans groupe n'est alors jamais sérialisée — sans erreur. Un seul groupe par
-  Output : `{shortName}:read` (pendant du `{shortName}:write` des Inputs).
-
----
-
-## Sérialisation & groupes
-
-- Convention `snake_case` basée sur `shortName` : `user:read`, `send_mail:write`.
-- Admin-only : groupe `{shortName}:admin` (ajouté dynamiquement par `AdminGroup` si `ROLE_ADMIN`).
-- Ne pas créer de groupes ad-hoc non liés au `shortName`/opération.
+- **Pas de groupes de sérialisation.** Aucun `#[Groups]`, aucun `normalizationContext` /
+  `denormalizationContext` à groupes : le contexte n'en porte pas, donc le sérialiseur
+  (dé)sérialise **toutes les propriétés publiques** du DTO. La classe *est* le contrat.
+  - Corollaire : une propriété publique ajoutée à un Input devient écrivable par le client, ajoutée
+    à un Output, elle part dans la réponse. Un DTO ne porte jamais d'état interne.
+  - Faire varier la forme selon le contexte (opération, rôle, item / collection) = **une autre
+    classe**, jamais un groupe. Une ressource réservée aux admins se protège par `security` sur
+    l'`#[ApiResource]`.
+  - Pourquoi : jusqu'au 2026-12-02, un décorateur `AutoGroup` posait des groupes dérivés du
+    `shortName` et du nom d'opération. Une fois chaque DTO réduit à un seul usage, il ne filtrait
+    plus rien et n'apportait que deux pannes silencieuses : une propriété sans groupe disparaissait
+    de la requête ou de la réponse, et renommer une opération vidait un Input dont le groupe
+    contenait son nom (vécu : `users-register-*` → `users-onboarding-*`, 422 « should not be blank »,
+    vu par la seule suite `api.user`). Ne pas le réintroduire.
 
 ---
 

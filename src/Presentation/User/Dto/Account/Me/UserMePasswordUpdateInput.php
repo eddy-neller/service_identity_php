@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace App\Presentation\User\Dto\Account\Me;
 
-use Symfony\Component\Serializer\Annotation\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 final class UserMePasswordUpdateInput
 {
     #[Assert\NotBlank]
-    #[Groups(groups: ['me:item:write'])]
     public ?string $currentPassword = null;
 
     #[Assert\NotBlank]
@@ -22,6 +20,5 @@ final class UserMePasswordUpdateInput
         'this.newPassword != this.currentPassword',
         message: 'The new password must be different from the current password.'
     )]
-    #[Groups(groups: ['me:item:write'])]
     public ?string $newPassword = null;
 }

@@ -6,7 +6,6 @@ namespace App\Presentation\User\Dto\UserManagement;
 
 use App\Domain\User\ValueObject\Access\RoleSet;
 use App\Domain\User\ValueObject\Lifecycle\UserStatus;
-use Symfony\Component\Serializer\Annotation\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 final class UserPatchInput
@@ -15,7 +14,6 @@ final class UserPatchInput
         new Assert\NotBlank(allowNull: true),
         new Assert\Email(),
     ])]
-    #[Groups(groups: ['user_management:admin'])]
     public ?string $email = null;
 
     #[Assert\Sequentially([
@@ -26,14 +24,12 @@ final class UserPatchInput
             maxMessage: 'The username must be at most {{ limit }} characters long.'
         ),
     ])]
-    #[Groups(groups: ['user_management:admin'])]
     public ?string $username = null;
 
     #[Assert\Regex(
         pattern: '/^(?=.*[()!@#$%^&*_-])(?=.*\d)(?=.*[A-Z]).{8,30}$/',
         message: 'Invalid password.'
     )]
-    #[Groups(groups: ['user_management:admin'])]
     public ?string $password = null;
 
     #[Assert\Length(
@@ -42,7 +38,6 @@ final class UserPatchInput
         minMessage: 'The firstname must be at least {{ limit }} characters long.',
         maxMessage: 'The firstname must be at most {{ limit }} characters long.'
     )]
-    #[Groups(groups: ['user_management:admin'])]
     public ?string $firstname = null;
 
     #[Assert\Length(
@@ -51,7 +46,6 @@ final class UserPatchInput
         minMessage: 'The lastname must be at least {{ limit }} characters long.',
         maxMessage: 'The lastname must be at most {{ limit }} characters long.'
     )]
-    #[Groups(groups: ['user_management:admin'])]
     public ?string $lastname = null;
 
     #[Assert\Choice(
@@ -63,7 +57,6 @@ final class UserPatchInput
         multiple: true,
         message: 'Invalid role.'
     )]
-    #[Groups(groups: ['user_management:admin'])]
     public ?array $roles = null;
 
     #[Assert\Choice(
@@ -74,6 +67,5 @@ final class UserPatchInput
         ],
         message: 'Invalid status.'
     )]
-    #[Groups(groups: ['user_management:admin'])]
     public ?int $status = null;
 }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Presentation\User\Dto\Onboarding;
 
-use Symfony\Component\Serializer\Annotation\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 final class UserRegisterInput
@@ -13,7 +12,6 @@ final class UserRegisterInput
         new Assert\NotBlank(),
         new Assert\Email(),
     ])]
-    #[Groups(groups: ['onboarding:item:write'])]
     public string $email;
 
     #[Assert\Sequentially([
@@ -25,7 +23,6 @@ final class UserRegisterInput
             maxMessage: 'The username must be at most {{ limit }} characters long.'
         ),
     ])]
-    #[Groups(groups: ['onboarding:item:write'])]
     public string $username;
 
     #[Assert\NotBlank]
@@ -33,12 +30,10 @@ final class UserRegisterInput
         pattern: '/^(?=.*[()!@#$%^&*_-])(?=.*\d)(?=.*[A-Z]).{8,30}$/',
         message: 'Invalid password.'
     )]
-    #[Groups(groups: ['onboarding:item:write'])]
     public string $password;
 
     #[Assert\Valid]
     #[Assert\NotBlank]
-    #[Groups(groups: ['onboarding:item:write'])]
     public UserPreferences $preferences;
 
     /* The following attributes exist only for a validation purpose. They will not be serialized. */

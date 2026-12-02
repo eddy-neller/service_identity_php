@@ -6,7 +6,6 @@ namespace App\Presentation\User\Dto\UserManagement;
 
 use App\Domain\User\ValueObject\Access\RoleSet;
 use App\Domain\User\ValueObject\Lifecycle\UserStatus;
-use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 final class UserPostInput
@@ -15,7 +14,6 @@ final class UserPostInput
         new Assert\NotBlank(),
         new Assert\Email(),
     ])]
-    #[Groups(groups: ['user_management:admin'])]
     public string $email;
 
     #[Assert\Sequentially([
@@ -27,7 +25,6 @@ final class UserPostInput
             maxMessage: 'The username must be at most {{ limit }} characters long.'
         ),
     ])]
-    #[Groups(groups: ['user_management:admin'])]
     public string $username;
 
     #[Assert\NotBlank]
@@ -35,7 +32,6 @@ final class UserPostInput
         pattern: '/^(?=.*[()!@#$%^&*_-])(?=.*\d)(?=.*[A-Z]).{8,30}$/',
         message: 'Invalid password.'
     )]
-    #[Groups(groups: ['user_management:admin'])]
     public string $password;
 
     #[Assert\Length(
@@ -44,7 +40,6 @@ final class UserPostInput
         minMessage: 'The firstname must be at least {{ limit }} characters long.',
         maxMessage: 'The firstname must be at most {{ limit }} characters long.'
     )]
-    #[Groups(groups: ['user_management:admin'])]
     public ?string $firstname = null;
 
     #[Assert\Length(
@@ -53,7 +48,6 @@ final class UserPostInput
         minMessage: 'The lastname must be at least {{ limit }} characters long.',
         maxMessage: 'The lastname must be at most {{ limit }} characters long.'
     )]
-    #[Groups(groups: ['user_management:admin'])]
     public ?string $lastname = null;
 
     #[Assert\NotBlank]
@@ -65,7 +59,6 @@ final class UserPostInput
         ],
         multiple: true,
     )]
-    #[Groups(groups: ['user_management:admin'])]
     public array $roles;
 
     #[Assert\NotBlank]
@@ -77,6 +70,5 @@ final class UserPostInput
         ],
         message: 'Invalid status.'
     )]
-    #[Groups(groups: ['user_management:admin'])]
     public int $status;
 }
