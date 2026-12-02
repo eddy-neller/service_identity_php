@@ -121,6 +121,10 @@ toute propriété qui n'en porte aucun, **sans erreur**.
   ni ressource commune) : la réponse admin évolue sans fuir dans `/me` ou dans l'inscription publique.
 - Pas de groupe `{short}:admin` : une ressource réservée aux admins se protège par `security` sur
   l'`#[ApiResource]`, un champ par `#[ApiProperty(security: ...)]`.
+- **Garde-fou** : `AutoGroupCoverageTest` (suite `infra.api_platform`) rejoue le vrai `AutoGroup` sur
+  chaque opération déclarée. Il échoue si une propriété d'Input ou de ressource n'est atteinte par
+  aucun groupe, si une opération renvoie un corps vide, ou si une opération déclare un `output:` autre
+  que `false` (réponse 204).
 - **Un Presenter par ressource**, dans `Presenter/<sous-domaine>/`, méthode `toResource()`.
 
 ### Décision : pas d'Output DTO pour les réponses (2026-12-02)
@@ -198,6 +202,6 @@ dès qu'un Provider/Processor est livré sans test.
 - [ ] Communication avec Application **uniquement** via `CommandBusInterface` / `QueryBusInterface`.
 - [ ] Input HTTP → Input DTO → Command/Query — pas de Domain direct dans les endpoints.
 - [ ] Output Application/Domain → Presenter → Resource API ; pas d'autre `output:` que `false`.
-- [ ] Chaque propriété exposée porte un groupe `{short}:read` / `{short}:write`, jamais un groupe au nom d'une opération.
+- [ ] Chaque propriété exposée porte un groupe `{short}:read` / `{short}:write`, jamais un groupe au nom d'une opération (`AutoGroupCoverageTest`).
 - [ ] Chaque State (Provider/Processor) a son test (garde-fou `StateTestCoverageTest`, suite `pres.state.shared`), conforme aux **conventions de test** (Buses mockés, Resolver/Presenter réels, chemins nominal + erreur).
 - [ ] Validation & sécurité gérées ici, pas dans Application/Infra.

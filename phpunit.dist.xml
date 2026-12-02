@@ -35,6 +35,7 @@
 
         <testsuite name="infra.api_platform">
             <directory>tests/Infrastructure/Unit/ApiPlatform</directory>
+            <directory>tests/Infrastructure/Integration/ApiPlatform</directory>
         </testsuite>
         <testsuite name="infra.adapter.hasher">
             <directory>tests/Infrastructure/Integration/Adapter/Hasher</directory>

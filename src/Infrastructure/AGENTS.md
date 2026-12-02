@@ -356,8 +356,8 @@ Deux périmètres, jamais mélangés :
   `infra.symfony.security`, `infra.symfony.service.notification`.
 - **`tests/Infrastructure/Integration/`** — `KernelTestCase` : ce qu'on ne peut vérifier qu'avec le vrai
   Doctrine ou le vrai conteneur (requêtes DQL, mappers, outbox/ledger, câblage Messenger et bindings de
-  Ports). Suites : `infra.adapter.hasher`, `infra.persist`, `infra.symfony.messenger.cqrs`,
-  `infra.symfony.messenger.event`.
+  Ports). Suites : `infra.adapter.hasher`, `infra.api_platform`, `infra.persist`,
+  `infra.symfony.messenger.cqrs`, `infra.symfony.messenger.event`.
 
 > Règle : si un test a besoin du kernel, il n'a rien à faire dans `Unit/`. Inversement, un test qui boote
 > le kernel sans jamais s'en servir doit passer en `TestCase`.

@@ -279,7 +279,7 @@ Règles :
 | `appli.shared` | `tests/Application/Unit/Shared` | non |
 | `domain.shared` | `tests/Domain/SharedKernel/Unit` | non |
 | `domain.user` | `tests/Domain/User/Unit` | non |
-| `infra.api_platform` | `tests/Infrastructure/Unit/ApiPlatform` | non |
+| `infra.api_platform` | `tests/Infrastructure/Unit/ApiPlatform`, `tests/Infrastructure/Integration/ApiPlatform` | non |
 | `infra.adapter.hasher` | `tests/Infrastructure/Integration/Adapter/Hasher` | non |
 | `infra.adapter.storage` | `tests/Infrastructure/Unit/Adapter/Storage` | non |
 | `infra.adapter.token` | `tests/Infrastructure/Unit/Adapter/Token` | non |
