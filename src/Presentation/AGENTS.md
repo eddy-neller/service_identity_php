@@ -129,6 +129,17 @@ toute propriété qui n'en porte aucun, **sans erreur**.
 
 ### Décision : pas d'Output DTO pour les réponses (2026-12-02)
 
+C'est le patron que recommande la documentation d'API Platform 4, **« DTO as a Resource »**
+(*Using Data Transfer Objects*) : la classe marquée `#[ApiResource]` **est** le DTO, et devient le
+contrat de l'API. Les *General Design Considerations* la décrivent comme un POPO qui porte la **forme
+publique** de l'endpoint (approche *design-first*), sans lien avec la persistance, hydratée par un
+**state provider** et lue par un **state processor**, et dont API Platform tire la documentation
+OpenAPI. C'est déjà ce qui découple ici le contrat HTTP du modèle interne. Les `input:` / `output:` y
+sont des options pour une opération qui s'écarte de cette forme. L'exemple de la doc (`GetCollection`
+avec `output: BookCollection::class`) repose sur `stateOptions` et l'ObjectMapper vers une entité
+Doctrine, ce qui ne correspond à aucun des deux services. Un Output n'est donc pas « la façon propre »
+de contrôler ce qui sort : les groupes de la ressource le font, sans perdre ce que la ressource apporte.
+
 Des Output DTO (`output:` sur chaque opération, un `*Output` par forme, plus aucun groupe) ont été en
 place du commit `e64027d` au retour de ce modèle, puis abandonnés, ici comme dans `service_shop`, dont
 le `src/Presentation/AGENTS.md` détaille l'essai. **Ne pas reproposer cette migration** sans répondre
