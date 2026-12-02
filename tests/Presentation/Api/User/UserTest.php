@@ -1070,6 +1070,61 @@ newPassword: This value should not be blank.',
         );
     }
 
+    /**
+     * Every field of UserPatchInput is optional: if its group stopped matching the
+     * denormalization context, the request would still answer 200 and change nothing.
+     * Asserting the new values is what catches it.
+     */
+    public function testPatchUserByAdminSuccess(): void
+    {
+        $this->testSuccess(
+            Request::METHOD_PATCH,
+            $this->userIri(self::USER_DATA),
+            [
+                'auth_bearer' => self::PLACEHOLDERS['TOKENS']['ADMIN'],
+                'headers' => [
+                    'Content-Type' => 'application/merge-patch+json',
+                ],
+                'json' => [
+                    'firstname' => 'Patched',
+                    'lastname' => 'ByAdmin',
+                ],
+            ],
+            Response::HTTP_OK,
+            [
+                BaseTest::ASSERTION_TYPE['EQUAL'] => [
+                    'firstname' => 'Patched',
+                    'lastname' => 'ByAdmin',
+                ],
+            ],
+        );
+    }
+
+    /**
+     * Email is optional on PATCH (absent = unchanged), but an email that is sent must not be blank.
+     */
+    public function testPatchUserByAdminRejectsBlankEmail(): void
+    {
+        $this->testException(
+            Request::METHOD_PATCH,
+            $this->userIri(self::USER_DATA),
+            [
+                'auth_bearer' => self::PLACEHOLDERS['TOKENS']['ADMIN'],
+                'headers' => [
+                    'Content-Type' => 'application/merge-patch+json',
+                ],
+                'json' => [
+                    'email' => '',
+                ],
+            ],
+            [
+                'class' => ClientExceptionInterface::class,
+                'code' => Response::HTTP_UNPROCESSABLE_ENTITY,
+                'message' => 'email: This value should not be blank.',
+            ],
+        );
+    }
+
     public function testGetMe(): void
     {
         $assertSerialization = [

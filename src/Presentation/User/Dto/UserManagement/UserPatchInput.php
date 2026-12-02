@@ -12,7 +12,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 final class UserPatchInput
 {
     #[Assert\Sequentially([
-        new Assert\NotBlank(),
+        new Assert\NotBlank(allowNull: true),
         new Assert\Email(),
     ])]
     #[Groups(groups: ['user_management:admin'])]
