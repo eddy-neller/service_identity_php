@@ -9,19 +9,19 @@ use ApiPlatform\State\ProviderInterface;
 use App\Application\Shared\CQRS\Query\QueryBusInterface;
 use App\Application\User\UseCase\Query\Account\DisplayUser\DisplayUserQuery;
 use App\Presentation\Shared\State\PresentationErrorCode;
-use App\Presentation\User\Dto\UserManagement\UserOutput;
-use App\Presentation\User\Presenter\UserManagement\UserOutputPresenter;
+use App\Presentation\User\ApiResource\UserManagement\UserManagementResource;
+use App\Presentation\User\Presenter\UserManagement\UserManagementResourcePresenter;
 use LogicException;
 
 final readonly class UserGetProvider implements ProviderInterface
 {
     public function __construct(
         private QueryBusInterface $queryBus,
-        private UserOutputPresenter $presenter,
+        private UserManagementResourcePresenter $presenter,
     ) {
     }
 
-    public function provide(Operation $operation, array $uriVariables = [], array $context = []): UserOutput
+    public function provide(Operation $operation, array $uriVariables = [], array $context = []): UserManagementResource
     {
         $userId = $uriVariables['id'] ?? null;
 
@@ -31,6 +31,6 @@ final readonly class UserGetProvider implements ProviderInterface
 
         $output = $this->queryBus->dispatch(new DisplayUserQuery($userId));
 
-        return $this->presenter->toOutput($output);
+        return $this->presenter->toResource($output);
     }
 }

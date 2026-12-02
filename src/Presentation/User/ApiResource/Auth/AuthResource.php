@@ -7,13 +7,13 @@ namespace App\Presentation\User\ApiResource\Auth;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
-use App\Presentation\User\Dto\Auth\AuthTokensOutput;
 use App\Presentation\User\Dto\Auth\LoginInput;
 use App\Presentation\User\Dto\Auth\LogoutInput;
 use App\Presentation\User\Dto\Auth\RefreshTokenInput;
 use App\Presentation\User\State\Auth\LoginProcessor;
 use App\Presentation\User\State\Auth\LogoutProcessor;
 use App\Presentation\User\State\Auth\RefreshTokenProcessor;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ApiResource(
     shortName: 'Auth',
@@ -24,7 +24,6 @@ use App\Presentation\User\State\Auth\RefreshTokenProcessor;
             openapi: new Model\Operation(summary: 'Authenticate and issue an access and refresh token.'),
             security: "is_granted('PUBLIC_ACCESS')",
             input: LoginInput::class,
-            output: AuthTokensOutput::class,
             name: self::PREFIX_NAME . '-login',
             processor: LoginProcessor::class,
         ),
@@ -34,7 +33,6 @@ use App\Presentation\User\State\Auth\RefreshTokenProcessor;
             openapi: new Model\Operation(summary: 'Rotate a refresh token and issue a new token pair.'),
             security: "is_granted('PUBLIC_ACCESS')",
             input: RefreshTokenInput::class,
-            output: AuthTokensOutput::class,
             name: self::PREFIX_NAME . '-refresh',
             processor: RefreshTokenProcessor::class,
         ),
@@ -54,4 +52,16 @@ use App\Presentation\User\State\Auth\RefreshTokenProcessor;
 final class AuthResource
 {
     private const string PREFIX_NAME = 'users-auth';
+
+    #[Groups(['auth:read'])]
+    public string $accessToken;
+
+    #[Groups(['auth:read'])]
+    public string $refreshToken;
+
+    #[Groups(['auth:read'])]
+    public string $tokenType;
+
+    #[Groups(['auth:read'])]
+    public int $expiresIn;
 }

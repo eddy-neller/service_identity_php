@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace App\Presentation\User\Dto\Account\Me;
 
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 final class UserMePasswordUpdateInput
 {
+    #[Groups(['me:write'])]
     #[Assert\NotBlank]
     public ?string $currentPassword = null;
 
+    #[Groups(['me:write'])]
     #[Assert\NotBlank]
     #[Assert\Regex(
         pattern: '/^(?=.*[()!@#$%^&*_-])(?=.*\d)(?=.*[A-Z]).{8,30}$/',

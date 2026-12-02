@@ -16,19 +16,15 @@ use ApiPlatform\OpenApi\Model\RequestBody;
 use App\Domain\User\ValueObject\Access\RoleSet;
 use App\Infrastructure\Persistence\Doctrine\User\UserEntity as User;
 use App\Presentation\RouteRequirements;
-use App\Presentation\User\Dto\UserManagement\UserAvatarInput;
-use App\Presentation\User\Dto\UserManagement\UserAvatarOutput;
-use App\Presentation\User\Dto\UserManagement\UserListItemOutput;
-use App\Presentation\User\Dto\UserManagement\UserOutput;
 use App\Presentation\User\Dto\UserManagement\UserPatchInput;
 use App\Presentation\User\Dto\UserManagement\UserPostInput;
 use App\Presentation\User\State\UserManagement\UserAdminCollectionProvider;
-use App\Presentation\User\State\UserManagement\UserAvatarProcessor;
 use App\Presentation\User\State\UserManagement\UserDeleteProcessor;
 use App\Presentation\User\State\UserManagement\UserGetProvider;
 use App\Presentation\User\State\UserManagement\UserPatchProcessor;
 use App\Presentation\User\State\UserManagement\UserPostProcessor;
-use ArrayObject;
+use DateTimeImmutable;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ApiResource(
     shortName: 'UserManagement',
@@ -41,7 +37,6 @@ use ArrayObject;
                 description: 'Display a user. This endpoint is accessible only by administrators.',
                 security: [['JWT' => []]]
             ),
-            output: UserOutput::class,
             name: self::PREFIX_NAME . '-get',
             provider: UserGetProvider::class,
         ),
@@ -54,7 +49,6 @@ use ArrayObject;
                 security: [['JWT' => []]]
             ),
             input: UserPatchInput::class,
-            output: UserOutput::class,
             name: self::PREFIX_NAME . '-patch',
             processor: UserPatchProcessor::class,
         ),
@@ -70,35 +64,6 @@ use ArrayObject;
             name: self::PREFIX_NAME . '-delete',
             processor: UserDeleteProcessor::class,
         ),
-        new Post(
-            uriTemplate: '/users/{id}/avatar',
-            inputFormats: ['multipart' => ['multipart/form-data']],
-            requirements: ['id' => RouteRequirements::UUID],
-            openapi: new Model\Operation(
-                summary: 'Upload avatar for a user (admin only)',
-                requestBody: new RequestBody(
-                    content: new ArrayObject([
-                        'multipart/form-data' => [
-                            'schema' => [
-                                'type' => 'object',
-                                'properties' => [
-                                    'avatarFile' => [
-                                        'type' => 'string',
-                                        'format' => 'binary',
-                                        'description' => 'Avatar image (JPEG, PNG or WebP; max 2 MiB; each side between 96 and 512 px)',
-                                    ],
-                                ],
-                            ],
-                        ],
-                    ]),
-                ),
-                security: [['JWT' => []]]
-            ),
-            input: UserAvatarInput::class,
-            output: UserAvatarOutput::class,
-            name: self::PREFIX_NAME . '-avatar',
-            processor: UserAvatarProcessor::class,
-        ),
         new GetCollection(
             uriTemplate: '/users',
             openapi: new Model\Operation(
@@ -107,7 +72,6 @@ use ArrayObject;
                 security: [['JWT' => []]],
             ),
             paginationClientItemsPerPage: true,
-            output: UserListItemOutput::class,
             name: self::PREFIX_NAME . '-col',
             provider: UserAdminCollectionProvider::class,
         ),
@@ -123,7 +87,6 @@ use ArrayObject;
                 security: [['JWT' => []]]
             ),
             input: UserPostInput::class,
-            output: UserOutput::class,
             name: self::PREFIX_NAME . '-create',
             processor: UserPostProcessor::class,
         ),
@@ -135,4 +98,41 @@ use ArrayObject;
 final class UserManagementResource
 {
     private const string PREFIX_NAME = 'users-admin';
+
+    #[Groups(['user_management:read'])]
+    public string $id;
+
+    #[Groups(['user_management:read'])]
+    public ?string $firstname = null;
+
+    #[Groups(['user_management:read'])]
+    public ?string $lastname = null;
+
+    #[Groups(['user_management:read'])]
+    public string $username;
+
+    #[Groups(['user_management:read'])]
+    public string $email;
+
+    /** @var list<string> */
+    #[Groups(['user_management:read'])]
+    public array $roles = [];
+
+    #[Groups(['user_management:read'])]
+    public int $status;
+
+    #[Groups(['user_management:read'])]
+    public ?string $avatarUrl = null;
+
+    #[Groups(['user_management:read'])]
+    public DateTimeImmutable $lastVisit;
+
+    #[Groups(['user_management:item:read'])]
+    public int $nbLogin = 0;
+
+    #[Groups(['user_management:read'])]
+    public DateTimeImmutable $createdAt;
+
+    #[Groups(['user_management:read'])]
+    public DateTimeImmutable $updatedAt;
 }

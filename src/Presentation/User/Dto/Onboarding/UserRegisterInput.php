@@ -4,16 +4,19 @@ declare(strict_types=1);
 
 namespace App\Presentation\User\Dto\Onboarding;
 
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 final class UserRegisterInput
 {
+    #[Groups(['onboarding:write'])]
     #[Assert\Sequentially([
         new Assert\NotBlank(),
         new Assert\Email(),
     ])]
     public string $email;
 
+    #[Groups(['onboarding:write'])]
     #[Assert\Sequentially([
         new Assert\NotBlank(),
         new Assert\Length(
@@ -25,6 +28,7 @@ final class UserRegisterInput
     ])]
     public string $username;
 
+    #[Groups(['onboarding:write'])]
     #[Assert\NotBlank]
     #[Assert\Regex(
         pattern: '/^(?=.*[()!@#$%^&*_-])(?=.*\d)(?=.*[A-Z]).{8,30}$/',
@@ -32,6 +36,7 @@ final class UserRegisterInput
     )]
     public string $password;
 
+    #[Groups(['onboarding:write'])]
     #[Assert\Valid]
     #[Assert\NotBlank]
     public UserPreferences $preferences;

@@ -6,16 +6,19 @@ namespace App\Presentation\User\Dto\UserManagement;
 
 use App\Domain\User\ValueObject\Access\RoleSet;
 use App\Domain\User\ValueObject\Lifecycle\UserStatus;
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 final class UserPatchInput
 {
+    #[Groups(['user_management:write'])]
     #[Assert\Sequentially([
         new Assert\NotBlank(allowNull: true),
         new Assert\Email(),
     ])]
     public ?string $email = null;
 
+    #[Groups(['user_management:write'])]
     #[Assert\Sequentially([
         new Assert\Length(
             min: 2,
@@ -26,12 +29,14 @@ final class UserPatchInput
     ])]
     public ?string $username = null;
 
+    #[Groups(['user_management:write'])]
     #[Assert\Regex(
         pattern: '/^(?=.*[()!@#$%^&*_-])(?=.*\d)(?=.*[A-Z]).{8,30}$/',
         message: 'Invalid password.'
     )]
     public ?string $password = null;
 
+    #[Groups(['user_management:write'])]
     #[Assert\Length(
         min: 2,
         max: 50,
@@ -40,6 +45,7 @@ final class UserPatchInput
     )]
     public ?string $firstname = null;
 
+    #[Groups(['user_management:write'])]
     #[Assert\Length(
         min: 2,
         max: 50,
@@ -48,6 +54,7 @@ final class UserPatchInput
     )]
     public ?string $lastname = null;
 
+    #[Groups(['user_management:write'])]
     #[Assert\Choice(
         choices: [
             RoleSet::ROLE_USER,
@@ -59,6 +66,7 @@ final class UserPatchInput
     )]
     public ?array $roles = null;
 
+    #[Groups(['user_management:write'])]
     #[Assert\Choice(
         choices: [
             UserStatus::INACTIVE,

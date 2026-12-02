@@ -59,6 +59,7 @@
 
     <exclude-pattern>*/DataFixtures/*</exclude-pattern>
     <!-- Ignore Some Classes until phpmd supports method calls on inline new without extra parentheses -->
+    <exclude-pattern>*/AutoGroup.php</exclude-pattern>
     <exclude-pattern>*/Mailer.php</exclude-pattern>
     <exclude-pattern>*/RefreshTokenRepositoryTest.php</exclude-pattern>
 </ruleset>

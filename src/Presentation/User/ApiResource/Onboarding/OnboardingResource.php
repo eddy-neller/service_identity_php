@@ -11,10 +11,11 @@ use ApiPlatform\OpenApi\Model\RequestBody;
 use App\Presentation\User\Dto\Onboarding\UserActivationRequestInput;
 use App\Presentation\User\Dto\Onboarding\UserActivationValidationInput;
 use App\Presentation\User\Dto\Onboarding\UserRegisterInput;
-use App\Presentation\User\Dto\Onboarding\UserRegisterOutput;
 use App\Presentation\User\State\Onboarding\UserActivationRequestProcessor;
 use App\Presentation\User\State\Onboarding\UserActivationValidationProcessor;
 use App\Presentation\User\State\Onboarding\UserRegisterProcessor;
+use DateTimeImmutable;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ApiResource(
     shortName: 'Onboarding',
@@ -30,7 +31,6 @@ use App\Presentation\User\State\Onboarding\UserRegisterProcessor;
                 ),
             ),
             input: UserRegisterInput::class,
-            output: UserRegisterOutput::class,
             name: self::PREFIX_NAME,
             processor: UserRegisterProcessor::class,
         ),
@@ -72,4 +72,41 @@ use App\Presentation\User\State\Onboarding\UserRegisterProcessor;
 final class OnboardingResource
 {
     private const string PREFIX_NAME = 'users-onboarding';
+
+    #[Groups(['onboarding:read'])]
+    public string $id;
+
+    #[Groups(['onboarding:read'])]
+    public ?string $firstname = null;
+
+    #[Groups(['onboarding:read'])]
+    public ?string $lastname = null;
+
+    #[Groups(['onboarding:read'])]
+    public string $username;
+
+    #[Groups(['onboarding:read'])]
+    public string $email;
+
+    /** @var list<string> */
+    #[Groups(['onboarding:read'])]
+    public array $roles = [];
+
+    #[Groups(['onboarding:read'])]
+    public int $status;
+
+    #[Groups(['onboarding:read'])]
+    public ?string $avatarUrl = null;
+
+    #[Groups(['onboarding:read'])]
+    public DateTimeImmutable $lastVisit;
+
+    #[Groups(['onboarding:read'])]
+    public int $nbLogin = 0;
+
+    #[Groups(['onboarding:read'])]
+    public DateTimeImmutable $createdAt;
+
+    #[Groups(['onboarding:read'])]
+    public DateTimeImmutable $updatedAt;
 }

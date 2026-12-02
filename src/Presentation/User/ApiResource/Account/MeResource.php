@@ -7,17 +7,13 @@ namespace App\Presentation\User\ApiResource\Account;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\Patch;
-use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use ApiPlatform\OpenApi\Model\RequestBody;
-use App\Presentation\User\Dto\Account\Me\UserMeAvatarInput;
-use App\Presentation\User\Dto\Account\Me\UserMeAvatarOutput;
-use App\Presentation\User\Dto\Account\Me\UserMeOutput;
 use App\Presentation\User\Dto\Account\Me\UserMePasswordUpdateInput;
-use App\Presentation\User\State\Account\Me\UserMeAvatarProcessor;
 use App\Presentation\User\State\Account\Me\UserMePasswordUpdateProcessor;
 use App\Presentation\User\State\Account\Me\UserMeProvider;
-use ArrayObject;
+use DateTimeImmutable;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ApiResource(
     shortName: 'Me',
@@ -27,37 +23,8 @@ use ArrayObject;
             openapi: new Model\Operation(
                 security: [['JWT' => []]]
             ),
-            output: UserMeOutput::class,
             name: self::PREFIX_NAME,
             provider: UserMeProvider::class,
-        ),
-        new Post(
-            uriTemplate: '/me/avatar',
-            inputFormats: ['multipart' => ['multipart/form-data']],
-            openapi: new Model\Operation(
-                summary: 'Update my avatar image',
-                requestBody: new RequestBody(
-                    content: new ArrayObject([
-                        'multipart/form-data' => [
-                            'schema' => [
-                                'type' => 'object',
-                                'properties' => [
-                                    'avatarFile' => [
-                                        'type' => 'string',
-                                        'format' => 'binary',
-                                        'description' => 'Avatar image (JPEG, PNG or WebP; max 2 MiB; each side between 96 and 512 px)',
-                                    ],
-                                ],
-                            ],
-                        ],
-                    ]),
-                ),
-                security: [['JWT' => []]]
-            ),
-            input: UserMeAvatarInput::class,
-            output: UserMeAvatarOutput::class,
-            name: self::PREFIX_NAME . '-avatar',
-            processor: UserMeAvatarProcessor::class,
         ),
         new Patch(
             uriTemplate: '/me/update-password',
@@ -83,4 +50,41 @@ use ArrayObject;
 final class MeResource
 {
     private const string PREFIX_NAME = 'users-me';
+
+    #[Groups(['me:read'])]
+    public string $id;
+
+    #[Groups(['me:read'])]
+    public ?string $firstname = null;
+
+    #[Groups(['me:read'])]
+    public ?string $lastname = null;
+
+    #[Groups(['me:read'])]
+    public string $username;
+
+    #[Groups(['me:read'])]
+    public string $email;
+
+    /** @var list<string> */
+    #[Groups(['me:read'])]
+    public array $roles = [];
+
+    #[Groups(['me:read'])]
+    public int $status;
+
+    #[Groups(['me:read'])]
+    public ?string $avatarUrl = null;
+
+    #[Groups(['me:read'])]
+    public DateTimeImmutable $lastVisit;
+
+    #[Groups(['me:read'])]
+    public int $nbLogin = 0;
+
+    #[Groups(['me:read'])]
+    public DateTimeImmutable $createdAt;
+
+    #[Groups(['me:read'])]
+    public DateTimeImmutable $updatedAt;
 }

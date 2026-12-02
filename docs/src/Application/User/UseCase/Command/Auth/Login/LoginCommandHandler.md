@@ -144,5 +144,5 @@ Le corps est un `application/problem+json` dont `detail` reprend le message de l
   ce serait perdre des tentatives concurrentes, ou débloquer un compte bloqué entre-temps.
 - L'horodatage passe par `ClockInterface` (testabilité, déterminisme).
 - Le seuil est lu via `ConfigInterface` (`app.security.max_login_attempts`), jamais codé en dur.
-- La forme publique de la réponse est fixée par la Presentation (`AuthTokensOutput`), pas par ce
+- La forme publique de la réponse est fixée par la Presentation (`AuthResource`), pas par ce
   read model.

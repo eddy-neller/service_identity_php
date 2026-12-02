@@ -30,12 +30,12 @@
 
 **Écriture** (POST/PUT/PATCH/DELETE) :
 ```
-HTTP Request → Input DTO (validation) → Processor → Command → CommandBus → Handler → Domain/Ports → Read model → Presenter → Output DTO
+HTTP Request → Input DTO (validation) → Processor → Command → CommandBus → Handler → Domain/Ports → Read model → Presenter → ressource API
 ```
 
 **Lecture** (GET/collection) :
 ```
-HTTP Request → Provider → Query → QueryBus → Handler → Read model → Presenter → Output DTO
+HTTP Request → Provider → Query → QueryBus → Handler → Read model → Presenter → ressource API
 ```
 
 ---
@@ -45,10 +45,10 @@ HTTP Request → Provider → Query → QueryBus → Handler → Read model → 
 ```text
 src/Presentation/
 ├── User/
-│   ├── ApiResource/   # Endpoints API Platform (opérations seulement, aucune propriété exposée)
-│   ├── Dto/           # Contrat HTTP par sous-domaine : *Input (+ validation) et *Output
+│   ├── ApiResource/   # Ressources API Platform : opérations et propriétés de la réponse
+│   ├── Dto/           # Entrées par sous-domaine : *Input (+ validation)
 │   ├── State/         # Processors / Providers (CQRS côté API)
-│   ├── Presenter/     # Read model → Output DTO, un presenter par Output
+│   ├── Presenter/     # Read model → ressource, un presenter par ressource
 │   ├── Security/      # Traits & helpers de sécurité
 │   └── Validator/     # Validateurs personnalisés Symfony
 └── Shared/
@@ -62,7 +62,7 @@ src/Presentation/
 
 - Valider le type de `$data` (ou la présence des `$uriVariables`) et lever `LogicException(PresentationErrorCode::INVALID_INPUT->value)` si incohérent.
 - Construire un `...Command` / `...Query` et dispatcher via les Buses (`CommandBusInterface` / `QueryBusInterface`) — **jamais** d'appel direct à `handle()`.
-- Convertir le read model renvoyé par le Bus en Output DTO via son Presenter (ex. `UserOutputPresenter::toOutput()`).
+- Convertir le read model renvoyé par le Bus en ressource via son Presenter (ex. `UserManagementResourcePresenter::toResource()`).
 - Presentation ne crée ni n'injecte de Handlers.
 - La logique de **rendu** (mapping/formatage) se fait ici (Presenter), **pas** dans un handler Application.
 
@@ -94,36 +94,52 @@ src/Presentation/
 
 ---
 
-## Contrat HTTP : Inputs et Outputs
+## Contrat HTTP : la ressource est la réponse
 
-Le contrat d'un sous-domaine (`Auth`, `Onboarding`, `Account/Me`, `UserManagement`…) vit dans
-`Dto/<sous-domaine>/`, entrées **et** sorties : `*Input` pour ce que le client envoie, `*Output` pour
-ce qu'il reçoit. La classe `#[ApiResource]` ne porte que ses opérations, jamais de propriété exposée.
+La classe `#[ApiResource]` d'un sous-domaine (`Auth`, `Onboarding`, `Account/Me`, `UserManagement`…)
+porte ses opérations **et** les propriétés de sa réponse, pour l'item comme pour la collection. Ce que
+le client envoie vit dans `Dto/<sous-domaine>/*Input`.
 
-- **Un Output par forme distincte, pas un par opération.** Deux opérations d'un même sous-domaine
-  qui renvoient la même forme partagent leur Output (`UserOutput` pour get, post et patch de
-  `UserManagement`). Dès qu'une forme diffère, elle a sa classe : `UserListItemOutput`
-  (collection, sans `nbLogin`) et `UserAvatarOutput` (`avatarUrl` seul) à côté de `UserOutput` ;
-  `UserMeAvatarOutput` à côté de `UserMeOutput`. On ne fait pas varier un Output par des groupes.
-- **Jamais d'Output partagé entre sous-domaines**, même à l'identique : c'est ce qui permet de faire
-  évoluer la réponse admin sans vérifier qu'elle ne fuit pas dans `/me` ou dans l'inscription
-  publique. Ne pas factoriser les propriétés communes dans un trait ou une classe parente, cela
-  recréerait ce couplage.
-- **Un Presenter par Output**, dans `Presenter/<sous-domaine>/`, méthode `toOutput()`.
-- **Pas de groupes de sérialisation.** Aucun `#[Groups]`, aucun `normalizationContext` /
-  `denormalizationContext` à groupes : le contexte n'en porte pas, donc le sérialiseur
-  (dé)sérialise **toutes les propriétés publiques** du DTO. La classe *est* le contrat.
-  - Corollaire : une propriété publique ajoutée à un Input devient écrivable par le client, ajoutée
-    à un Output, elle part dans la réponse. Un DTO ne porte jamais d'état interne.
-  - Faire varier la forme selon le contexte (opération, rôle, item / collection) = **une autre
-    classe**, jamais un groupe. Une ressource réservée aux admins se protège par `security` sur
-    l'`#[ApiResource]`.
-  - Pourquoi : jusqu'au 2026-12-02, un décorateur `AutoGroup` posait des groupes dérivés du
-    `shortName` et du nom d'opération. Une fois chaque DTO réduit à un seul usage, il ne filtrait
-    plus rien et n'apportait que deux pannes silencieuses : une propriété sans groupe disparaissait
-    de la requête ou de la réponse, et renommer une opération vidait un Input dont le groupe
-    contenait son nom (vécu : `users-register-*` → `users-onboarding-*`, 422 « should not be blank »,
-    vu par la seule suite `api.user`). Ne pas le réintroduire.
+### Groupes de sérialisation
+
+`AutoGroup` (`src/Infrastructure/ApiPlatform/Serializer/ContextBuilder/`) pose dans chaque contexte des
+groupes dérivés du `shortName` (en snake_case) et de l'opération : `{short}:read` / `{short}:write`,
+`{short}:item:read` / `{short}:col:read`, et des variantes au nom d'opération. Le sérialiseur ignore
+toute propriété qui n'en porte aucun, **sans erreur**.
+
+- Propriété de ressource : `{short}:read` ; réservée à l'item, `{short}:item:read` (`nbLogin`, absent
+  de la liste admin).
+- Propriété d'Input : `{short}:write`, objets imbriqués compris (`UserPreferences`).
+- **Jamais de groupe au nom d'une opération** (`{short}:item:{operation}`). Renommer l'opération vide
+  alors en silence l'Input ou la réponse — vécu : `users-register-*` → `users-onboarding-*`, 422
+  « should not be blank », vu par la seule suite `api.user`.
+- Une forme propre à **une seule opération** = **une autre ressource** : les avatars renvoient
+  `avatarUrl` seul, donc `POST /users/me/avatar` vit dans `MeAvatarResource` et
+  `POST /users/{id}/avatar` dans `UserAvatarResource`, à côté de `MeResource` et de
+  `UserManagementResource`. Leur `tags` OpenAPI les garde rangés sous `Me` et `UserManagement`.
+- **Pas de propriété partagée entre sous-domaines**, même à l'identique (ni trait, ni classe parente,
+  ni ressource commune) : la réponse admin évolue sans fuir dans `/me` ou dans l'inscription publique.
+- Pas de groupe `{short}:admin` : une ressource réservée aux admins se protège par `security` sur
+  l'`#[ApiResource]`, un champ par `#[ApiProperty(security: ...)]`.
+- **Un Presenter par ressource**, dans `Presenter/<sous-domaine>/`, méthode `toResource()`.
+
+### Décision : pas d'Output DTO pour les réponses (2026-12-02)
+
+Des Output DTO (`output:` sur chaque opération, un `*Output` par forme, plus aucun groupe) ont été en
+place du commit `e64027d` au retour de ce modèle, puis abandonnés, ici comme dans `service_shop`, dont
+le `src/Presentation/AGENTS.md` détaille l'essai. **Ne pas reproposer cette migration** sans répondre
+d'abord à ces points :
+
+- **Sécurité.** `#[ApiProperty(security)]` ne s'applique pas à un Output : un champ réservé aux admins
+  passe dans le code des providers, une fois par opération.
+- **IRI.** API Platform ne sait pas situer un Output : il lui donne une IRI aléatoire
+  (`/.well-known/genid/…`), y compris dans `Location` après une création. Avec la ressource,
+  `POST /users` renvoie `Location: /api/users/{id}`.
+- **Une seule règle pour la pile PHP.** Dans le shop, un Output ne porte aucun `Cache-Tags` : Varnish
+  ne purge plus ce qu'il sert. Ce service n'a plus de cache HTTP, mais le problème reviendrait avec un
+  cache, et les deux services suivent la même règle.
+- **Coût accepté** : l'OpenAPI décrit une seule forme par ressource. Le schéma de la liste admin annonce
+  `nbLogin`, que la réponse ne contient pas — c'était le gain des Outputs.
 
 ---
 
@@ -181,6 +197,7 @@ dès qu'un Provider/Processor est livré sans test.
 - [ ] Aucune dépendance vers les repos / services de `src/Infrastructure/`.
 - [ ] Communication avec Application **uniquement** via `CommandBusInterface` / `QueryBusInterface`.
 - [ ] Input HTTP → Input DTO → Command/Query — pas de Domain direct dans les endpoints.
-- [ ] Output Application/Domain → Presenter → Resource API.
+- [ ] Output Application/Domain → Presenter → Resource API ; pas d'autre `output:` que `false`.
+- [ ] Chaque propriété exposée porte un groupe `{short}:read` / `{short}:write`, jamais un groupe au nom d'une opération.
 - [ ] Chaque State (Provider/Processor) a son test (garde-fou `StateTestCoverageTest`, suite `pres.state.shared`), conforme aux **conventions de test** (Buses mockés, Resolver/Presenter réels, chemins nominal + erreur).
 - [ ] Validation & sécurité gérées ici, pas dans Application/Infra.

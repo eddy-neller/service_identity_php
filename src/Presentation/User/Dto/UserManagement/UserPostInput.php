@@ -6,16 +6,19 @@ namespace App\Presentation\User\Dto\UserManagement;
 
 use App\Domain\User\ValueObject\Access\RoleSet;
 use App\Domain\User\ValueObject\Lifecycle\UserStatus;
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 final class UserPostInput
 {
+    #[Groups(['user_management:write'])]
     #[Assert\Sequentially([
         new Assert\NotBlank(),
         new Assert\Email(),
     ])]
     public string $email;
 
+    #[Groups(['user_management:write'])]
     #[Assert\Sequentially([
         new Assert\NotBlank(),
         new Assert\Length(
@@ -27,6 +30,7 @@ final class UserPostInput
     ])]
     public string $username;
 
+    #[Groups(['user_management:write'])]
     #[Assert\NotBlank]
     #[Assert\Regex(
         pattern: '/^(?=.*[()!@#$%^&*_-])(?=.*\d)(?=.*[A-Z]).{8,30}$/',
@@ -34,6 +38,7 @@ final class UserPostInput
     )]
     public string $password;
 
+    #[Groups(['user_management:write'])]
     #[Assert\Length(
         min: 2,
         max: 50,
@@ -42,6 +47,7 @@ final class UserPostInput
     )]
     public ?string $firstname = null;
 
+    #[Groups(['user_management:write'])]
     #[Assert\Length(
         min: 2,
         max: 50,
@@ -50,6 +56,7 @@ final class UserPostInput
     )]
     public ?string $lastname = null;
 
+    #[Groups(['user_management:write'])]
     #[Assert\NotBlank]
     #[Assert\Choice(
         choices: [
@@ -61,6 +68,7 @@ final class UserPostInput
     )]
     public array $roles;
 
+    #[Groups(['user_management:write'])]
     #[Assert\NotBlank]
     #[Assert\Choice(
         choices: [
