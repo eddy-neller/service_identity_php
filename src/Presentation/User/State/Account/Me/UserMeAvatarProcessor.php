@@ -10,9 +10,9 @@ use App\Application\Shared\CQRS\Command\CommandBusInterface;
 use App\Application\User\UseCase\Command\Account\UpdateAvatar\UpdateAvatarCommand;
 use App\Presentation\Shared\Adapter\SymfonyFileAdapter;
 use App\Presentation\Shared\State\PresentationErrorCode;
-use App\Presentation\User\ApiResource\UserResource;
 use App\Presentation\User\Dto\Account\Me\UserMeAvatarInput;
-use App\Presentation\User\Presenter\UserResourcePresenter;
+use App\Presentation\User\Dto\Account\Me\UserMeOutput;
+use App\Presentation\User\Presenter\Account\Me\UserMeOutputPresenter;
 use App\Presentation\User\Security\UserMeSecurityTrait;
 use LogicException;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -24,11 +24,11 @@ final readonly class UserMeAvatarProcessor implements ProcessorInterface
     public function __construct(
         private Security $security,
         private CommandBusInterface $commandBus,
-        private UserResourcePresenter $userResourcePresenter,
+        private UserMeOutputPresenter $presenter,
     ) {
     }
 
-    public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): UserResource
+    public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): UserMeOutput
     {
         if (!$data instanceof UserMeAvatarInput) {
             throw new LogicException(PresentationErrorCode::INVALID_INPUT->value);
@@ -49,7 +49,7 @@ final readonly class UserMeAvatarProcessor implements ProcessorInterface
 
         $output = $this->commandBus->dispatch($command);
 
-        return $this->userResourcePresenter->toResource($output);
+        return $this->presenter->toOutput($output);
     }
 
     protected function getSecurity(): Security

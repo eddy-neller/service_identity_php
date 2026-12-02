@@ -9,7 +9,7 @@ use App\Application\Shared\CQRS\Command\CommandBusInterface;
 use App\Application\User\ReadModel\AuthTokens;
 use App\Application\User\UseCase\Command\Auth\RefreshToken\RefreshTokenCommand;
 use App\Presentation\User\Dto\Auth\RefreshTokenInput;
-use App\Presentation\User\Presenter\AuthResourcePresenter;
+use App\Presentation\User\Presenter\Auth\AuthTokensOutputPresenter;
 use App\Presentation\User\State\Auth\RefreshTokenProcessor;
 use PHPUnit\Framework\TestCase;
 
@@ -20,7 +20,7 @@ final class RefreshTokenProcessorTest extends TestCase
         $bus = $this->createMock(CommandBusInterface::class);
         $operation = $this->createMock(Operation::class);
         $operation->expects($this->never())->method('getName');
-        $processor = new RefreshTokenProcessor($bus, new AuthResourcePresenter());
+        $processor = new RefreshTokenProcessor($bus, new AuthTokensOutputPresenter());
         $input = new RefreshTokenInput();
         $input->refreshToken = 'refresh';
 

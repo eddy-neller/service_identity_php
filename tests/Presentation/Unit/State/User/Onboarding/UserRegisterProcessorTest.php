@@ -16,10 +16,10 @@ use App\Domain\User\ValueObject\Identity\Username;
 use App\Domain\User\ValueObject\Profile\Preferences;
 use App\Domain\User\ValueObject\Security\HashedPassword;
 use App\Presentation\Shared\State\PresentationErrorCode;
-use App\Presentation\User\ApiResource\UserResource;
 use App\Presentation\User\Dto\Onboarding\UserPreferences;
 use App\Presentation\User\Dto\Onboarding\UserRegisterInput;
-use App\Presentation\User\Presenter\UserResourcePresenter;
+use App\Presentation\User\Dto\Onboarding\UserRegisterOutput;
+use App\Presentation\User\Presenter\Onboarding\UserRegisterOutputPresenter;
 use App\Presentation\User\State\Onboarding\UserRegisterProcessor;
 use DateTimeImmutable;
 use LogicException;
@@ -42,14 +42,14 @@ final class UserRegisterProcessorTest extends TestCase
     {
         $this->commandBus = $this->createMock(CommandBusInterface::class);
         $this->avatarUrlResolver = $this->createMock(AvatarUrlResolverInterface::class);
-        $userResourcePresenter = new UserResourcePresenter($this->avatarUrlResolver);
+        $presenter = new UserRegisterOutputPresenter($this->avatarUrlResolver);
         $this->operation = $this->createMock(Operation::class);
         $this->operation->expects($this->never())
             ->method('getName');
 
         $this->userRegisterProcessor = new UserRegisterProcessor(
             $this->commandBus,
-            $userResourcePresenter,
+            $presenter,
         );
     }
 
@@ -77,7 +77,7 @@ final class UserRegisterProcessorTest extends TestCase
 
         $result = $this->userRegisterProcessor->process($input, $this->operation);
 
-        $this->assertInstanceOf(UserResource::class, $result);
+        $this->assertInstanceOf(UserRegisterOutput::class, $result);
     }
 
     public function testProcessThrowsLogicExceptionForInvalidInput(): void
@@ -137,7 +137,7 @@ final class UserRegisterProcessorTest extends TestCase
 
         $result = $this->userRegisterProcessor->process($input, $this->operation);
 
-        $this->assertInstanceOf(UserResource::class, $result);
+        $this->assertInstanceOf(UserRegisterOutput::class, $result);
     }
 
     private function createValidUserRegisterInput(): UserRegisterInput

@@ -10,9 +10,9 @@ use App\Application\Shared\CQRS\Command\CommandBusInterface;
 use App\Application\User\UseCase\Command\Account\UpdateAvatar\UpdateAvatarCommand;
 use App\Presentation\Shared\Adapter\SymfonyFileAdapter;
 use App\Presentation\Shared\State\PresentationErrorCode;
-use App\Presentation\User\ApiResource\UserResource;
 use App\Presentation\User\Dto\UserManagement\UserAvatarInput;
-use App\Presentation\User\Presenter\UserResourcePresenter;
+use App\Presentation\User\Dto\UserManagement\UserOutput;
+use App\Presentation\User\Presenter\UserManagement\UserOutputPresenter;
 use LogicException;
 
 /**
@@ -22,11 +22,11 @@ final readonly class UserAvatarProcessor implements ProcessorInterface
 {
     public function __construct(
         private CommandBusInterface $commandBus,
-        private UserResourcePresenter $userResourcePresenter,
+        private UserOutputPresenter $presenter,
     ) {
     }
 
-    public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): UserResource
+    public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): UserOutput
     {
         if (!$data instanceof UserAvatarInput) {
             throw new LogicException(PresentationErrorCode::INVALID_INPUT->value);
@@ -51,6 +51,6 @@ final readonly class UserAvatarProcessor implements ProcessorInterface
 
         $output = $this->commandBus->dispatch($command);
 
-        return $this->userResourcePresenter->toResource($output);
+        return $this->presenter->toOutput($output);
     }
 }

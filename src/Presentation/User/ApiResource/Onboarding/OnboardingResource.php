@@ -8,10 +8,10 @@ use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use ApiPlatform\OpenApi\Model\RequestBody;
-use App\Presentation\User\ApiResource\UserResource;
 use App\Presentation\User\Dto\Onboarding\UserActivationRequestInput;
 use App\Presentation\User\Dto\Onboarding\UserActivationValidationInput;
 use App\Presentation\User\Dto\Onboarding\UserRegisterInput;
+use App\Presentation\User\Dto\Onboarding\UserRegisterOutput;
 use App\Presentation\User\State\Onboarding\UserActivationRequestProcessor;
 use App\Presentation\User\State\Onboarding\UserActivationValidationProcessor;
 use App\Presentation\User\State\Onboarding\UserRegisterProcessor;
@@ -30,7 +30,7 @@ use App\Presentation\User\State\Onboarding\UserRegisterProcessor;
                 ),
             ),
             input: UserRegisterInput::class,
-            output: UserResource::class,
+            output: UserRegisterOutput::class,
             name: self::PREFIX_NAME,
             processor: UserRegisterProcessor::class,
         ),
@@ -71,5 +71,5 @@ use App\Presentation\User\State\Onboarding\UserRegisterProcessor;
 )]
 final class OnboardingResource
 {
-    private const string PREFIX_NAME = 'users-register';
+    private const string PREFIX_NAME = 'users-onboarding';
 }

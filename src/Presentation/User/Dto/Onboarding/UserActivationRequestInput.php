@@ -9,7 +9,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 final class UserActivationRequestInput
 {
-    #[Groups(groups: ['onboarding:item:users-register-resend:write'])]
+    #[Groups(groups: ['onboarding:item:users-onboarding-resend:write'])]
     #[Assert\NotBlank]
     #[Assert\Email]
     public string $email;

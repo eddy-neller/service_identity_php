@@ -16,8 +16,9 @@ use ApiPlatform\OpenApi\Model\RequestBody;
 use App\Domain\User\ValueObject\Access\RoleSet;
 use App\Infrastructure\Persistence\Doctrine\User\UserEntity as User;
 use App\Presentation\RouteRequirements;
-use App\Presentation\User\ApiResource\UserResource;
 use App\Presentation\User\Dto\UserManagement\UserAvatarInput;
+use App\Presentation\User\Dto\UserManagement\UserListItemOutput;
+use App\Presentation\User\Dto\UserManagement\UserOutput;
 use App\Presentation\User\Dto\UserManagement\UserPatchInput;
 use App\Presentation\User\Dto\UserManagement\UserPostInput;
 use App\Presentation\User\State\UserManagement\UserAdminCollectionProvider;
@@ -39,7 +40,7 @@ use ArrayObject;
                 description: 'Display a user. This endpoint is accessible only by administrators.',
                 security: [['JWT' => []]]
             ),
-            output: UserResource::class,
+            output: UserOutput::class,
             name: self::PREFIX_NAME . '-get',
             provider: UserGetProvider::class,
         ),
@@ -52,7 +53,7 @@ use ArrayObject;
                 security: [['JWT' => []]]
             ),
             input: UserPatchInput::class,
-            output: UserResource::class,
+            output: UserOutput::class,
             name: self::PREFIX_NAME . '-patch',
             processor: UserPatchProcessor::class,
         ),
@@ -93,7 +94,7 @@ use ArrayObject;
                 security: [['JWT' => []]]
             ),
             input: UserAvatarInput::class,
-            output: UserResource::class,
+            output: UserOutput::class,
             name: self::PREFIX_NAME . '-avatar',
             processor: UserAvatarProcessor::class,
         ),
@@ -105,7 +106,7 @@ use ArrayObject;
                 security: [['JWT' => []]],
             ),
             paginationClientItemsPerPage: true,
-            output: UserResource::class,
+            output: UserListItemOutput::class,
             name: self::PREFIX_NAME . '-col',
             provider: UserAdminCollectionProvider::class,
         ),
@@ -121,7 +122,7 @@ use ArrayObject;
                 security: [['JWT' => []]]
             ),
             input: UserPostInput::class,
-            output: UserResource::class,
+            output: UserOutput::class,
             name: self::PREFIX_NAME . '-create',
             processor: UserPostProcessor::class,
         ),
@@ -133,6 +134,4 @@ use ArrayObject;
 final class UserManagementResource
 {
     private const string PREFIX_NAME = 'users-admin';
-
-    public string $id;
 }

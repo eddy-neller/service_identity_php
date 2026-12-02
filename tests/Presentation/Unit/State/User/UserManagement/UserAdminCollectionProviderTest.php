@@ -16,8 +16,8 @@ use App\Domain\User\ValueObject\Identity\UserId;
 use App\Domain\User\ValueObject\Identity\Username;
 use App\Domain\User\ValueObject\Profile\Preferences;
 use App\Domain\User\ValueObject\Security\HashedPassword;
-use App\Presentation\User\ApiResource\UserResource;
-use App\Presentation\User\Presenter\UserResourcePresenter;
+use App\Presentation\User\Dto\UserManagement\UserListItemOutput;
+use App\Presentation\User\Presenter\UserManagement\UserListItemOutputPresenter;
 use App\Presentation\User\State\UserManagement\UserAdminCollectionProvider;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -27,7 +27,7 @@ use Symfony\Component\HttpFoundation\Request;
 #[CoversClass(UserAdminCollectionProvider::class)]
 final class UserAdminCollectionProviderTest extends TestCase
 {
-    public function testItMapsUsersToUserResourceAndKeepsPaginationAttributes(): void
+    public function testItMapsUsersToListItemOutputAndKeepsPaginationAttributes(): void
     {
         $request = new Request();
         $queryBus = $this->createMock(QueryBusInterface::class);
@@ -57,7 +57,7 @@ final class UserAdminCollectionProviderTest extends TestCase
             }))
             ->willReturn('/uploads/images/user/avatar/avatar.jpg');
 
-        $provider = new UserAdminCollectionProvider($queryBus, new UserResourcePresenter($avatarUrlResolver));
+        $provider = new UserAdminCollectionProvider($queryBus, new UserListItemOutputPresenter($avatarUrlResolver));
 
         $result = $provider->provide(
             new GetCollection(name: 'users-admin-col'),
@@ -76,7 +76,7 @@ final class UserAdminCollectionProviderTest extends TestCase
         );
 
         $this->assertCount(1, $result);
-        $this->assertInstanceOf(UserResource::class, $result[0]);
+        $this->assertInstanceOf(UserListItemOutput::class, $result[0]);
         $this->assertSame('john', $result[0]->username);
         $this->assertSame('/uploads/images/user/avatar/avatar.jpg', $result[0]->avatarUrl);
         $this->assertSame(1, $request->attributes->get('_total_items'));
@@ -111,7 +111,7 @@ final class UserAdminCollectionProviderTest extends TestCase
             }))
             ->willReturn('/uploads/images/user/avatar/avatar.jpg');
 
-        $provider = new UserAdminCollectionProvider($queryBus, new UserResourcePresenter($avatarUrlResolver));
+        $provider = new UserAdminCollectionProvider($queryBus, new UserListItemOutputPresenter($avatarUrlResolver));
 
         $result = $provider->provide(
             new GetCollection(name: 'users-admin-col'),
@@ -121,7 +121,7 @@ final class UserAdminCollectionProviderTest extends TestCase
         );
 
         $this->assertCount(1, $result);
-        $this->assertInstanceOf(UserResource::class, $result[0]);
+        $this->assertInstanceOf(UserListItemOutput::class, $result[0]);
         $this->assertSame('john', $result[0]->username);
         $this->assertSame('/uploads/images/user/avatar/avatar.jpg', $result[0]->avatarUrl);
     }
@@ -146,7 +146,7 @@ final class UserAdminCollectionProviderTest extends TestCase
             });
 
         $avatarUrlResolver = $this->createStub(AvatarUrlResolverInterface::class);
-        $provider = new UserAdminCollectionProvider($queryBus, new UserResourcePresenter($avatarUrlResolver));
+        $provider = new UserAdminCollectionProvider($queryBus, new UserListItemOutputPresenter($avatarUrlResolver));
 
         $result = $provider->provide(
             new GetCollection(name: 'users-admin-col'),

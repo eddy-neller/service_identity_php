@@ -16,8 +16,8 @@ use App\Domain\User\ValueObject\Identity\Username;
 use App\Domain\User\ValueObject\Profile\Preferences;
 use App\Domain\User\ValueObject\Security\HashedPassword;
 use App\Presentation\Shared\State\PresentationErrorCode;
-use App\Presentation\User\ApiResource\UserResource;
-use App\Presentation\User\Presenter\UserResourcePresenter;
+use App\Presentation\User\Dto\UserManagement\UserOutput;
+use App\Presentation\User\Presenter\UserManagement\UserOutputPresenter;
 use App\Presentation\User\State\UserManagement\UserGetProvider;
 use DateTimeImmutable;
 use LogicException;
@@ -39,14 +39,14 @@ final class UserGetProviderTest extends TestCase
     {
         $this->queryBus = $this->createMock(QueryBusInterface::class);
         $this->avatarUrlResolver = $this->createMock(AvatarUrlResolverInterface::class);
-        $userResourcePresenter = new UserResourcePresenter($this->avatarUrlResolver);
+        $presenter = new UserOutputPresenter($this->avatarUrlResolver);
         $this->operation = $this->createMock(Operation::class);
         $this->operation->expects($this->never())
             ->method('getName');
 
         $this->provider = new UserGetProvider(
             $this->queryBus,
-            $userResourcePresenter,
+            $presenter,
         );
     }
 
@@ -74,7 +74,7 @@ final class UserGetProviderTest extends TestCase
             ['id' => $userId]
         );
 
-        $this->assertInstanceOf(UserResource::class, $result);
+        $this->assertInstanceOf(UserOutput::class, $result);
     }
 
     public function testProvideThrowsLogicExceptionWhenIdIsMissing(): void

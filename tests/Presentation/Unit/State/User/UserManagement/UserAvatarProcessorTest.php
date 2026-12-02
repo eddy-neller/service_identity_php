@@ -17,9 +17,9 @@ use App\Domain\User\ValueObject\Identity\Username;
 use App\Domain\User\ValueObject\Profile\Preferences;
 use App\Domain\User\ValueObject\Security\HashedPassword;
 use App\Presentation\Shared\State\PresentationErrorCode;
-use App\Presentation\User\ApiResource\UserResource;
 use App\Presentation\User\Dto\UserManagement\UserAvatarInput;
-use App\Presentation\User\Presenter\UserResourcePresenter;
+use App\Presentation\User\Dto\UserManagement\UserOutput;
+use App\Presentation\User\Presenter\UserManagement\UserOutputPresenter;
 use App\Presentation\User\State\UserManagement\UserAvatarProcessor;
 use DateTimeImmutable;
 use LogicException;
@@ -43,14 +43,14 @@ final class UserAvatarProcessorTest extends TestCase
     {
         $this->commandBus = $this->createMock(CommandBusInterface::class);
         $this->avatarUrlResolver = $this->createMock(AvatarUrlResolverInterface::class);
-        $userResourcePresenter = new UserResourcePresenter($this->avatarUrlResolver);
+        $presenter = new UserOutputPresenter($this->avatarUrlResolver);
         $this->operation = $this->createMock(Operation::class);
         $this->operation->expects($this->never())
             ->method('getName');
 
         $this->userAvatarProcessor = new UserAvatarProcessor(
             $this->commandBus,
-            $userResourcePresenter,
+            $presenter,
         );
     }
 
@@ -80,7 +80,8 @@ final class UserAvatarProcessorTest extends TestCase
 
         $result = $this->userAvatarProcessor->process($input, $this->operation, $uriVariables);
 
-        $this->assertInstanceOf(UserResource::class, $result);
+        $this->assertInstanceOf(UserOutput::class, $result);
+        $this->assertSame('/uploads/avatar.jpg', $result->avatarUrl);
     }
 
     public function testProcessThrowsLogicExceptionForInvalidInput(): void

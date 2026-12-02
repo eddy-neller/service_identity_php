@@ -8,8 +8,8 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\Application\Shared\CQRS\Query\QueryBusInterface;
 use App\Application\User\UseCase\Query\Account\DisplayUser\DisplayUserQuery;
-use App\Presentation\User\ApiResource\UserResource;
-use App\Presentation\User\Presenter\UserResourcePresenter;
+use App\Presentation\User\Dto\Account\Me\UserMeOutput;
+use App\Presentation\User\Presenter\Account\Me\UserMeOutputPresenter;
 use App\Presentation\User\Security\UserMeSecurityTrait;
 use Symfony\Bundle\SecurityBundle\Security;
 
@@ -20,11 +20,11 @@ final readonly class UserMeProvider implements ProviderInterface
     public function __construct(
         private Security $security,
         private QueryBusInterface $queryBus,
-        private UserResourcePresenter $userResourcePresenter,
+        private UserMeOutputPresenter $presenter,
     ) {
     }
 
-    public function provide(Operation $operation, array $uriVariables = [], array $context = []): UserResource
+    public function provide(Operation $operation, array $uriVariables = [], array $context = []): UserMeOutput
     {
         $currentUser = $this->getCurrentUserOrThrow();
         $userId = $this->getUserIdFromAuthenticatedUser($currentUser);
@@ -33,7 +33,7 @@ final readonly class UserMeProvider implements ProviderInterface
 
         $output = $this->queryBus->dispatch($query);
 
-        return $this->userResourcePresenter->toResource($output);
+        return $this->presenter->toOutput($output);
     }
 
     protected function getSecurity(): Security

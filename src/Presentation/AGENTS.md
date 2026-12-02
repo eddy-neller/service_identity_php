@@ -30,12 +30,12 @@
 
 **Écriture** (POST/PUT/PATCH/DELETE) :
 ```
-HTTP Request → Input DTO (validation) → Processor → Command → CommandBus → Handler → Domain/Ports → Output → Resource
+HTTP Request → Input DTO (validation) → Processor → Command → CommandBus → Handler → Domain/Ports → Read model → Presenter → Output DTO
 ```
 
 **Lecture** (GET/collection) :
 ```
-HTTP Request → Provider → Query → QueryBus → Handler → Read model → Presenter → Resource
+HTTP Request → Provider → Query → QueryBus → Handler → Read model → Presenter → Output DTO
 ```
 
 ---
@@ -45,10 +45,10 @@ HTTP Request → Provider → Query → QueryBus → Handler → Read model → 
 ```text
 src/Presentation/
 ├── User/
-│   ├── ApiResource/   # Endpoints API Platform
-│   ├── Dto/           # DTOs d'entrée (Input + validation)
+│   ├── ApiResource/   # Endpoints API Platform (opérations seulement, aucune propriété exposée)
+│   ├── Dto/           # Contrat HTTP par sous-domaine : *Input (+ validation) et *Output
 │   ├── State/         # Processors / Providers (CQRS côté API)
-│   ├── Presenter/     # Domain/Output → Resource
+│   ├── Presenter/     # Read model → Output DTO, un presenter par Output
 │   ├── Security/      # Traits & helpers de sécurité
 │   └── Validator/     # Validateurs personnalisés Symfony
 └── Shared/
@@ -62,7 +62,7 @@ src/Presentation/
 
 - Valider le type de `$data` (ou la présence des `$uriVariables`) et lever `LogicException(PresentationErrorCode::INVALID_INPUT->value)` si incohérent.
 - Construire un `...Command` / `...Query` et dispatcher via les Buses (`CommandBusInterface` / `QueryBusInterface`) — **jamais** d'appel direct à `handle()`.
-- Convertir les outputs Domain en ressources via un Presenter (ex. `UserResourcePresenter`).
+- Convertir le read model renvoyé par le Bus en Output DTO via son Presenter (ex. `UserOutputPresenter::toOutput()`).
 - Presentation ne crée ni n'injecte de Handlers.
 - La logique de **rendu** (mapping/formatage) se fait ici (Presenter), **pas** dans un handler Application.
 
@@ -91,6 +91,27 @@ src/Presentation/
     Une sonde doit dépendre du moins de choses possible : hors préfixe `/api`, hors OpenAPI, sans
     sérialiseur ni provider, sans aucune dépendance d'infrastructure. Même contrat dans `service_shop`.
     Test : suite `api.health`, qui n'hérite pas de `BaseTest`.
+
+---
+
+## Contrat HTTP : Inputs et Outputs
+
+Le contrat d'un sous-domaine (`Auth`, `Onboarding`, `Account/Me`, `UserManagement`…) vit dans
+`Dto/<sous-domaine>/`, entrées **et** sorties : `*Input` pour ce que le client envoie, `*Output` pour
+ce qu'il reçoit. La classe `#[ApiResource]` ne porte que ses opérations, jamais de propriété exposée.
+
+- **Un Output par forme distincte, pas un par opération.** Deux opérations d'un même sous-domaine
+  qui renvoient la même forme partagent leur Output (`UserMeOutput` pour `GET /me` et
+  `POST /me/avatar`). Dès qu'une forme diffère, elle a sa classe : `UserListItemOutput` (collection,
+  sans `nbLogin`) à côté de `UserOutput` (item). On ne fait pas varier un Output par des groupes.
+- **Jamais d'Output partagé entre sous-domaines**, même à l'identique : c'est ce qui permet de faire
+  évoluer la réponse admin sans vérifier qu'elle ne fuit pas dans `/me` ou dans l'inscription
+  publique. Ne pas factoriser les propriétés communes dans un trait ou une classe parente, cela
+  recréerait ce couplage.
+- **Un Presenter par Output**, dans `Presenter/<sous-domaine>/`, méthode `toOutput()`.
+- **Les `#[Groups]` restent obligatoires** : `AutoGroup` pose toujours des groupes dans le contexte,
+  et une propriété sans groupe n'est alors jamais sérialisée — sans erreur. Un seul groupe par
+  Output : `{shortName}:read` (pendant du `{shortName}:write` des Inputs).
 
 ---
 

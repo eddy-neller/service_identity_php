@@ -9,20 +9,20 @@ use ApiPlatform\State\ProcessorInterface;
 use App\Application\Shared\CQRS\Command\CommandBusInterface;
 use App\Application\User\UseCase\Command\UserManagement\CreateUserByAdmin\CreateUserByAdminCommand;
 use App\Presentation\Shared\State\PresentationErrorCode;
-use App\Presentation\User\ApiResource\UserResource;
+use App\Presentation\User\Dto\UserManagement\UserOutput;
 use App\Presentation\User\Dto\UserManagement\UserPostInput;
-use App\Presentation\User\Presenter\UserResourcePresenter;
+use App\Presentation\User\Presenter\UserManagement\UserOutputPresenter;
 use LogicException;
 
 final readonly class UserPostProcessor implements ProcessorInterface
 {
     public function __construct(
         private CommandBusInterface $commandBus,
-        private UserResourcePresenter $userResourcePresenter,
+        private UserOutputPresenter $presenter,
     ) {
     }
 
-    public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): UserResource
+    public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): UserOutput
     {
         if (!$data instanceof UserPostInput) {
             throw new LogicException(PresentationErrorCode::INVALID_INPUT->value);
@@ -40,6 +40,6 @@ final readonly class UserPostProcessor implements ProcessorInterface
 
         $output = $this->commandBus->dispatch($command);
 
-        return $this->userResourcePresenter->toResource($output);
+        return $this->presenter->toOutput($output);
     }
 }

@@ -16,9 +16,9 @@ use App\Domain\User\ValueObject\Identity\Username;
 use App\Domain\User\ValueObject\Profile\Preferences;
 use App\Domain\User\ValueObject\Security\HashedPassword;
 use App\Presentation\Shared\State\PresentationErrorCode;
-use App\Presentation\User\ApiResource\UserResource;
+use App\Presentation\User\Dto\UserManagement\UserOutput;
 use App\Presentation\User\Dto\UserManagement\UserPatchInput;
-use App\Presentation\User\Presenter\UserResourcePresenter;
+use App\Presentation\User\Presenter\UserManagement\UserOutputPresenter;
 use App\Presentation\User\State\UserManagement\UserPatchProcessor;
 use DateTimeImmutable;
 use LogicException;
@@ -41,14 +41,14 @@ final class UserPatchProcessorTest extends TestCase
     {
         $this->commandBus = $this->createMock(CommandBusInterface::class);
         $this->avatarUrlResolver = $this->createMock(AvatarUrlResolverInterface::class);
-        $userResourcePresenter = new UserResourcePresenter($this->avatarUrlResolver);
+        $presenter = new UserOutputPresenter($this->avatarUrlResolver);
         $this->operation = $this->createMock(Operation::class);
         $this->operation->expects($this->never())
             ->method('getName');
 
         $this->userPatchProcessor = new UserPatchProcessor(
             $this->commandBus,
-            $userResourcePresenter,
+            $presenter,
         );
     }
 
@@ -79,7 +79,7 @@ final class UserPatchProcessorTest extends TestCase
 
         $result = $this->userPatchProcessor->process($input, $this->operation, $uriVariables);
 
-        $this->assertInstanceOf(UserResource::class, $result);
+        $this->assertInstanceOf(UserOutput::class, $result);
     }
 
     public function testProcessThrowsLogicExceptionForInvalidInput(): void
@@ -171,7 +171,7 @@ final class UserPatchProcessorTest extends TestCase
 
         $result = $this->userPatchProcessor->process($input, $this->operation, $uriVariables);
 
-        $this->assertInstanceOf(UserResource::class, $result);
+        $this->assertInstanceOf(UserOutput::class, $result);
     }
 
     public function testProcessReturnsUpdatedUser(): void
@@ -192,7 +192,7 @@ final class UserPatchProcessorTest extends TestCase
 
         $result = $this->userPatchProcessor->process($input, $this->operation, $uriVariables);
 
-        $this->assertInstanceOf(UserResource::class, $result);
+        $this->assertInstanceOf(UserOutput::class, $result);
     }
 
     public function testProcessWithPartialUpdate(): void
@@ -215,7 +215,7 @@ final class UserPatchProcessorTest extends TestCase
 
         $result = $this->userPatchProcessor->process($input, $this->operation, $uriVariables);
 
-        $this->assertInstanceOf(UserResource::class, $result);
+        $this->assertInstanceOf(UserOutput::class, $result);
     }
 
     private function createValidUserPatchInput(): UserPatchInput

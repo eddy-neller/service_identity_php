@@ -16,8 +16,8 @@ use App\Domain\User\ValueObject\Identity\Username;
 use App\Domain\User\ValueObject\Profile\Preferences;
 use App\Domain\User\ValueObject\Security\HashedPassword;
 use App\Infrastructure\Persistence\Doctrine\User\UserEntity as User;
-use App\Presentation\User\ApiResource\UserResource;
-use App\Presentation\User\Presenter\UserResourcePresenter;
+use App\Presentation\User\Dto\Account\Me\UserMeOutput;
+use App\Presentation\User\Presenter\Account\Me\UserMeOutputPresenter;
 use App\Presentation\User\State\Account\Me\UserMeProvider;
 use DateTimeImmutable;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -45,7 +45,7 @@ final class UserMeProviderTest extends TestCase
         $this->security = $this->createMock(Security::class);
         $this->queryBus = $this->createMock(QueryBusInterface::class);
         $this->avatarUrlResolver = $this->createMock(AvatarUrlResolverInterface::class);
-        $userResourcePresenter = new UserResourcePresenter($this->avatarUrlResolver);
+        $presenter = new UserMeOutputPresenter($this->avatarUrlResolver);
         $this->user = $this->createMock(User::class);
         $this->operation = $this->createMock(Operation::class);
         $this->operation->expects($this->never())
@@ -54,7 +54,7 @@ final class UserMeProviderTest extends TestCase
         $this->provider = new UserMeProvider(
             $this->security,
             $this->queryBus,
-            $userResourcePresenter,
+            $presenter,
         );
     }
 
@@ -85,7 +85,7 @@ final class UserMeProviderTest extends TestCase
         $operation = $this->operation;
         $result = $this->provider->provide($operation);
 
-        $this->assertInstanceOf(UserResource::class, $result);
+        $this->assertInstanceOf(UserMeOutput::class, $result);
     }
 
     public function testProvideThrowsAccessDeniedExceptionForUnauthenticatedUser(): void

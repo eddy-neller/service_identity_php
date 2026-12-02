@@ -9,7 +9,7 @@ use ApiPlatform\State\ProviderInterface;
 use App\Application\Shared\CQRS\Query\QueryBusInterface;
 use App\Application\User\UseCase\Query\UserManagement\DisplayListUser\DisplayListUserQuery;
 use App\Presentation\Shared\State\CollectionParameterNormalizerTrait;
-use App\Presentation\User\Presenter\UserResourcePresenter;
+use App\Presentation\User\Presenter\UserManagement\UserListItemOutputPresenter;
 use Symfony\Component\HttpFoundation\Request;
 
 final readonly class UserAdminCollectionProvider implements ProviderInterface
@@ -18,7 +18,7 @@ final readonly class UserAdminCollectionProvider implements ProviderInterface
 
     public function __construct(
         private QueryBusInterface $queryBus,
-        private UserResourcePresenter $userResourcePresenter,
+        private UserListItemOutputPresenter $presenter,
     ) {
     }
 
@@ -46,7 +46,7 @@ final readonly class UserAdminCollectionProvider implements ProviderInterface
 
         $items = [];
         foreach ($output->items as $userItem) {
-            $items[] = $this->userResourcePresenter->toResource($userItem);
+            $items[] = $this->presenter->toOutput($userItem);
         }
 
         return $items;

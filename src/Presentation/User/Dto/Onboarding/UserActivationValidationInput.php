@@ -9,7 +9,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 final class UserActivationValidationInput
 {
-    #[Groups(groups: ['onboarding:item:users-register-validation:write'])]
+    #[Groups(groups: ['onboarding:item:users-onboarding-validation:write'])]
     #[Assert\NotBlank]
     public string $token;
 }
