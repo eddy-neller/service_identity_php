@@ -1374,6 +1374,10 @@ newPassword: This value should not be blank.',
             $this->avatarOptions($image, self::PLACEHOLDERS['TOKENS']['MEMBER']),
             Response::HTTP_CREATED,
             [
+                BaseTest::ASSERTION_TYPE['SERIALIZATION'] => [
+                    'hasKey' => ['avatarUrl'],
+                    'hasNotKey' => ['id', 'username', 'email', 'roles', 'status', 'nbLogin', 'createdAt'],
+                ],
                 BaseTest::ASSERTION_TYPE['NOT_NULL'] => ['avatarUrl'],
             ],
         );
@@ -1464,6 +1468,10 @@ newPassword: This value should not be blank.',
             $this->avatarOptions($image, self::PLACEHOLDERS['TOKENS']['ADMIN']),
             Response::HTTP_CREATED,
             [
+                BaseTest::ASSERTION_TYPE['SERIALIZATION'] => [
+                    'hasKey' => ['avatarUrl'],
+                    'hasNotKey' => ['id', 'username', 'email', 'roles', 'status', 'nbLogin', 'createdAt'],
+                ],
                 BaseTest::ASSERTION_TYPE['NOT_NULL'] => ['avatarUrl'],
             ],
         );

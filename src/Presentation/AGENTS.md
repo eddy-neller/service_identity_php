@@ -101,9 +101,10 @@ Le contrat d'un sous-domaine (`Auth`, `Onboarding`, `Account/Me`, `UserManagemen
 ce qu'il reçoit. La classe `#[ApiResource]` ne porte que ses opérations, jamais de propriété exposée.
 
 - **Un Output par forme distincte, pas un par opération.** Deux opérations d'un même sous-domaine
-  qui renvoient la même forme partagent leur Output (`UserMeOutput` pour `GET /me` et
-  `POST /me/avatar`). Dès qu'une forme diffère, elle a sa classe : `UserListItemOutput` (collection,
-  sans `nbLogin`) à côté de `UserOutput` (item). On ne fait pas varier un Output par des groupes.
+  qui renvoient la même forme partagent leur Output (`UserOutput` pour get, post et patch de
+  `UserManagement`). Dès qu'une forme diffère, elle a sa classe : `UserListItemOutput`
+  (collection, sans `nbLogin`) et `UserAvatarOutput` (`avatarUrl` seul) à côté de `UserOutput` ;
+  `UserMeAvatarOutput` à côté de `UserMeOutput`. On ne fait pas varier un Output par des groupes.
 - **Jamais d'Output partagé entre sous-domaines**, même à l'identique : c'est ce qui permet de faire
   évoluer la réponse admin sans vérifier qu'elle ne fuit pas dans `/me` ou dans l'inscription
   publique. Ne pas factoriser les propriétés communes dans un trait ou une classe parente, cela

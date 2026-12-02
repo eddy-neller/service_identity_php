@@ -17,6 +17,7 @@ use App\Domain\User\ValueObject\Access\RoleSet;
 use App\Infrastructure\Persistence\Doctrine\User\UserEntity as User;
 use App\Presentation\RouteRequirements;
 use App\Presentation\User\Dto\UserManagement\UserAvatarInput;
+use App\Presentation\User\Dto\UserManagement\UserAvatarOutput;
 use App\Presentation\User\Dto\UserManagement\UserListItemOutput;
 use App\Presentation\User\Dto\UserManagement\UserOutput;
 use App\Presentation\User\Dto\UserManagement\UserPatchInput;
@@ -94,7 +95,7 @@ use ArrayObject;
                 security: [['JWT' => []]]
             ),
             input: UserAvatarInput::class,
-            output: UserOutput::class,
+            output: UserAvatarOutput::class,
             name: self::PREFIX_NAME . '-avatar',
             processor: UserAvatarProcessor::class,
         ),

@@ -11,6 +11,7 @@ use ApiPlatform\Metadata\Post;
 use ApiPlatform\OpenApi\Model;
 use ApiPlatform\OpenApi\Model\RequestBody;
 use App\Presentation\User\Dto\Account\Me\UserMeAvatarInput;
+use App\Presentation\User\Dto\Account\Me\UserMeAvatarOutput;
 use App\Presentation\User\Dto\Account\Me\UserMeOutput;
 use App\Presentation\User\Dto\Account\Me\UserMePasswordUpdateInput;
 use App\Presentation\User\State\Account\Me\UserMeAvatarProcessor;
@@ -54,7 +55,7 @@ use ArrayObject;
                 security: [['JWT' => []]]
             ),
             input: UserMeAvatarInput::class,
-            output: UserMeOutput::class,
+            output: UserMeAvatarOutput::class,
             name: self::PREFIX_NAME . '-avatar',
             processor: UserMeAvatarProcessor::class,
         ),

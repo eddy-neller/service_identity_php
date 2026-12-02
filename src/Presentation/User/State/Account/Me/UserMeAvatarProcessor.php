@@ -11,8 +11,8 @@ use App\Application\User\UseCase\Command\Account\UpdateAvatar\UpdateAvatarComman
 use App\Presentation\Shared\Adapter\SymfonyFileAdapter;
 use App\Presentation\Shared\State\PresentationErrorCode;
 use App\Presentation\User\Dto\Account\Me\UserMeAvatarInput;
-use App\Presentation\User\Dto\Account\Me\UserMeOutput;
-use App\Presentation\User\Presenter\Account\Me\UserMeOutputPresenter;
+use App\Presentation\User\Dto\Account\Me\UserMeAvatarOutput;
+use App\Presentation\User\Presenter\Account\Me\UserMeAvatarOutputPresenter;
 use App\Presentation\User\Security\UserMeSecurityTrait;
 use LogicException;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -24,11 +24,11 @@ final readonly class UserMeAvatarProcessor implements ProcessorInterface
     public function __construct(
         private Security $security,
         private CommandBusInterface $commandBus,
-        private UserMeOutputPresenter $presenter,
+        private UserMeAvatarOutputPresenter $presenter,
     ) {
     }
 
-    public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): UserMeOutput
+    public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): UserMeAvatarOutput
     {
         if (!$data instanceof UserMeAvatarInput) {
             throw new LogicException(PresentationErrorCode::INVALID_INPUT->value);
