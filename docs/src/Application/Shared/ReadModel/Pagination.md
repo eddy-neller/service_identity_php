@@ -9,6 +9,11 @@ ne représente pas un concept métier ni un invariant d'un agrégat. C'est une
 politique de lecture d'un cas d'usage : `fromRaw()` et `fromValues()` ramènent
 une valeur absente ou invalide à `page = 1` et `itemsPerPage = 30`.
 
+`itemsPerPage` est plafonné à **100**, sans erreur, comme le `maximum_items_per_page`
+d'API Platform : sans plafond, `itemsPerPage=1000000` chargerait toute la table en une
+requête. L'admin ne demande jamais plus de 100. Même plafond dans `service_shop`, où il
+borne aussi la taille de l'en-tête `Cache-Tags` (ajouté le 2026-12-11).
+
 ## Frontière des couches
 
 - La Presentation transporte les scalaires reçus par HTTP.
