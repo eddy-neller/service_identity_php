@@ -168,6 +168,25 @@ file de tâches est l'outil adapté. En environnement `test`, `.env.test` fixe c
 Retry plus long que pour les Domain Events : 30 s à 15 min, **environ 31 minutes**. Un SMTP
 indisponible se rétablit souvent en dizaines de minutes, et aucun token n'expire entre-temps.
 
+#### À traiter plus tard : RabbitMQ injoignable plus de quatre minutes
+
+**Décidé le 2026-12-11, pas encore fait.** Le consommateur `async` a le défaut que l'outbox avait
+avant `DatabaseOutageTolerantTransport` : quand RabbitMQ ne répond pas, `messenger:consume async`
+meurt à chaque essai, et Supervisor le passe `FATAL` au bout de `startretries=20`, soit environ
+quatre minutes de panne. RabbitMQ revenu, plus aucun e-mail ne part — activation de compte,
+réinitialisation de mot de passe — jusqu'à un `supervisorctl start` à la main. Rien n'est perdu :
+les messages attendent dans la file.
+
+Non mesuré : déduit de la configuration, identique à celle de l'outbox, et de ce que l'outbox
+faisait réellement (arrêtée 5 min, `FATAL` à 240 s, le 2026-10-24).
+
+La cible : le même motif, un décorateur de `messenger.transport.async` qui reconnaît une
+indisponibilité du broker, attend de 1 à 30 s et rend « aucun message ». Par où commencer :
+arrêter RabbitMQ plus de quatre minutes pour confirmer, relever l'exception exacte (une
+`TransportException` enveloppant une `AMQPConnectionException`, probablement), puis vérifier que la
+`Connection` AMQP se reconnecte seule au retour du broker — sinon le décorateur doit la réinitialiser,
+comme `BusOutageTolerantTransport` du shop le fait pour SQS. Même chantier côté `service_shop`.
+
 ### `failed_domain_events` et `failed_async`
 
 Deux files d'échec **distinctes**, dans la même table, ce qui permet des alertes, une rétention et
