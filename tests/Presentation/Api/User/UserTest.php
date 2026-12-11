@@ -90,6 +90,37 @@ final class UserTest extends BaseTest
                 'message' => 'Invalid credentials.',
             ],
         ];
+
+        yield 'Email as an object' => [
+            [
+                'headers' => [
+                    'Content-Type' => 'application/json',
+                ],
+                'json' => [
+                    'email' => ['value' => 'user_admin@en-develop.fr'],
+                    'password' => 'wrong_password',
+                ],
+            ],
+            [
+                'class' => ClientExceptionInterface::class,
+                'code' => Response::HTTP_BAD_REQUEST,
+                'message' => 'The input data is misformatted.',
+            ],
+        ];
+
+        yield 'Body not JSON' => [
+            [
+                'headers' => [
+                    'Content-Type' => 'application/json',
+                ],
+                'body' => 'not json',
+            ],
+            [
+                'class' => ClientExceptionInterface::class,
+                'code' => Response::HTTP_BAD_REQUEST,
+                'message' => 'Syntax error',
+            ],
+        ];
     }
 
     #[DataProvider('provideLoginException')]

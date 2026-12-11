@@ -111,11 +111,34 @@ exception_to_status:
     App\Domain\SharedKernel\Exception\EntityNotFoundInterface: 404
     # 3. Fallback : toute DomainException non catégorisée (inclut les bases par BC)
     App\Domain\SharedKernel\Exception\DomainException: 400
+    # 4. Erreurs de forme du corps, levées par le sérialiseur (copie des défauts d'API Platform)
+    Symfony\Component\Serializer\Exception\ExceptionInterface: 400
+    ApiPlatform\Metadata\Exception\InvalidArgumentException: 400
 ```
 
 > Les cas spécifiques doivent rester **avant** le fallback. Entre eux et les interfaces, l'ordre n'a pas
 > d'importance (ces exceptions n'implémentent aucune interface de catégorie), mais on les garde en tête par
 > lisibilité.
+
+### Cette liste remplace celle d'API Platform
+
+`exception_to_status` n'est **pas fusionné** avec les valeurs par défaut d'API Platform : le déclarer
+les efface. Le groupe 4 en est la copie. Sans lui, tout corps mal formé répondait **500** — JSON
+invalide, objet ou nombre à la place d'une chaîne — y compris sur `POST /api/auth/login`, public
+(corrigé le 2026-12-11 ; même trou, même correctif dans `service_shop`).
+
+- **400, pas 422** : ce sont des erreurs de forme, levées avant tout cas d'usage ; aucune règle
+  métier n'a été évaluée. Messages génériques : « The input data is misformatted. », « Syntax error ».
+- **La règle « Exception vs Error » tient** : une exception SPL brute (`\UnexpectedValueException`,
+  `\InvalidArgumentException`) reste en 500 ; seules les classes qui implémentent l'interface du
+  sérialiseur, ou la sous-classe d'API Platform, sont visées.
+- **Le prix** : l'interface couvre aussi les échecs de *normalisation* ; un bug qui empêcherait de
+  sérialiser une réponse répondrait 400 au lieu de 500. C'est le défaut d'API Platform, accepté.
+- La 3ᵉ valeur par défaut, `Doctrine\ORM\OptimisticLockException: 409`, est omise : aucune entité ne
+  porte `#[ORM\Version]`. **À rajouter le jour où une entité en porte une.**
+
+Vérification : `make unit-suite s=api.user`, cas `Email as an object` et `Body not JSON` de
+`testLoginException`.
 
 ---
 
@@ -168,6 +191,9 @@ final class EmailAlreadyUsedException extends UserDomainException implements Con
 **Cas spécifiques (lignes explicites)**
 401 `InvalidCredentialsException`, `InvalidRefreshTokenException` · 403 `AccountNotActivatedException` ·
 423 `UserLockedException` · 429 `ActivationLimitReachedException`, `ResetPasswordLimitReachedException`
+
+**400 — erreurs de forme (sérialiseur, API Platform)**
+`Symfony\Component\Serializer\Exception\ExceptionInterface` · `ApiPlatform\Metadata\Exception\InvalidArgumentException`
 
 **400 — fallback `DomainException`**
 Toute exception Domain non catégorisée, y compris la base de contexte (`UserDomainException`,

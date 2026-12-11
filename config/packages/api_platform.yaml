@@ -33,3 +33,11 @@ api_platform:
         App\Domain\SharedKernel\Exception\EntityNotFoundInterface: 404
         # Fallback : toute DomainException non catégorisée (inclut les bases par BC)
         App\Domain\SharedKernel\Exception\DomainException: 400
+        # Erreurs de forme du corps, levées par le sérialiseur avant tout cas d'usage : 400, pas
+        # 422. Cette liste REMPLACE celle d'API Platform au lieu de la compléter : ces deux
+        # lignes en sont la copie. Sans elles, tout corps mal formé — JSON invalide, objet ou
+        # nombre à la place d'une chaîne — répondait 500, `POST /api/auth/login` compris. La
+        # 3e valeur par défaut, `Doctrine\ORM\OptimisticLockException: 409`, n'a pas d'objet
+        # ici : aucune entité ne porte `#[ORM\Version]`.
+        Symfony\Component\Serializer\Exception\ExceptionInterface: 400
+        ApiPlatform\Metadata\Exception\InvalidArgumentException: 400
