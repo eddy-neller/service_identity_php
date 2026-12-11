@@ -3,12 +3,18 @@
 # Compose charge ce fichier automatiquement ; une production ne le deploie pas. Tout
 # ce qui est ici doit donc etre inutile au fonctionnement du service : confort de
 # debogage, acces direct depuis l'hote, code monte a chaud.
+#
+# Les stockages et outils (Postgres, RabbitMQ, Redis, Mailpit) ne sont publies que sur
+# `127.0.0.1`. Publies sur toutes les interfaces, ils seraient joignables depuis les
+# conteneurs de `service_shop` par la passerelle du bridge Docker — ce qui contournerait
+# l'isolation par la topologie (AGENTS.md, regle 2) — et depuis le reseau local, sans
+# authentification serieuse. Seul `nginx`, point d'entree HTTP, reste publie partout.
 
 services:
 ###> doctrine/doctrine-bundle ###
   database:
     ports:
-      - "${POSTGRES_EXPOSED_PORT:-20902}:5432"
+      - "127.0.0.1:${POSTGRES_EXPOSED_PORT:-20902}:5432"
 ###< doctrine/doctrine-bundle ###
 
   app:
@@ -63,8 +69,8 @@ services:
     container_name: en_shop_php_service_identity_mailer
     image: axllent/mailpit
     ports:
-      - "${MAILPIT_SMTP_EXPOSED_PORT:-20906}:1025"
-      - "${MAILPIT_HTTP_EXPOSED_PORT:-20907}:8025"
+      - "127.0.0.1:${MAILPIT_SMTP_EXPOSED_PORT:-20906}:1025"
+      - "127.0.0.1:${MAILPIT_HTTP_EXPOSED_PORT:-20907}:8025"
     environment:
       MP_SMTP_AUTH_ACCEPT_ANY: 1
       MP_SMTP_AUTH_ALLOW_INSECURE: 1
@@ -73,13 +79,13 @@ services:
 ###> symfony/messenger with rabbitmq ###
   rabbitmq:
     ports:
-      - "${RABBITMQ_EXPOSED_PORT:-20908}:5672" # AMQP protocol
-      - "${RABBITMQ_MANAGEMENT_EXPOSED_PORT:-20909}:15672" # Management UI
+      - "127.0.0.1:${RABBITMQ_EXPOSED_PORT:-20908}:5672" # AMQP protocol
+      - "127.0.0.1:${RABBITMQ_MANAGEMENT_EXPOSED_PORT:-20909}:15672" # Management UI
 ###< symfony/messenger with rabbitmq ###
 
   redis:
     ports:
-      - "${REDIS_EXPOSED_PORT:-20903}:6379"
+      - "127.0.0.1:${REDIS_EXPOSED_PORT:-20903}:6379"
 
 # Seul `nginx` rejoint le reseau de la passerelle. Postgres, RabbitMQ et Redis
 # restent sur le reseau par defaut de la stack : c'est ce qui garantit *par la

@@ -63,7 +63,9 @@ garantissant qu’ils exécutent le même artefact.
 
 Le fichier de base ne publie aucun port, ne monte pas le code de l'hôte et utilise la cible Docker
 `prod`. L'override local ajoute les ports publiés, les bind mounts, la cible `dev`, Mailpit et le
-réseau `edge`. Une image de production peut donc être déployée avec le seul fichier de base, sans
+réseau `edge`. Seul nginx est publié sur toutes les interfaces ; Postgres, RabbitMQ, Redis et Mailpit
+ne le sont que sur `127.0.0.1`, sans quoi les conteneurs de `service_shop` les joindraient par la
+passerelle du bridge Docker. Une image de production peut donc être déployée avec le seul fichier de base, sans
 emporter Xdebug ou une dépendance au système de fichiers du développeur.
 
 Varnish n'appartient plus à cette stack : le cache HTTP du catalogue est porté par `service_shop`.

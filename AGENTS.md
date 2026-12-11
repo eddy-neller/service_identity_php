@@ -97,7 +97,9 @@ front ──> gateway Kong :20800 ──> nginx (alias `service-identity`) ─�
 
 Dans `.env`, les hôtes sont les **noms de services** (`database`, `rabbitmq`, `redis`, `mailer`)
 avec leurs ports internes ; les variables `*_EXPOSED_PORT` ne servent qu'à publier les
-ports sur la machine hôte (accès depuis un client SQL, Mailpit, etc.).
+ports sur la machine hôte (accès depuis un client SQL, Mailpit, etc.). Ces ports-là sont publiés sur
+**`127.0.0.1`** seulement : sur toutes les interfaces, les conteneurs de `service_shop` les
+joindraient par la passerelle du bridge Docker, et la règle 2 ne tiendrait plus que par convention.
 
 #### Une seule image, deux rôles
 
