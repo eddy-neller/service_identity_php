@@ -28,6 +28,11 @@ framework:
         dsn: "doctrine://default?queue_name=domain_events&auto_setup=false"
         options:
           check_delayed_interval: 1000
+          # Delai au bout duquel un message reserve par un worker mort est repris (3600 s par
+          # defaut). Il doit seulement depasser le plus long traitement : la publication est bornee
+          # a 10 s, et une panne du bus ne garde pas le message reserve (il est remis en file avec
+          # un delai). Le doublon possible est absorbe par l'inbox du consommateur.
+          redeliver_timeout: 300
         failure_transport: failed_domain_events
         retry_strategy:
           max_retries: 6
