@@ -140,6 +140,12 @@ Règles pour un handler d'événement (`src/Infrastructure/Symfony/Messenger/Eve
   minutes de panne, et plus rien ne publiait au retour de la base. Seules les pertes de connexion
   comptent : toute autre erreur doit continuer de tuer le processus. Câblage gardé par
   `DatabaseOutageTolerantTransportWiringTest` (`infra.symfony.messenger.transport`).
+- **Un RabbitMQ injoignable fait de même attendre le consommateur `async`** :
+  `Symfony/Messenger/Transport/BrokerOutageTolerantTransport` décore `async`, et seule une
+  `AMQPConnectionException` dans la chaîne des causes compte comme une panne. Sans lui, plus aucun
+  e-mail ne partait après quatre minutes de panne du broker. Le récepteur AMQP est un générateur :
+  la réception doit avoir lieu **dans** le `try`, d'où le `iterator_to_array()`. Câblage gardé par
+  `BrokerOutageTolerantTransportWiringTest`.
 
 > Référence complète (outbox, worker, régimes d'idempotence, diagnostic, recettes) :
 > [`docs/domain_events.md`](../../docs/domain_events.md).
