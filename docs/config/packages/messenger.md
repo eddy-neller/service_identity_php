@@ -125,6 +125,17 @@ tour et voit les messages différés à l'échéance. Elle est rangée sous `opt
 DSN, où elle serait pourtant acceptée, pour qu'un entier reste un entier — la DSN la rendrait en
 chaîne.
 
+### `options.redeliver_timeout: 300`
+
+Un message réservé depuis plus de cinq minutes est repris par un autre worker : c'est ce qui
+rattrape un worker tué en plein traitement (`docker kill`, mémoire épuisée). Le défaut de Doctrine,
+3600 s, retardait d'une heure chaque fait laissé en route.
+
+La valeur doit seulement dépasser le plus long traitement. La publication est bornée à 10 s, et une
+panne du bus ne garde pas le message réservé : il est remis en file avec un délai. Le doublon
+possible est absorbé par l'inbox du consommateur. Un arrêt ordinaire, lui, ne laisse rien en route :
+le worker finit son message ([`docs/docker_compose_architecture.md`](../../docker_compose_architecture.md)).
+
 ### `retry_strategy`
 
 ```yaml
