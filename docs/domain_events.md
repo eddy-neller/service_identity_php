@@ -316,6 +316,14 @@ le conteneur `app` recréé lorsque `docker/app/supervisor/conf.d/worker/messeng
 fichier est copié dans l'image. Surveiller aussi
 `messenger:failed:show --transport=failed_domain_events`.
 
+**Une panne de PostgreSQL fait attendre les workers, elle ne les arrête pas.** Le transport
+`domain_events` est décoré par `DatabaseOutageTolerantTransport` : une perte de connexion à la base
+est journalisée (`Outbox database unreachable`), le consommateur attend de 1 à 30 s et réessaie, puis
+reprend seul (`Outbox database reachable again`). Sans lui, chaque essai tuait la commande, et
+Supervisor la passait `FATAL` après environ quatre minutes : la base revenue, plus aucun fait ne
+partait de l'outbox jusqu'à un `supervisorctl start` à la main. Toute autre erreur de base tue
+toujours le processus, et c'est voulu.
+
 Les handlers vivent dans `src/Infrastructure/Symfony/Messenger`, un par réaction, annotés
 `#[AsMessageHandler(bus: 'event.bus')]`. Un handler peut couvrir plusieurs événements en portant
 l'attribut sur plusieurs méthodes (`PublishUserIntegrationEventHandler`, qui en porte trois).

@@ -134,6 +134,12 @@ Règles pour un handler d'événement (`src/Infrastructure/Symfony/Messenger/Eve
   Messenger supprimait un rejeu raté depuis `failed_domain_events`, sa propre file d'échec, et rangeait
   dans celle-ci un rejeu raté depuis `failed_async`. Ne pas « corriger » en déclarant une file comme sa
   propre `failure_transport` : c'est exactement le cas où Messenger renonce.
+- **Une base injoignable fait attendre le consommateur de l'outbox, elle ne le tue pas** :
+  `Symfony/Messenger/Transport/DatabaseOutageTolerantTransport` décore `domain_events`, attend de 1 à
+  30 s et rend « aucun message ». Sans lui, Supervisor passait le consommateur `FATAL` après quatre
+  minutes de panne, et plus rien ne publiait au retour de la base. Seules les pertes de connexion
+  comptent : toute autre erreur doit continuer de tuer le processus. Câblage gardé par
+  `DatabaseOutageTolerantTransportWiringTest` (`infra.symfony.messenger.transport`).
 
 > Référence complète (outbox, worker, régimes d'idempotence, diagnostic, recettes) :
 > [`docs/domain_events.md`](../../docs/domain_events.md).
@@ -353,11 +359,11 @@ Deux périmètres, jamais mélangés :
   stubs de `EntityManagerInterface`, etc.). Suites : `infra.api_platform`, `infra.adapter.storage`,
   `infra.adapter.token`, `infra.symfony.command`, `infra.symfony.event_subscriber`,
   `infra.symfony.messenger.cqrs`, `infra.symfony.messenger.event`, `infra.symfony.messenger.failure`,
-  `infra.symfony.security`, `infra.symfony.service.notification`.
+  `infra.symfony.messenger.transport`, `infra.symfony.security`, `infra.symfony.service.notification`.
 - **`tests/Infrastructure/Integration/`** — `KernelTestCase` : ce qu'on ne peut vérifier qu'avec le vrai
   Doctrine ou le vrai conteneur (requêtes DQL, mappers, outbox/ledger, câblage Messenger et bindings de
   Ports). Suites : `infra.adapter.hasher`, `infra.api_platform`, `infra.persist`,
-  `infra.symfony.messenger.cqrs`, `infra.symfony.messenger.event`.
+  `infra.symfony.messenger.cqrs`, `infra.symfony.messenger.event`, `infra.symfony.messenger.transport`.
 
 > Règle : si un test a besoin du kernel, il n'a rien à faire dans `Unit/`. Inversement, un test qui boote
 > le kernel sans jamais s'en servir doit passer en `TestCase`.
