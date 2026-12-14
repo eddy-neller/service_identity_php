@@ -14,6 +14,7 @@ use AsyncAws\Core\Response;
 use AsyncAws\Core\Test\ResultMockFactory;
 use AsyncAws\Sns\Result\PublishResponse;
 use AsyncAws\Sns\SnsClient;
+use Closure;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -104,12 +105,18 @@ final class SnsUserIntegrationEventPublisherTest extends TestCase
      * limite : un faux negatif ici renverrait le fait dans la file d'echec au bout de dix minutes.
      *
      * La cause d'origine est gardee en `previous` : c'est elle que les logs du worker doivent montrer.
+     *
+     * Le fournisseur rend des fabriques, pas des reponses : PHPUnit l'evalue pour chaque cas, meme
+     * ceux qu'un `--filter` ecarte. Une reponse en echec jamais lue leve son erreur dans son
+     * destructeur, et tuait ainsi `make unit-filter`, quel que soit le test vise.
+     *
+     * @param Closure(): PublishResponse $failing
      */
     #[DataProvider('unreachableBus')]
-    public function testItReportsAnUnreachableBusAsUnavailable(PublishResponse $failing, string $cause): void
+    public function testItReportsAnUnreachableBusAsUnavailable(Closure $failing, string $cause): void
     {
         $sns = $this->createStub(SnsClient::class);
-        $sns->method('publish')->willReturn($failing);
+        $sns->method('publish')->willReturn($failing());
 
         try {
             (new SnsUserIntegrationEventPublisher($sns, self::TOPIC_ARN))->publish($this->anEvent());
@@ -120,21 +127,24 @@ final class SnsUserIntegrationEventPublisherTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{PublishResponse, class-string<Throwable>}>
+     * @return iterable<string, array{Closure(): PublishResponse, class-string<Throwable>}>
      */
     public static function unreachableBus(): iterable
     {
-        yield 'hote introuvable (brique aws_local eteinte)' => [self::networkFailure(), NetworkException::class];
+        yield 'hote introuvable (brique aws_local eteinte)' => [
+            static fn (): PublishResponse => self::networkFailure(),
+            NetworkException::class,
+        ];
         yield 'erreur 5xx de SNS' => [
-            ResultMockFactory::createFailing(PublishResponse::class, 503, 'Service Unavailable'),
+            static fn (): PublishResponse => ResultMockFactory::createFailing(PublishResponse::class, 503, 'Service Unavailable'),
             ServerException::class,
         ];
         yield 'throttling en 429' => [
-            ResultMockFactory::createFailing(PublishResponse::class, 429, 'Too Many Requests'),
+            static fn (): PublishResponse => ResultMockFactory::createFailing(PublishResponse::class, 429, 'Too Many Requests'),
             ClientException::class,
         ];
         yield 'throttling en 400, la forme de SNS' => [
-            ResultMockFactory::createFailing(PublishResponse::class, 400, 'Rate exceeded', ['__type' => 'Throttling']),
+            static fn (): PublishResponse => ResultMockFactory::createFailing(PublishResponse::class, 400, 'Rate exceeded', ['__type' => 'Throttling']),
             ClientException::class,
         ];
     }
