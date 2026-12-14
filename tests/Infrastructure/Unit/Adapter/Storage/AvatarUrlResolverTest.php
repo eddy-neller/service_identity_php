@@ -13,7 +13,7 @@ final class AvatarUrlResolverTest extends TestCase
     public function testResolveReturnsNullWhenAvatarNameIsMissing(): void
     {
         $resolver = new AvatarUrlResolver(new ParameterBag([
-            'app.avatar.uploadUrl' => '/uploads/images/user/avatar',
+            'app.avatar.public_url' => '/uploads/images/user/avatar',
         ]));
 
         $this->assertNull($resolver->resolve(null));
@@ -23,7 +23,7 @@ final class AvatarUrlResolverTest extends TestCase
     public function testResolveBuildsUrlFromConfiguredBaseUrl(): void
     {
         $resolver = new AvatarUrlResolver(new ParameterBag([
-            'app.avatar.uploadUrl' => '/avatars/',
+            'app.avatar.public_url' => '/avatars/',
         ]));
 
         $this->assertSame('/avatars/avatar.jpg', $resolver->resolve('/avatar.jpg'));

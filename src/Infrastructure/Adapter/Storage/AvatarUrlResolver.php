@@ -20,6 +20,6 @@ final readonly class AvatarUrlResolver implements AvatarUrlResolverInterface
             return null;
         }
 
-        return rtrim((string) $this->parameterBag->get('app.avatar.uploadUrl'), '/') . '/' . ltrim($avatarName, '/');
+        return rtrim((string) $this->parameterBag->get('app.avatar.public_url'), '/') . '/' . ltrim($avatarName, '/');
     }
 }

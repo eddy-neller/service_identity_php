@@ -9,12 +9,14 @@ parameters:
     app.security.max_login_attempts: "%env(resolve:APP_MAX_LOGIN_ATTEMPTS)%"
     jwt_ttl: "%env(int:JWT_TTL)%"
     jwt_refresh_ttl: "%env(resolve:JWT_REFRESH_TTL)%"
+
     app.avatar.max_size: "%env(int:AVATAR_MAX_SIZE)%"
     app.avatar.min_dimension: "%env(int:AVATAR_MIN_DIMENSION)%"
     app.avatar.max_dimension: "%env(int:AVATAR_MAX_DIMENSION)%"
+
     # Base des URL publiques des avatars : un chemin relatif en dev, que nginx relaie vers le bucket
     # (`docker/nginx/dev.d/`), l'URL du CDN place devant le bucket en production.
-    app.avatar.uploadUrl: '%env(AVATAR_PUBLIC_URL)%'
+    app.avatar.public_url: '%env(AVATAR_PUBLIC_URL)%'
     app.avatar.bucket: '%env(AVATAR_BUCKET)%'
 
     ###> Stockage des avatars (S3) ###
