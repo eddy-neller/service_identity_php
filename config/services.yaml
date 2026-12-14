@@ -47,6 +47,21 @@ services:
   App\Application\Shared\CQRS\Query\QueryBusInterface:
     alias: App\Infrastructure\Symfony\Messenger\CQRS\MessengerQueryBus
 
+  # Client S3 : il vit dans vendor/, comme le client SNS ci-dessous, et suit les memes regles —
+  # aucun identifiant passe (EKS Pod Identity en production, cles factices du `.env` en dev),
+  # `endpoint` toujours renseigne, requetes bornees par la fabrique.
+  AsyncAws\S3\S3Client:
+    factory: ['@App\Infrastructure\Adapter\Storage\BoundedS3ClientFactory', 'create']
+    arguments:
+      $configuration:
+        region: '%app.storage.region%'
+        endpoint: '%app.storage.endpoint%'
+        pathStyleEndpoint: '%app.storage.path_style_endpoint%'
+
+  App\Infrastructure\Adapter\Storage\S3AvatarStorage:
+    arguments:
+      $bucket: '%app.avatar.bucket%'
+
   # Client SNS : il vit dans vendor/, donc le `resource: ../src/` ne l'enregistre pas.
   # Aucun identifiant n'est passe — la chaine par defaut d'AsyncAws s'en charge, ce qui donne
   # EKS Pod Identity en production. `endpoint` est toujours renseigne : vide, AsyncAws retomberait
@@ -81,11 +96,6 @@ when@dev:
       resource: '../src/Infrastructure/Symfony/DataFixtures/dev/'
 
 when@test:
-  parameters:
-    # Les tests API deposent de vrais avatars : hors de `public/`, ils ne se melent
-    # plus aux uploads du poste de dev. `var/` est ignore par git et par le build.
-    app.avatar.uploadDirectory: '%kernel.project_dir%/var/test/uploads/images/user/avatar'
-
   services:
     _defaults:
       autowire: true
@@ -102,6 +112,19 @@ when@test:
 
     App\Infrastructure\Messaging\UserIntegrationEventPublisherInterface:
       alias: App\Tests\Infrastructure\Double\Messaging\InMemoryUserIntegrationEventPublisher
+
+    # Depot en memoire : aucune suite ne doit dependre d'un S3, que la CI n'a pas. L'adaptateur
+    # S3 est teste a part, contre un client HTTP simule.
+    App\Tests\Infrastructure\Double\Storage\InMemoryAvatarStorage: ~
+
+    App\Application\User\Port\AvatarStorageInterface:
+      alias: App\Tests\Infrastructure\Double\Storage\InMemoryAvatarStorage
+
+    # Garde le client S3 de production joignable par `S3ClientWiringTest` : sans autre usage en
+    # test, le conteneur le retirerait, et rien ne verrait sa fabrique disparaitre.
+    test.s3_client:
+      alias: AsyncAws\S3\S3Client
+      public: true
 
     # Garde le client SNS de production joignable par `SnsClientWiringTest` : sans autre usage en
     # test, le conteneur le retirerait, et rien ne verrait sa fabrique disparaitre.

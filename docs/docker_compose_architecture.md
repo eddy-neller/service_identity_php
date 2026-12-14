@@ -16,6 +16,7 @@ nginx ──> app (PHP-FPM)
             +── database (PostgreSQL)
             +── rabbitmq
             +── redis
+            +── s3 (émulateur, dev seulement)
 
 worker ─────┘
 ```
@@ -37,6 +38,7 @@ pas être confondu avec l'alias public `service-identity` du réseau `edge`.
 | `app` | PHP-FPM, trafic HTTP | attend les trois dépendances saines |
 | `worker` | consommateurs Messenger | même image que `app`, attend les mêmes dépendances |
 | `nginx` | proxy FastCGI vers les replicas `app` | attend `app` |
+| `s3` | **override seulement** : émulateur S3 (Adobe S3Mock) du bucket des avatars | singleton, volume `s3_data` ; en production, un bucket S3 |
 
 Les healthchecks de PostgreSQL, RabbitMQ et Redis forment une vraie barrière pour `app` et `worker`.
 Leur démarrage ne dépend donc pas d'une disponibilité présumée des infrastructures.
@@ -80,7 +82,9 @@ Le fichier de base ne publie aucun port, ne monte pas le code de l'hôte et util
 `prod`. L'override local ajoute les ports publiés, les bind mounts, la cible `dev`, Mailpit et le
 réseau `edge`. Seul nginx est publié sur toutes les interfaces ; Postgres, RabbitMQ, Redis et Mailpit
 ne le sont que sur `127.0.0.1`, sans quoi les conteneurs de `service_shop` les joindraient par la
-passerelle du bridge Docker. Une image de production peut donc être déployée avec le seul fichier de base, sans
+passerelle du bridge Docker. L'override ajoute aussi l'émulateur S3 `s3` (port `127.0.0.1:20904`)
+et monte `docker/nginx/dev.d/`, qui relaie `/uploads/images/user/avatar/` vers lui : en production,
+les avatars passent par un CDN devant le bucket ([`avatar_storage.md`](avatar_storage.md)). Une image de production peut donc être déployée avec le seul fichier de base, sans
 emporter Xdebug ou une dépendance au système de fichiers du développeur.
 
 Varnish n'appartient plus à cette stack : le cache HTTP du catalogue est porté par `service_shop`.

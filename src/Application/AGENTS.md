@@ -27,7 +27,7 @@ Un Port représente une dépendance externe ou technique que l'Application doit 
 - `FileInterface` (fichier — pas d'`UploadedFile` Symfony), `DomainEventBusInterface` (publication des Domain Events).
 
 **Ports métier** (ex. `Application/User/Port/`) :
-- `UserRepositoryInterface`, `PasswordHasherInterface`, `TokenProviderInterface`, `AvatarUploaderInterface`, etc.
+- `UserRepositoryInterface`, `PasswordHasherInterface`, `TokenProviderInterface`, `AvatarStorageInterface`, etc.
 
 > **Règle** : toute dépendance externe (DB, HTTP client, FS, queue…) → un Port dans `src/Application/.../Port`, implémenté dans `src/Infrastructure/...` (cf. `src/Infrastructure/AGENTS.md`). Les services applicatifs purs internes restent des classes concrètes injectées directement.
 

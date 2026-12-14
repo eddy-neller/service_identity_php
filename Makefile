@@ -63,8 +63,6 @@ install:
 	@make ci && make cda
 	@echo "$(YELLOW)** Paire de cles JWT **$(RESET)"
 	@make jwt-keys
-	@echo "$(YELLOW)** Clean avatars directory **$(RESET)"
-	@make clean-avatar-uploads
 	@echo "$(YELLOW)** Manage DEV database **$(RESET)"
 	@$(APP) sh -c "bin/console doctrine:database:create --if-not-exists && \
 		bin/console doctrine:migrations:migrate --no-interaction"
@@ -95,13 +93,6 @@ jwt-keys:
 	@$(APP) sh -c "bin/console lexik:jwt:generate-keypair --skip-if-exists && \
 		chmod 644 config/jwt/private.pem config/jwt/public.pem"
 	@echo "$(GREEN)** Paire JWT prete (644, lisible par www-data) **$(RESET)"
-
-## Remove generated avatar uploads and restore bundled seed avatars
-.PHONY: clean-avatar-uploads
-clean-avatar-uploads:
-	@echo "$(YELLOW)** Clean avatar uploads **$(RESET)"
-	@$(APP) sh -c "find public/uploads/images/user/avatar -maxdepth 1 -type f ! -name '.gitkeep' ! -name 'index.html' -delete && \
-		find assets/images/user/avatar -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.gif' -o -iname '*.webp' \) -exec cp -f {} public/uploads/images/user/avatar/ \;"
 
 ## Re-install databases (dev + test) without rebuilding the containers
 .PHONY: reinstall

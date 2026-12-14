@@ -42,6 +42,7 @@
         </testsuite>
         <testsuite name="infra.adapter.storage">
             <directory>tests/Infrastructure/Unit/Adapter/Storage</directory>
+            <directory>tests/Infrastructure/Integration/Adapter/Storage</directory>
         </testsuite>
         <testsuite name="infra.adapter.token">
             <directory>tests/Infrastructure/Unit/Adapter/Token</directory>

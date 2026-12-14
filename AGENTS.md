@@ -283,7 +283,7 @@ Règles :
 | `domain.user` | `tests/Domain/User/Unit` | non |
 | `infra.api_platform` | `tests/Infrastructure/Unit/ApiPlatform`, `tests/Infrastructure/Integration/ApiPlatform` | non |
 | `infra.adapter.hasher` | `tests/Infrastructure/Integration/Adapter/Hasher` | non |
-| `infra.adapter.storage` | `tests/Infrastructure/Unit/Adapter/Storage` | non |
+| `infra.adapter.storage` | `tests/Infrastructure/Unit/Adapter/Storage`, `tests/Infrastructure/Integration/Adapter/Storage` | non |
 | `infra.adapter.token` | `tests/Infrastructure/Unit/Adapter/Token` | non |
 | `infra.messaging` | `tests/Infrastructure/Unit/Messaging`, `tests/Infrastructure/Integration/Messaging` | non |
 | `infra.persist` | `tests/Infrastructure/Integration/Persistence` | **oui** |
@@ -385,6 +385,9 @@ find tests -name '*Test.php' | sort | comm -13 /tmp/phpunit_listed.txt -
 - [ ] `app` et `worker` partagent la même image (ancre `&app_image`), jamais deux Dockerfile.
 - [ ] `nginx` joint `en_shop_php_edge` sous l'alias `service-identity`, et **lui seul** y est rattaché.
 - [ ] `make up` fonctionne sans que la passerelle ait jamais tourné (le service démarre seul).
+- [ ] Les avatars vont dans le bucket S3, jamais sur le disque ; en dev, l'émulateur `s3` reste sur
+      le réseau par défaut de la stack, et nginx n'en relaie que les GET. Aucune suite ne dépend
+      d'un S3 (`InMemoryAvatarStorage` en test).
 - [ ] `session: false` dans `framework.yaml`, **y compris en test** : le service est sans état (JWT),
       une session écrirait sur le disque local d'une seule réplique.
 

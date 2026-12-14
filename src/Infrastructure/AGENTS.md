@@ -38,9 +38,16 @@
 | `UserRepositoryInterface` | `DoctrineUserRepository` |
 | `PasswordHasherInterface` | `SymfonyPasswordHasherAdapter` |
 | `TokenProviderInterface` | `TokenProvider` |
-| `AvatarUploaderInterface` | `AvatarUploader` |
+| `AvatarStorageInterface` | `S3AvatarStorage` (en test : `InMemoryAvatarStorage`, aliasé sous `when@test`) |
+| `AvatarUrlResolverInterface` | `AvatarUrlResolver` |
 
 > **Règle** : interface dans `src/Application/…/Port`, implémentation + dépendances framework dans `src/Infrastructure/...`, **binding dans `config/services.yaml`**.
+
+Les avatars vivent dans le **bucket S3 du service**, jamais sur le disque d'un conteneur : `nginx` ne
+voyait pas les fichiers écrits par `app` (`back_php/ARCHITECTURE.md`, blocage n°1). `S3AvatarStorage` est la
+seule implémentation chargée depuis `src/`, donc auto-aliasée ; le double de `tests/` n'est
+enregistré, et aliasé, que sous `when@test`. Le client `S3Client` est construit par `Adapter/Storage/BoundedS3ClientFactory` (30 s par appel,
+tentatives comprises). Détail : [`docs/avatar_storage.md`](../../docs/avatar_storage.md).
 
 ### Contrats internes à Infrastructure (≠ Ports)
 
@@ -368,7 +375,7 @@ Deux périmètres, jamais mélangés :
   `infra.symfony.messenger.transport`, `infra.symfony.security`, `infra.symfony.service.notification`.
 - **`tests/Infrastructure/Integration/`** — `KernelTestCase` : ce qu'on ne peut vérifier qu'avec le vrai
   Doctrine ou le vrai conteneur (requêtes DQL, mappers, outbox/ledger, câblage Messenger et bindings de
-  Ports). Suites : `infra.adapter.hasher`, `infra.api_platform`, `infra.persist`,
+  Ports). Suites : `infra.adapter.hasher`, `infra.adapter.storage`, `infra.api_platform`, `infra.persist`,
   `infra.symfony.messenger.cqrs`, `infra.symfony.messenger.event`, `infra.symfony.messenger.transport`.
 
 > Règle : si un test a besoin du kernel, il n'a rien à faire dans `Unit/`. Inversement, un test qui boote

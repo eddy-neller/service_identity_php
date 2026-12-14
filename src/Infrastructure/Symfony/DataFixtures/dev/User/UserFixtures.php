@@ -6,6 +6,7 @@ namespace App\Infrastructure\Symfony\DataFixtures\dev\User;
 
 use App\Domain\User\ValueObject\Access\RoleSet;
 use App\Domain\User\ValueObject\Lifecycle\UserStatus;
+use App\Infrastructure\Adapter\Storage\S3AvatarStorage;
 use App\Infrastructure\Persistence\Doctrine\User\UserEntity as User;
 use App\Infrastructure\Symfony\DataFixtures\DataFixturesTrait;
 use Doctrine\Bundle\FixturesBundle\Fixture;
@@ -13,6 +14,7 @@ use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Persistence\ObjectManager;
 use Faker\Factory;
 use Ramsey\Uuid\Uuid;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 class UserFixtures extends Fixture implements FixtureGroupInterface
@@ -21,8 +23,13 @@ class UserFixtures extends Fixture implements FixtureGroupInterface
 
     public const int NB_USER = 30;
 
+    private const string SEED_AVATAR = 'mxqvlpbpkx5gn3hm9r4e6pyo740ik4jj.jpg';
+
     public function __construct(
         private readonly UserPasswordHasherInterface $passwordHasher,
+        private readonly S3AvatarStorage $avatarStorage,
+        #[Autowire(param: 'kernel.project_dir')]
+        private readonly string $projectDir,
     ) {
     }
 
@@ -37,7 +44,7 @@ class UserFixtures extends Fixture implements FixtureGroupInterface
                 'username' => 'venom',
                 'password' => 'userVenom1@',
                 'email' => 'venom@en-develop.fr',
-                'avatarName' => 'mxqvlpbpkx5gn3hm9r4e6pyo740ik4jj.jpg',
+                'avatarName' => self::SEED_AVATAR,
                 'roles' => ['ROLE_ADMIN'],
             ],
             [
@@ -91,6 +98,11 @@ class UserFixtures extends Fixture implements FixtureGroupInterface
         }
 
         $manager->flush();
+
+        // Sans l'objet lui-meme, l'avatar du compte de demonstration repondrait 404. Le visuel vit
+        // dans `assets/`, versionne, et part dans le bucket sous son nom stable : un rechargement
+        // reecrit le meme objet au lieu d'en accumuler.
+        $this->avatarStorage->upload(self::SEED_AVATAR, $this->projectDir . '/assets/images/user/avatar/' . self::SEED_AVATAR);
     }
 
     public static function getGroups(): array
