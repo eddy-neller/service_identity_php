@@ -287,7 +287,6 @@ Règles :
 | `infra.adapter.token` | `tests/Infrastructure/Unit/Adapter/Token` | non |
 | `infra.messaging` | `tests/Infrastructure/Unit/Messaging`, `tests/Infrastructure/Integration/Messaging` | non |
 | `infra.persist` | `tests/Infrastructure/Integration/Persistence` | **oui** |
-| `infra.symfony.command` | `tests/Infrastructure/Unit/Symfony/Command` | non |
 | `infra.symfony.event_subscriber` | `tests/Infrastructure/Unit/Symfony/EventSubscriber` | non |
 | `infra.symfony.messenger.cqrs` | `tests/Infrastructure/Unit/Symfony/Messenger/CQRS`, `tests/Infrastructure/Integration/Symfony/Messenger/CQRS` | non |
 | `infra.symfony.messenger.event` | `tests/Infrastructure/Unit/Symfony/Messenger/Event`, `tests/Infrastructure/Integration/Symfony/Messenger/Event` | **oui** |
@@ -302,8 +301,7 @@ Règles :
 | `api.health` | `tests/Presentation/Api/Shared/HealthTest.php` | non |
 | `api.jwt` | `tests/Presentation/Api/Shared/JwtAuthenticationTest.php` | non |
 
-C'est l'usage réel qui classe une suite, pas les imports : `infra.symfony.command` cite
-`EntityManagerInterface` mais le mocke (`GenerateUserImagesCommandTest`). À l'inverse,
+C'est l'usage réel qui classe une suite, pas les imports :
 `infra.adapter.hasher`, `infra.symfony.messenger.cqrs` et `api.health` bootent le noyau sans toucher
 la base.
 

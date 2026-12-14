@@ -91,10 +91,10 @@ grep -rn '^use Doctrine' src/ | grep -v 'src/Infrastructure/Persistence'
 
 - **Exception assumée** : les fixtures (`Symfony/DataFixtures/**`) étendent `Fixture` et reçoivent un
   `ObjectManager` — c'est le contrat du bundle, il n'y a pas de version sans Doctrine.
-- **Écart connu, à corriger** : `Symfony/Command/User/GenerateUserImagesCommand` injecte
-  l'`EntityManager` et modifie des entités Doctrine directement, sans passer par le Domain. Le
-  corriger n'est pas un déplacement de fichier mais l'extraction d'un cas d'usage — à traiter pour
-  lui-même, pas au détour d'un autre chantier.
+- **Écart refermé (2026-12-14)** : `GenerateUserImagesCommand` (`app:user:generate-image`) modifiait
+  des entités Doctrine sans passer par le Domain. Reprise d'`en_develop_v2` et appelée par rien, elle a
+  été supprimée avec `CustomImageProvider` plutôt que corrigée. Un outil de maintenance qui écrit des
+  agrégats passe par un cas d'usage, jamais par l'`EntityManager`.
 
 ---
 
@@ -363,7 +363,7 @@ Deux périmètres, jamais mélangés :
 - **`tests/Infrastructure/Unit/`** — `PHPUnit\Framework\TestCase` **uniquement**. Aucun `bootKernel()`,
   aucun accès conteneur, aucune DB : l'adapter est instancié à la main avec des doubles (`ArrayAdapter`,
   stubs de `EntityManagerInterface`, etc.). Suites : `infra.api_platform`, `infra.adapter.storage`,
-  `infra.adapter.token`, `infra.symfony.command`, `infra.symfony.event_subscriber`,
+  `infra.adapter.token`, `infra.symfony.event_subscriber`,
   `infra.symfony.messenger.cqrs`, `infra.symfony.messenger.event`, `infra.symfony.messenger.failure`,
   `infra.symfony.messenger.transport`, `infra.symfony.security`, `infra.symfony.service.notification`.
 - **`tests/Infrastructure/Integration/`** — `KernelTestCase` : ce qu'on ne peut vérifier qu'avec le vrai
