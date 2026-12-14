@@ -13,13 +13,6 @@
 .codex
 .claude
 
-# Assets and user uploads
-/assets/*
-/public/uploads/images/shop/product/*
-!public/uploads/images/shop/product/.gitkeep
-/public/uploads/images/user/avatar/*
-!public/uploads/images/user/avatar/.gitkeep
-
 ###> lexik/jwt-authentication-bundle ###
 /config/jwt/*.pem
 ###< lexik/jwt-authentication-bundle ###
