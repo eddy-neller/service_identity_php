@@ -8,7 +8,7 @@ use App\Domain\User\ValueObject\Access\RoleSet;
 use App\Domain\User\ValueObject\Lifecycle\UserStatus;
 use App\Infrastructure\Adapter\Storage\S3AvatarStorage;
 use App\Infrastructure\Persistence\Doctrine\User\UserEntity as User;
-use App\Infrastructure\Symfony\DataFixtures\DataFixturesTrait;
+use DateTimeImmutable;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Persistence\ObjectManager;
@@ -19,8 +19,6 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 class UserFixtures extends Fixture implements FixtureGroupInterface
 {
-    use DataFixturesTrait;
-
     public const int NB_USER = 30;
 
     private const string SEED_AVATAR = 'mxqvlpbpkx5gn3hm9r4e6pyo740ik4jj.jpg';
@@ -108,5 +106,21 @@ class UserFixtures extends Fixture implements FixtureGroupInterface
     public static function getGroups(): array
     {
         return ['dev'];
+    }
+
+    /**
+     * @return array{createdAt: DateTimeImmutable, updatedAt: DateTimeImmutable}
+     */
+    private function generateTimestamps(): array
+    {
+        $faker = Factory::create();
+
+        $createdAt = $faker->dateTimeBetween('-20 years', '-2 days');
+        $updatedAt = $faker->dateTimeBetween($createdAt, '-1 days');
+
+        return [
+            'createdAt' => DateTimeImmutable::createFromMutable($createdAt),
+            'updatedAt' => DateTimeImmutable::createFromMutable($updatedAt),
+        ];
     }
 }

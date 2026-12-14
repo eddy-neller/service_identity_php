@@ -54,7 +54,7 @@ Ne jamais lancer `composer`, `bin/console` ou `vendor/bin/*` directement sur l'h
 
 ```bash
 make install              # Build images, containers, vendors, cles JWT, init DB dev+test
-make reinstall            # Recrée les DB dev+test (migrations + fixtures) sans rebuild
+make reinstall            # Recrée les DB dev+test (migrations, fixtures dev) sans rebuild
 make up / make down       # Docker up/down (down-hard pour prune images/volumes)
 make network              # Crée `en_shop_php_edge` si absent (idempotent, appelé par `up`)
 make jwt-keys             # Génère config/jwt/{private,public}.pem s'ils manquent, en 644

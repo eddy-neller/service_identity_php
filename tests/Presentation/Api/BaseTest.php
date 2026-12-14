@@ -7,8 +7,8 @@ namespace App\Tests\Presentation\Api;
 use ApiPlatform\Symfony\Bundle\Test\ApiTestCase;
 use ApiPlatform\Symfony\Bundle\Test\Client;
 use App\Infrastructure\Adapter\Token\AuthVersionStoreInterface;
-use App\Infrastructure\Symfony\DataFixtures\test\User\UserFixtures;
 use App\Tests\Presentation\Api\User\UserTest;
+use App\Tests\Presentation\Api\User\UserTestDataSeeder;
 use Doctrine\ORM\EntityManagerInterface;
 use Faker\Factory;
 use Faker\Generator;
@@ -147,30 +147,6 @@ abstract class BaseTest extends ApiTestCase
 
     protected EntityManagerInterface $em;
 
-    protected string $userAdmin = 'user_admin';
-
-    protected string $userModer = 'user_moder';
-
-    protected string $userMember = 'user_member';
-
-    protected array $listOtherAdmin = [
-        'user_admin_1',
-        'user_admin_2',
-        'user_admin_3',
-    ];
-
-    protected array $listOtherModer = [
-        'user_moder_4',
-        'user_moder_5',
-        'user_moder_6',
-    ];
-
-    protected array $listOtherMember = [
-        'user_member_7',
-        'user_member_8',
-        'user_member_9',
-    ];
-
     /** @var list<string> Copies temporaires creees par getImage(), supprimees en tearDown(). */
     private array $temporaryFiles = [];
 
@@ -181,7 +157,13 @@ abstract class BaseTest extends ApiTestCase
         $this->faker = Factory::create();
         $this->client = self::createClient();
         $this->em = static::getContainer()->get('doctrine')->getManager();
+
+        // Pas de remise a zero : DAMA ouvre une transaction par test et l'annule a la fin
+        // (`config/packages/dama_doctrine_test_bundle.yaml`).
+        $this->seedTestData();
     }
+
+    abstract protected function seedTestData(): void;
 
     protected function tearDown(): void
     {
@@ -278,7 +260,7 @@ abstract class BaseTest extends ApiTestCase
             throw new RuntimeException('getToken: auth-version store not found');
         }
 
-        $userId = UserFixtures::userIdOf($username);
+        $userId = UserTestDataSeeder::userIdOf($username);
 
         try {
             return $encoder->encode([

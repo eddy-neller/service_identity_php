@@ -50,5 +50,4 @@ phpunit:
     - bin/console lexik:jwt:generate-keypair -e test --no-interaction
     - bin/console doctrine:database:create -e test --if-not-exists
     - bin/console doctrine:migrations:migrate -e test --no-interaction
-    - bin/console doctrine:fixtures:load -e test --no-interaction --group=test
     - vendor/bin/phpunit --display-warnings --display-deprecations --display-phpunit-deprecations --display-notices

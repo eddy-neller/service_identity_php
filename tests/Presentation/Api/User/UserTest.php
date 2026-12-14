@@ -4,15 +4,18 @@ declare(strict_types=1);
 
 namespace App\Tests\Presentation\Api\User;
 
+use App\Application\Shared\Port\TransactionalInterface;
+use App\Application\User\Port\PasswordHasherInterface;
+use App\Application\User\Port\UserRepositoryInterface;
 use App\Domain\User\ValueObject\Access\RoleSet;
 use App\Domain\User\ValueObject\Lifecycle\UserStatus;
 use App\Infrastructure\Adapter\Token\TokenProvider;
 use App\Infrastructure\Persistence\Doctrine\User\UserEntity as User;
-use App\Infrastructure\Symfony\DataFixtures\test\User\UserFixtures;
 use App\Tests\Presentation\Api\BaseTest;
 use Faker\Factory;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Contracts\HttpClient\Exception\ClientExceptionInterface;
@@ -28,6 +31,25 @@ final class UserTest extends BaseTest
     protected const string URL_LOGOUT = self::URL_API . 'auth/token/invalidate';
 
     protected const string USER_DATA = 'user_member';
+
+    protected function seedTestData(): void
+    {
+        $container = self::getContainer();
+        $users = $container->get(UserRepositoryInterface::class);
+        $passwordHasher = $container->get(PasswordHasherInterface::class);
+        $transactional = $container->get(TransactionalInterface::class);
+
+        if (
+            !$users instanceof UserRepositoryInterface
+            || !$passwordHasher instanceof PasswordHasherInterface
+            || !$transactional instanceof TransactionalInterface
+        ) {
+            throw new RuntimeException('User test data services not found.');
+        }
+
+        (new UserTestDataSeeder($users, $passwordHasher, $transactional))->seed();
+        $this->getManager()->clear();
+    }
 
     public static function provideLoginSuccess(): Generator
     {
@@ -643,7 +665,7 @@ preferences: This value should not be blank.',
 
     public static function provideEmailActivationValidationSuccess(): Generator
     {
-        $encoded = base64_encode(UserFixtures::ACTIVATION_EMAIL . TokenProvider::TOKEN_SEPARATOR . UserFixtures::ACTIVATION_RAW_TOKEN);
+        $encoded = base64_encode(UserTestDataSeeder::ACTIVATION_EMAIL . TokenProvider::TOKEN_SEPARATOR . UserTestDataSeeder::ACTIVATION_RAW_TOKEN);
 
         yield 'Valid token' => [
             [
@@ -819,7 +841,7 @@ preferences: This value should not be blank.',
 
     public static function providePasswordResetCheckSuccess(): Generator
     {
-        $encoded = base64_encode(UserFixtures::ACTIVATION_EMAIL . TokenProvider::TOKEN_SEPARATOR . UserFixtures::ACTIVATION_RAW_TOKEN);
+        $encoded = base64_encode(UserTestDataSeeder::ACTIVATION_EMAIL . TokenProvider::TOKEN_SEPARATOR . UserTestDataSeeder::ACTIVATION_RAW_TOKEN);
 
         yield 'Valid token' => [
             [
@@ -895,7 +917,7 @@ preferences: This value should not be blank.',
 
     public static function providePasswordResetConfirmSuccess(): Generator
     {
-        $encoded = base64_encode(UserFixtures::ACTIVATION_EMAIL . TokenProvider::TOKEN_SEPARATOR . UserFixtures::ACTIVATION_RAW_TOKEN);
+        $encoded = base64_encode(UserTestDataSeeder::ACTIVATION_EMAIL . TokenProvider::TOKEN_SEPARATOR . UserTestDataSeeder::ACTIVATION_RAW_TOKEN);
 
         yield 'Valid token and password' => [
             [

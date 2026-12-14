@@ -70,7 +70,6 @@ install:
 	@echo "$(YELLOW)** Manage TEST database **$(RESET)"
 	@$(APP) sh -c "bin/console doctrine:database:create -e test --if-not-exists && \
 		bin/console doctrine:migrations:migrate -e test --no-interaction"
-	@$(APP) sh -c "bin/console doctrine:fixtures:load -e test --no-interaction --group=test"
 	@echo "$(YELLOW)** Load composer outdated & symfony:recipes **$(RESET)"
 	@make co && make cr
 	@echo "$(GREEN)** Installation completed!!! **$(RESET)"
@@ -107,16 +106,13 @@ reinstall:
 	@$(APP) sh -c "bin/console doctrine:database:drop -e test --force --if-exists && \
 		bin/console doctrine:database:create -e test --if-not-exists && \
 		bin/console doctrine:migrations:migrate -e test --no-interaction"
-	@$(APP) sh -c "bin/console doctrine:fixtures:load -e test --no-interaction --group=test"
 	@echo "$(GREEN)** Re-installation completed!!! **$(RESET)"
 
-## Reload DEV and TEST fixtures without recreating databases
+## Reload DEV fixtures without recreating the database (tests seed their own data)
 .PHONY: reload-fixtures
 reload-fixtures:
 	@echo "$(YELLOW)** Reload DEV fixtures **$(RESET)"
 	@$(APP) sh -c "bin/console doctrine:fixtures:load --no-interaction --group=dev"
-	@echo "$(YELLOW)** Reload TEST fixtures **$(RESET)"
-	@$(APP) sh -c "bin/console doctrine:fixtures:load -e test --no-interaction --group=test"
 	@echo "$(GREEN)** Fixtures reloaded!!! **$(RESET)"
 
 ## Execute bin/console dans le container app (Ex: make console c="debug:router")

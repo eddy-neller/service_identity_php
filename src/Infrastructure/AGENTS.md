@@ -354,12 +354,20 @@ services:
 
 ## Fixtures
 
-- Chaque nouvelle feature persistée doit livrer ses fixtures `test` dans `src/Infrastructure/Symfony/DataFixtures/test/<Contexte>/`.
+Un seul jeu, `dev`, sous `Symfony/DataFixtures/dev/<Contexte>/`, chargé par `make install`,
+`make reinstall` et `make reload-fixtures`, qui **purgent la base dev**.
+
+- **Il n'existe pas de fixtures `test`**, comme dans le shop et community : chaque test API pose son
+  propre jeu par un seeder (`tests/Presentation/Api/<Contexte>/<Ressource>TestDataSeeder.php`) qui
+  passe par les repositories, et DAMA l'annule à la fin du test. La base de test reste vide entre
+  deux tests ; pas de `doctrine:fixtures:load -e test` à jouer, ni en local ni en CI.
+  Avant, un test pouvait échouer pour la seule raison qu'on n'avait pas rechargé les fixtures.
+- **Une fixture écrit des entités Doctrine, pas des agrégats** : elle court-circuite les Value Objects
+  et doit donc respecter elle-même les bornes du Domain. Un seeder, lui, passe par
+  `User::reconstitute()` : une donnée de test invalide y lève l'exception du Domain.
 - Ajouter des fixtures `dev` uniquement si elles servent un parcours métier réaliste ou l'UX de développement ; ne pas préremplir un état qui doit naturellement démarrer vide (ex. panier utilisateur).
-- Les fixtures d'une feature déclarent leurs dépendances via `DependentFixtureInterface` et réutilisent les références des fixtures amont (`CustomerFixtures`, `ProductFixtures`, etc.) au lieu de requêter une donnée arbitraire.
-- Les fixtures `test` doivent être déterministes : références nommées, volumes limités, données stables pour les tests API/infra.
-- Ajouter des références (`addReference`) aux entités seedées si une feature aval doit composer ses propres données.
-- Toute fixture doit appartenir au bon groupe Doctrine Fixtures (`dev` ou `test`) via `FixtureGroupInterface`.
+- Toute fixture appartient au groupe `dev` via `FixtureGroupInterface`, et n'est enregistrée que sous
+  `when@dev` (`config/services.yaml`).
 
 ---
 
@@ -392,4 +400,4 @@ Deux périmètres, jamais mélangés :
 - [ ] Aucun code Infra ne dépend de `src/Presentation/`.
 - [ ] Tous les bindings Ports → Implémentations sont dans `config/services.yaml`.
 - [ ] Index/contraintes déclarés dans l'entité (`#[ORM\Index]`/`#[ORM\UniqueConstraint]`), nommés `…Idx`/`…Uniq`, identiques à la migration, sans diff `schema:update`.
-- [ ] Toute nouvelle feature persistée fournit ses fixtures `test`, et ses fixtures `dev` seulement si elles sont utiles au parcours métier local.
+- [ ] Toute nouvelle feature persistée fournit le seeder de ses tests API, et ses fixtures `dev` seulement si elles sont utiles au parcours métier local.
