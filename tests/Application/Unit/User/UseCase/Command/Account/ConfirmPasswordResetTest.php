@@ -12,6 +12,7 @@ use App\Application\User\Port\TokenProviderInterface;
 use App\Application\User\Port\UserRepositoryInterface;
 use App\Application\User\UseCase\Command\Account\ConfirmPasswordReset\ConfirmPasswordResetCommand;
 use App\Application\User\UseCase\Command\Account\ConfirmPasswordReset\ConfirmPasswordResetCommandHandler;
+use App\Domain\User\Exception\Security\InvalidTokenException;
 use App\Domain\User\Exception\UserDomainException;
 use App\Domain\User\Model\User;
 use App\Domain\User\ValueObject\Identity\EmailAddress;
@@ -103,6 +104,28 @@ final class ConfirmPasswordResetTest extends TestCase
         $this->handler->handle($command);
 
         $this->assertSame($hashedPassword, $user->getPassword()->toString());
+    }
+
+    /**
+     * Un jeton illisible est rejeté avant le hachage du nouveau mot de passe — un calcul coûteux
+     * qu'aucune requête invalide ne doit pouvoir déclencher — et avant toute lecture.
+     */
+    public function testHandleRejectsAnUnreadableTokenBeforeHashingThePassword(): void
+    {
+        $this->tokenProvider->expects($this->once())
+            ->method('split')
+            ->with('not-a-token')
+            ->willReturn(null);
+        $this->passwordHasher->expects($this->never())->method('hash');
+        $this->clock->expects($this->never())->method('now');
+        $this->transactional->expects($this->never())->method('transactional');
+        $this->repository->expects($this->never())->method('findByResetPasswordToken');
+        $this->eventBus->expects($this->never())->method('publishAll');
+
+        $this->expectException(InvalidTokenException::class);
+        $this->expectExceptionMessage('Invalid password reset token.');
+
+        $this->handler->handle(new ConfirmPasswordResetCommand('not-a-token', 'NewPassword1!'));
     }
 
     public function testHandleThrowsExceptionWhenUserNotFound(): void

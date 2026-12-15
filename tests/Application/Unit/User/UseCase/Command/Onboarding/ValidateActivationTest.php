@@ -11,6 +11,7 @@ use App\Application\User\Port\TokenProviderInterface;
 use App\Application\User\Port\UserRepositoryInterface;
 use App\Application\User\UseCase\Command\Onboarding\ValidateActivation\ValidateActivationCommand;
 use App\Application\User\UseCase\Command\Onboarding\ValidateActivation\ValidateActivationCommandHandler;
+use App\Domain\User\Exception\Security\InvalidTokenException;
 use App\Domain\User\Exception\UserDomainException;
 use App\Domain\User\Model\User;
 use App\Domain\User\ValueObject\Identity\ActiveEmail;
@@ -91,6 +92,27 @@ final class ValidateActivationTest extends TestCase
         $this->handler->handle($command);
 
         $this->assertTrue($user->isActive());
+    }
+
+    /**
+     * Un jeton qui n'est pas du base64url `email&token` est rejeté avant toute lecture : il n'ouvre
+     * pas de transaction, ne cherche aucun compte et ne publie rien.
+     */
+    public function testHandleRejectsAnUnreadableTokenBeforeAnyLookup(): void
+    {
+        $this->tokenProvider->expects($this->once())
+            ->method('split')
+            ->with('not-a-token')
+            ->willReturn(null);
+        $this->clock->expects($this->never())->method('now');
+        $this->transactional->expects($this->never())->method('transactional');
+        $this->repository->expects($this->never())->method('findByActivationToken');
+        $this->eventBus->expects($this->never())->method('publishAll');
+
+        $this->expectException(InvalidTokenException::class);
+        $this->expectExceptionMessage('Invalid activation token.');
+
+        $this->handler->handle(new ValidateActivationCommand('not-a-token'));
     }
 
     public function testHandleThrowsExceptionWhenUserNotFound(): void
