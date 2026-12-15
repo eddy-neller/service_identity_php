@@ -120,6 +120,12 @@ Ce service ne consomme aucun fait d'un autre : il n'a pas de dossier `Integratio
 consommateurs (service_shop, service_community) rangent par émetteur. Rien ne se pose à plat dans
 `Event/`.
 
+**Ce service publie sans Messenger** : le contrat (`UserIntegrationEvent`), son port, son exception
+et l'adaptateur SNS vivent dans `Messaging/`, pas sous `Event/Integration/`. Messenger ne sert ici
+qu'à lire l'outbox, d'où `PublishUserIntegrationEventHandler` dans `Event/Domain/Handler/User/` ;
+la publication elle-même appelle le client SNS. Les consommateurs, eux, reçoivent par un transport
+et un sérialiseur Messenger : c'est pour cela que leur `Integration/` est sous `Messenger/`.
+
 ## Domain Events : outbox et idempotence
 
 Les use cases publient leurs Domain Events **dans** leur transaction via `DomainEventBusInterface`
