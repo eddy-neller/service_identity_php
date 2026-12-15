@@ -98,6 +98,10 @@
         <testsuite name="api.jwt">
             <file>tests/Presentation/Api/Shared/JwtAuthenticationTest.php</file>
         </testsuite>
+
+        <testsuite name="tooling.coverage">
+            <directory>tests/Coverage</directory>
+        </testsuite>
     </testsuites>
 
     <source ignoreSuppressionOfDeprecations="true"
@@ -106,24 +110,17 @@
             restrictWarnings="true"
     >
         <include>
-            <directory>src/Application/User</directory>
-            <directory>src/Domain/SharedKernel</directory>
-            <directory>src/Domain/User</directory>
-            <directory>src/Infrastructure</directory>
-            <directory>src/Presentation</directory>
             <directory>src</directory>
         </include>
+        <!--
+            Exceptions DÉFINITIVES à la couverture : un dossier qui n'est jamais du code de
+            production. Chaque entrée dit pourquoi. La dette (du code de production pas encore
+            testé) ne va pas ici mais dans coverage-baseline.json, qui ne peut que baisser.
+            Voir docs/coverage.md.
+        -->
         <exclude>
-            <directory>src/Application/Shared</directory>
-            <directory>src/Infrastructure/DataFixtures</directory>
-            <directory suffix="Entity.php">src/Infrastructure/Persistence/Doctrine</directory>
-            <directory>src/Infrastructure/EventListener</directory>
-            <directory>src/Infrastructure/EventSubscriber</directory>
-            <directory>src/Infrastructure/OpenApi</directory>
-            <directory>src/Infrastructure/Security/Voter</directory>
-            <directory>src/Infrastructure/Service/Helper</directory>
-            <directory>src/Presentation/Shared/Adapter</directory>
-            <directory>src/Presentation/User/Security</directory>
+            <!-- Jeux de données du poste de dev (`make fixtures`) : ni exécutés en production, ni par les tests. -->
+            <directory>src/Infrastructure/Symfony/DataFixtures</directory>
         </exclude>
 
         <deprecationTrigger>

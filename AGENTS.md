@@ -75,7 +75,13 @@ make unit                         # Suite complète
 make unit-filter f=ClassNameTest  # Test ciblé
 make unit-suite s=<suite>         # Suite ciblée (voir table)
 make unit-coverage                # Coverage HTML dans coverage/
+make coverage-check               # Suite + garde-fou de couverture (aussi lancé par GrumPHP et la CI)
+make coverage-baseline            # Réécrit coverage-baseline.json (la dette ne peut que baisser)
 ```
+
+**Toute ligne de `src/` est couverte**, sauf exception écrite : `<exclude>` de `phpunit.dist.xml`
+ou `@codeCoverageIgnore` pour le définitif, `coverage-baseline.json` pour la dette. GrumPHP refuse
+le commit sinon. Règles, commandes et pièges : [`docs/coverage.md`](docs/coverage.md).
 
 **La paire JWT n'est pas versionnée, et il n'en existe qu'une** : les tests fonctionnels signent
 leurs jetons avec `config/jwt/private.pem` via `BaseTest::getToken()`, comme le fait le runtime.
@@ -130,8 +136,10 @@ réglage de développement dans le fichier de base.**
 `base` → `vendor` → `prod` / `dev` / `ci`. L'étape `prod` est la cible par défaut ; `dev` n'est
 sélectionnée que par l'override, `ci` que par `make ci-image` (image des jobs de `.gitlab-ci.yml`).
 
-- **Xdebug, `nano`, `telnet`, `ping` ne sont que dans `dev` ; Composer, dans `dev` et `ci`.** Xdebug
-  est un débogueur : coût à l'exécution sur chaque appel de fonction, et surface d'attaque.
+- **`nano`, `telnet`, `ping` ne sont que dans `dev` ; Xdebug et Composer, dans `dev` et `ci`.**
+  Xdebug est un débogueur : coût à l'exécution sur chaque appel de fonction, et surface d'attaque.
+  Il est dans `ci`, éteint, pour mesurer la couverture avec **le même pilote** qu'en `dev` —
+  PCOV ne compte pas les mêmes lignes ([`docs/coverage.md`](docs/coverage.md)).
 - **L'image de CI part de `base`, jamais d'un Dockerfile à part** : les tests tournent sur les
   extensions PHP de l'image déployée. L'ancien `docker/ci/` en avait dérivé en silence (cron lancé à
   chaque job, Xdebug actif, `php.ini` propre). Après toute modification de `base` : `make ci-image-push`.
@@ -300,6 +308,7 @@ Règles :
 | `api.user` | `tests/Presentation/Api/User` | **oui** |
 | `api.health` | `tests/Presentation/Api/Shared/HealthTest.php` | non |
 | `api.jwt` | `tests/Presentation/Api/Shared/JwtAuthenticationTest.php` | non |
+| `tooling.coverage` | `tests/Coverage` | non |
 
 C'est l'usage réel qui classe une suite, pas les imports :
 `infra.adapter.hasher`, `infra.symfony.messenger.cqrs` et `api.health` bootent le noyau sans toucher
@@ -378,6 +387,8 @@ find tests -name '*Test.php' | sort | comm -13 /tmp/phpunit_listed.txt -
 - [ ] Chaque Port Application a son implémentation dans Infrastructure avec binding dans `config/services.yaml`.
 - [ ] `declare(strict_types=1);` dans tout nouveau fichier PHP.
 - [ ] `make stan` et `make phpcsfixer_dry` passent ; suite(s) de tests concernée(s) vertes.
+- [ ] `make coverage-check` vert : aucune ligne nouvelle sans test, et `coverage-baseline.json`
+      n'a pas monté sans raison écrite dans la MR.
 - [ ] Aucun réglage de développement (port publié, bind mount, Xdebug) dans `docker-compose.yaml` —
       il décrit le workload ; l'override décrit le poste.
 - [ ] Ni Xdebug ni Composer dans l'étape `prod` du Dockerfile.
