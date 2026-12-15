@@ -8,6 +8,7 @@ use App\Application\Shared\CQRS\Command\CommandInterface;
 use App\Domain\User\Event\Lifecycle\UserRegisteredEvent;
 use App\Domain\User\Event\Security\UserPasswordUpdatedEvent;
 use App\Domain\User\ValueObject\Identity\UserId;
+use App\Domain\User\ValueObject\Identity\Username;
 use App\Infrastructure\Adapter\Cache\DomainEventCacheTags;
 use App\Infrastructure\Adapter\Cache\QueryCacheInterface;
 use App\Infrastructure\Symfony\Messenger\CQRS\Middleware\CacheInvalidationMiddleware;
@@ -137,6 +138,7 @@ final class CacheInvalidationMiddlewareTest extends TestCase
     {
         return new UserRegisteredEvent(
             UserId::fromString(self::USER_ID),
+            Username::fromString('venom'),
             new DateTimeImmutable('2026-08-06 12:00:00'),
         );
     }

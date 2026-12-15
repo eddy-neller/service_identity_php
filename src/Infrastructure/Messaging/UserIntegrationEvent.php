@@ -58,11 +58,15 @@ final readonly class UserIntegrationEvent
 
     public const string TYPE_DELETED = 'identity.user.deleted';
 
+    public const string TYPE_RENAMED = 'identity.user.renamed';
+
     public function __construct(
         public string $eventId,
         public string $type,
         public string $userAccountId,
         public DateTimeImmutable $occurredAt,
+        /** Sur les creations et `renamed` ; absent de `deleted`, qui n'a plus de pseudo a dire. */
+        public ?string $username = null,
     ) {
     }
 
@@ -81,7 +85,9 @@ final readonly class UserIntegrationEvent
             'type' => $this->type,
             'version' => self::VERSION,
             'occurredAt' => $this->occurredAt->format(DateTimeInterface::ATOM),
-            'data' => ['userAccountId' => $this->userAccountId],
+            'data' => null === $this->username
+                ? ['userAccountId' => $this->userAccountId]
+                : ['userAccountId' => $this->userAccountId, 'username' => $this->username],
         ];
     }
 }

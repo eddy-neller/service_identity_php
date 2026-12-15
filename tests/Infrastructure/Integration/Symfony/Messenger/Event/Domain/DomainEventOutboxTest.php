@@ -9,6 +9,7 @@ use App\Domain\User\Event\Lifecycle\ActivationEmailRequestedEvent;
 use App\Domain\User\Event\Lifecycle\UserRegisteredEvent;
 use App\Domain\User\ValueObject\Identity\EmailAddress;
 use App\Domain\User\ValueObject\Identity\UserId;
+use App\Domain\User\ValueObject\Identity\Username;
 use App\Infrastructure\Persistence\Doctrine\DoctrineTransactional;
 use App\Infrastructure\Symfony\Messenger\Event\Domain\MessengerDomainEventBus;
 use App\Infrastructure\Symfony\Messenger\Event\Domain\PublishedDomainEventCollector;
@@ -205,6 +206,7 @@ final class DomainEventOutboxTest extends KernelTestCase
     {
         return new UserRegisteredEvent(
             UserId::fromString(self::USER_ID),
+            Username::fromString('venom'),
             new DateTimeImmutable('2026-08-06 12:00:00'),
         );
     }

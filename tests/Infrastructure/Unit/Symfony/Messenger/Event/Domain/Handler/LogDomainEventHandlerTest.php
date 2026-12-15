@@ -8,6 +8,7 @@ use App\Domain\User\Event\Lifecycle\ActivationEmailRequestedEvent;
 use App\Domain\User\Event\Lifecycle\UserRegisteredEvent;
 use App\Domain\User\ValueObject\Identity\EmailAddress;
 use App\Domain\User\ValueObject\Identity\UserId;
+use App\Domain\User\ValueObject\Identity\Username;
 use App\Infrastructure\Symfony\Messenger\Event\Domain\Handler\LogDomainEventHandler;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
@@ -61,6 +62,7 @@ final class LogDomainEventHandlerTest extends TestCase
     {
         return new UserRegisteredEvent(
             UserId::fromString(self::USER_ID),
+            Username::fromString('venom'),
             new DateTimeImmutable('2026-08-06 12:00:00'),
         );
     }

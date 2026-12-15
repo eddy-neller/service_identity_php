@@ -12,6 +12,7 @@ use App\Domain\User\Event\Management\UserCreatedByAdminEvent;
 use App\Domain\User\Event\Management\UserDeletedByAdminEvent;
 use App\Domain\User\Event\Management\UserUpdatedByAdminEvent;
 use App\Domain\User\Event\Profile\UserAvatarUpdatedEvent;
+use App\Domain\User\Event\Profile\UserRenamedEvent;
 use App\Domain\User\Event\Security\PasswordResetCompletedEvent;
 use App\Domain\User\Event\Security\PasswordResetRequestedEvent;
 use App\Domain\User\Event\Security\ReauthenticationReason;
@@ -101,6 +102,7 @@ final class User
 
         $user->recordEvent(new UserRegisteredEvent(
             userId: $id,
+            username: $username,
             occurredOn: $now,
         ));
 
@@ -141,6 +143,7 @@ final class User
 
         $user->recordEvent(new UserCreatedByAdminEvent(
             userId: $id,
+            username: $username,
             occurredOn: $now,
         ));
 
@@ -338,6 +341,23 @@ final class User
         ));
     }
 
+    /**
+     * Un renommage n'est un fait que si le pseudo a **vraiment** change : renvoyer le meme pseudo
+     * ne publie rien sur le bus.
+     */
+    private function recordRenameSince(Username $previousUsername, DateTimeImmutable $now): void
+    {
+        if ($previousUsername->equals($this->username)) {
+            return;
+        }
+
+        $this->recordEvent(new UserRenamedEvent(
+            userId: $this->id,
+            username: $this->username,
+            occurredOn: $now,
+        ));
+    }
+
     public function updateByAdmin(
         DateTimeImmutable $now,
         ?Username $username = null,
@@ -349,6 +369,7 @@ final class User
         ?HashedPassword $password = null,
     ): void {
         $hasChanges = false;
+        $previousUsername = $this->username;
         $accessDisabled = null !== $status && $this->status->isActive() && !$status->isActive();
 
         if (null !== $username) {
@@ -394,13 +415,29 @@ final class User
                 occurredOn: $now,
             ));
 
-            if (null !== $password) {
-                $this->requireReauthentication(ReauthenticationReason::PASSWORD_CHANGED, $now);
-            } elseif (null !== $roles) {
-                $this->requireReauthentication(ReauthenticationReason::ROLES_CHANGED, $now);
-            } elseif ($accessDisabled) {
-                $this->requireReauthentication(ReauthenticationReason::ACCESS_DISABLED, $now);
-            }
+            $this->recordRenameSince($previousUsername, $now);
+            $this->requireReauthenticationAfterAdminUpdate(null !== $password, null !== $roles, $accessDisabled, $now);
+        }
+    }
+
+    /**
+     * Un seul motif, le plus fort : mot de passe, puis roles, puis acces coupe.
+     */
+    private function requireReauthenticationAfterAdminUpdate(
+        bool $passwordChanged,
+        bool $rolesChanged,
+        bool $accessDisabled,
+        DateTimeImmutable $now,
+    ): void {
+        $reason = match (true) {
+            $passwordChanged => ReauthenticationReason::PASSWORD_CHANGED,
+            $rolesChanged => ReauthenticationReason::ROLES_CHANGED,
+            $accessDisabled => ReauthenticationReason::ACCESS_DISABLED,
+            default => null,
+        };
+
+        if (null !== $reason) {
+            $this->requireReauthentication($reason, $now);
         }
     }
 

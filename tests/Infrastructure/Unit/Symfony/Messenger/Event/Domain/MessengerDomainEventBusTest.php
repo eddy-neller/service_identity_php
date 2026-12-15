@@ -6,6 +6,7 @@ namespace App\Tests\Infrastructure\Unit\Symfony\Messenger\Event\Domain;
 
 use App\Domain\User\Event\Lifecycle\UserRegisteredEvent;
 use App\Domain\User\ValueObject\Identity\UserId;
+use App\Domain\User\ValueObject\Identity\Username;
 use App\Infrastructure\Symfony\Messenger\Event\Domain\MessengerDomainEventBus;
 use App\Infrastructure\Symfony\Messenger\Event\Domain\PublishedDomainEventCollector;
 use DateTimeImmutable;
@@ -80,6 +81,7 @@ final class MessengerDomainEventBusTest extends TestCase
     {
         return new UserRegisteredEvent(
             UserId::fromString('550e8400-e29b-41d4-a716-446655440000'),
+            Username::fromString('venom'),
             new DateTimeImmutable('2026-08-06 12:00:00'),
         );
     }

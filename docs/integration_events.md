@@ -11,8 +11,8 @@
 ## Ce que ce service publie, et ce qu'il ignore
 
 Ce service annonce des **faits publics** sur un topic SNS. Il ne demande rien, n'attend pas de
-réponse, et **ne sait pas qui l'écoute** : un topic, pas une file. `service_shop` est le premier
-abonné ; il n'est pas nommé dans ce dépôt.
+réponse, et **ne sait pas qui l'écoute** : un topic, pas une file. Les abonnés (deux aujourd'hui)
+ne sont pas nommés dans ce dépôt.
 
 Trois propriétés en découlent, et ce sont elles qui comptent plus que le code :
 
@@ -21,8 +21,12 @@ Trois propriétés en découlent, et ce sont elles qui comptent plus que le code
 - **Aucune classe partagée.** Les événements du `Domain` ne sont pas le contrat : ils sont
   **traduits** en `UserIntegrationEvent` à la frontière. Renommer `UserRegisteredEvent` ou changer
   ses propriétés ne casse donc aucun consommateur.
-- **Aucune donnée personnelle sur le bus.** Le contrat ne transporte que `userAccountId` — ni
-  e-mail, ni nom. Les consommateurs n'en ont pas besoin, et un bus est un endroit durable.
+- **Aucune donnée personnelle sur le bus, sauf le pseudo.** Le contrat transporte `userAccountId`
+  et, sur les créations et `renamed`, `username` — ni e-mail, ni prénom, ni nom. Le pseudo est
+  l'exception décidée le 2026-12-14 : public par nature (c'est le nom sous lequel un membre signe ce
+  qu'il écrit), il permet aux consommateurs d'afficher un auteur sans appeler ce service. Ce service
+  en reste le propriétaire ; les autres n'en gardent qu'une copie datée. Un bus est un endroit
+  durable : ne rien y ajouter d'autre sans la même décision.
 
 ## Le contrat, version 1
 
@@ -31,17 +35,22 @@ reçoit donc le corps tel quel, pas l'enveloppe de notification de SNS.
 
 ```json
 { "id": "<eventId>", "type": "identity.user.registered", "version": 1,
-  "occurredAt": "2026-09-15T12:00:00+00:00", "data": { "userAccountId": "<uuid>" } }
+  "occurredAt": "2026-09-15T12:00:00+00:00",
+  "data": { "userAccountId": "<uuid>", "username": "venom" } }
 ```
 
-| Type | Événement du Domain | Ce que le shop en fait |
+| Type | Événement du Domain | `data.username` |
 |---|---|---|
-| `identity.user.registered` | `UserRegisteredEvent` | provisionne le client |
-| `identity.user.created_by_admin` | `UserCreatedByAdminEvent` | idem |
-| `identity.user.deleted` | `UserDeletedByAdminEvent` | désactive, ou pose une pierre tombale |
+| `identity.user.registered` | `UserRegisteredEvent` | le pseudo à l'inscription |
+| `identity.user.created_by_admin` | `UserCreatedByAdminEvent` | le pseudo à la création |
+| `identity.user.renamed` | `UserRenamedEvent` | le nouveau pseudo |
+| `identity.user.deleted` | `UserDeletedByAdminEvent` | absent |
 
-Ces trois-là couvrent tous les cas : il n'existe aucun événement de suppression par l'utilisateur
-lui-même. Le provisionnement part de l'**inscription**, pas de l'activation — un compte jamais activé
+Il n'existe aucun événement de suppression par l'utilisateur lui-même, ni de renommage par
+l'utilisateur : seul `updateByAdmin()` change un pseudo, et `UserRenamedEvent` n'est enregistré que
+s'il change **vraiment** — renvoyer le même pseudo ne publie rien. `occurredAt` est l'instant du
+changement : les consommateurs s'en servent pour qu'un renommage plus ancien, reçu en retard,
+n'écrase pas le plus récent. Le provisionnement part de l'**inscription**, pas de l'activation — un compte jamais activé
 a donc un client chez le consommateur. C'est le comportement d'origine, conservé tel quel.
 
 **`id` est l'`eventId()` du Domain Event** qui a déclenché la publication, et il ne doit jamais être
@@ -73,8 +82,8 @@ seul.
 > `UserIntegrationEventTest`. **Aucun test ne compare les deux rives** : les dépôts sont séparés, et
 > changer `toContract()` en mettant à jour son propre test laisse les deux suites vertes. Seule la
 > vérification de bout en bout attrape la rupture. Un vrai test *consumer-driven* — le consommateur
-> publie ses attentes, la CI du producteur les vérifie — reste à écrire, et le deviendra nécessaire
-> au deuxième consommateur.
+> publie ses attentes, la CI du producteur les vérifie — reste à écrire ; le deuxième consommateur (`service_community`) est arrivé, c'est
+> désormais nécessaire (`back_php/ARCHITECTURE.md`).
 
 ## Le chemin d'une publication
 
@@ -182,7 +191,8 @@ au bout de **300 s**, en un seul essai. Après : au bout de **10 s**.
 
 ## État
 
-**Les trois faits sont publiés.** `PublishUserIntegrationEventHandler` réagit aux trois événements
+**Les quatre faits sont publiés**, le pseudo compris (ajouté le 2026-12-15, sans changer `version` :
+les consommateurs l'acceptaient déjà en facultatif). `PublishUserIntegrationEventHandler` réagit aux quatre événements
 du Domain depuis le consommateur d'outbox, et `ShopCustomerClientInterface` — le port dont l'unique
 adaptateur journalisait — a disparu du dépôt avec ses deux handlers.
 

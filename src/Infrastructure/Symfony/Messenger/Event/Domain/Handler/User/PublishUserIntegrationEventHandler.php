@@ -7,6 +7,7 @@ namespace App\Infrastructure\Symfony\Messenger\Event\Domain\Handler\User;
 use App\Domain\User\Event\Lifecycle\UserRegisteredEvent;
 use App\Domain\User\Event\Management\UserCreatedByAdminEvent;
 use App\Domain\User\Event\Management\UserDeletedByAdminEvent;
+use App\Domain\User\Event\Profile\UserRenamedEvent;
 use App\Domain\User\Event\UserDomainEventInterface;
 use App\Infrastructure\Messaging\IntegrationBusUnavailableException;
 use App\Infrastructure\Messaging\UserIntegrationEvent;
@@ -25,9 +26,11 @@ use Symfony\Component\Messenger\Exception\RecoverableMessageHandlingException;
  *
  * ## Traduire, et rien d'autre
  *
- * Le `match` ci-dessous est la seule chose que ce handler décide : quel type du contrat correspond à
- * quel Domain Event. Il vit ici, et pas dans `UserIntegrationEvent`, parce que c'est ici que les
- * trois événements sont connus — le DTO du contrat, lui, n'a aucune raison de connaître le Domain.
+ * Ce handler ne décide qu'une chose, une méthode par Domain Event : quel type du contrat lui
+ * correspond, et quel pseudo l'accompagne (les créations et le renommage en portent un, pas la
+ * suppression). Cette correspondance vit ici, et pas dans `UserIntegrationEvent`, parce que c'est
+ * ici que les quatre événements sont connus — le DTO du contrat, lui, n'a aucune raison de
+ * connaître le Domain.
  *
  * ## Un effet externe, donc hors transaction
  *
@@ -76,13 +79,19 @@ final readonly class PublishUserIntegrationEventHandler
     #[AsMessageHandler(bus: 'event.bus', sign: true)]
     public function onUserRegistered(UserRegisteredEvent $event): void
     {
-        $this->publish($event, UserIntegrationEvent::TYPE_REGISTERED);
+        $this->publish($event, UserIntegrationEvent::TYPE_REGISTERED, $event->getUsername()->toString());
     }
 
     #[AsMessageHandler(bus: 'event.bus', sign: true)]
     public function onUserCreatedByAdmin(UserCreatedByAdminEvent $event): void
     {
-        $this->publish($event, UserIntegrationEvent::TYPE_CREATED_BY_ADMIN);
+        $this->publish($event, UserIntegrationEvent::TYPE_CREATED_BY_ADMIN, $event->getUsername()->toString());
+    }
+
+    #[AsMessageHandler(bus: 'event.bus', sign: true)]
+    public function onUserRenamed(UserRenamedEvent $event): void
+    {
+        $this->publish($event, UserIntegrationEvent::TYPE_RENAMED, $event->getUsername()->toString());
     }
 
     #[AsMessageHandler(bus: 'event.bus', sign: true)]
@@ -91,7 +100,7 @@ final readonly class PublishUserIntegrationEventHandler
         $this->publish($event, UserIntegrationEvent::TYPE_DELETED);
     }
 
-    private function publish(UserDomainEventInterface $event, string $type): void
+    private function publish(UserDomainEventInterface $event, string $type, ?string $username = null): void
     {
         if ($this->ledger->hasProcessed($event->eventId(), self::class)) {
             return;
@@ -103,6 +112,7 @@ final readonly class PublishUserIntegrationEventHandler
                 type: $type,
                 userAccountId: $event->getUserId()->toString(),
                 occurredAt: $event->occurredOn(),
+                username: $username,
             ));
         } catch (IntegrationBusUnavailableException $e) {
             throw new RecoverableMessageHandlingException($e->getMessage(), 0, $e);

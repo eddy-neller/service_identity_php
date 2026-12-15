@@ -11,6 +11,7 @@ use App\Domain\User\Event\Management\UserCreatedByAdminEvent;
 use App\Domain\User\Event\Management\UserDeletedByAdminEvent;
 use App\Domain\User\Event\Management\UserUpdatedByAdminEvent;
 use App\Domain\User\Event\Profile\UserAvatarUpdatedEvent;
+use App\Domain\User\Event\Profile\UserRenamedEvent;
 use App\Domain\User\Event\Security\PasswordResetCompletedEvent;
 use App\Domain\User\Event\Security\PasswordResetRequestedEvent;
 use App\Domain\User\Event\Security\ReauthenticationReason;
@@ -28,6 +29,7 @@ use App\Domain\User\ValueObject\Identity\EmailAddress;
 use App\Domain\User\ValueObject\Identity\UserId;
 use App\Domain\User\ValueObject\Identity\Username;
 use App\Domain\User\ValueObject\Lifecycle\UserStatus;
+use App\Domain\User\ValueObject\Profile\Lastname;
 use App\Domain\User\ValueObject\Profile\Preferences;
 use App\Domain\User\ValueObject\Security\HashedPassword;
 use App\Domain\User\ValueObject\Security\ResetPassword;
@@ -62,6 +64,7 @@ final class UserTest extends TestCase
         $events = $user->getDomainEvents();
         $this->assertCount(1, $events);
         $this->assertInstanceOf(UserRegisteredEvent::class, $events[0]);
+        $this->assertSame('john', $events[0]->getUsername()->toString());
     }
 
     public function testReleaseEventsReturnsEventsInOrderAndClearsThem(): void
@@ -103,6 +106,7 @@ final class UserTest extends TestCase
         $events = $user->getDomainEvents();
         $this->assertCount(1, $events);
         $this->assertInstanceOf(UserCreatedByAdminEvent::class, $events[0]);
+        $this->assertSame('admin', $events[0]->getUsername()->toString());
     }
 
     public function testRequestActivationIncrementsMailSentAndStoresToken(): void
@@ -370,13 +374,49 @@ final class UserTest extends TestCase
         $this->assertSame($originalEmail, $user->getEmail());
 
         $events = $user->getDomainEvents();
-        $this->assertCount(1, $events);
+        $this->assertCount(2, $events);
         $this->assertInstanceOf(UserUpdatedByAdminEvent::class, $events[0]);
 
         $event = $events[0];
         $this->assertTrue($userId->equals($event->getUserId()));
         $this->assertSame($now, $event->occurredOn());
         $this->assertSame('user.updated_by_admin', $event->eventName());
+    }
+
+    /**
+     * Le pseudo change : en plus de la mise a jour, un `UserRenamedEvent` porte le nouveau pseudo
+     * et l'instant du changement — c'est lui que le bus publie (`identity.user.renamed`).
+     */
+    public function testUpdateByAdminRecordsARenameWhenTheUsernameChanges(): void
+    {
+        $user = $this->createActiveUser();
+        $user->clearDomainEvents();
+
+        $now = new DateTimeImmutable('2026-12-15 10:00:00');
+
+        $user->updateByAdmin(now: $now, username: Username::fromString('neller'));
+
+        $renames = array_values(array_filter($user->getDomainEvents(), static fn (object $e): bool => $e instanceof UserRenamedEvent));
+        $this->assertCount(1, $renames);
+        $this->assertSame('neller', $renames[0]->getUsername()->toString());
+        $this->assertTrue($user->getId()->equals($renames[0]->getUserId()));
+        $this->assertSame($now, $renames[0]->occurredOn());
+        $this->assertSame('user.renamed', $renames[0]->eventName());
+    }
+
+    /** Renvoyer le meme pseudo ne renomme personne : le bus n'a rien a annoncer. */
+    public function testUpdateByAdminDoesNotRecordARenameForTheSameUsername(): void
+    {
+        $user = $this->createActiveUser();
+        $user->clearDomainEvents();
+
+        $user->updateByAdmin(now: new DateTimeImmutable(), username: $user->getUsername(), lastname: Lastname::fromString('Doe'));
+
+        foreach ($user->getDomainEvents() as $event) {
+            $this->assertNotInstanceOf(UserRenamedEvent::class, $event);
+        }
+
+        $this->assertNotEmpty($user->getDomainEvents());
     }
 
     public function testUpdateByAdminDoesNotRecordEventWhenNoChanges(): void

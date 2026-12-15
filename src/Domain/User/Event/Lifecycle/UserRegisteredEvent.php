@@ -7,6 +7,7 @@ namespace App\Domain\User\Event\Lifecycle;
 use App\Domain\SharedKernel\Event\DomainEventIdentityTrait;
 use App\Domain\User\Event\UserDomainEventInterface;
 use App\Domain\User\ValueObject\Identity\UserId;
+use App\Domain\User\ValueObject\Identity\Username;
 use DateTimeImmutable;
 
 final readonly class UserRegisteredEvent implements UserDomainEventInterface
@@ -15,6 +16,7 @@ final readonly class UserRegisteredEvent implements UserDomainEventInterface
 
     public function __construct(
         private UserId $userId,
+        private Username $username,
         private DateTimeImmutable $occurredOn,
     ) {
         $this->eventId = self::generateEventId();
@@ -23,6 +25,15 @@ final readonly class UserRegisteredEvent implements UserDomainEventInterface
     public function getUserId(): UserId
     {
         return $this->userId;
+    }
+
+    /**
+     * Le pseudo a la naissance du compte : publie sur le bus, c'est par lui que les autres services
+     * affichent un auteur (`docs/integration_events.md`).
+     */
+    public function getUsername(): Username
+    {
+        return $this->username;
     }
 
     public function aggregateId(): string

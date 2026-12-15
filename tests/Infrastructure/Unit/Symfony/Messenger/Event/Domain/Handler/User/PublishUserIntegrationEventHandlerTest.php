@@ -7,8 +7,10 @@ namespace App\Tests\Infrastructure\Unit\Symfony\Messenger\Event\Domain\Handler\U
 use App\Domain\User\Event\Lifecycle\UserRegisteredEvent;
 use App\Domain\User\Event\Management\UserCreatedByAdminEvent;
 use App\Domain\User\Event\Management\UserDeletedByAdminEvent;
+use App\Domain\User\Event\Profile\UserRenamedEvent;
 use App\Domain\User\Event\UserDomainEventInterface;
 use App\Domain\User\ValueObject\Identity\UserId;
+use App\Domain\User\ValueObject\Identity\Username;
 use App\Infrastructure\Messaging\IntegrationBusUnavailableException;
 use App\Infrastructure\Messaging\UserIntegrationEvent;
 use App\Infrastructure\Messaging\UserIntegrationEventPublisherInterface;
@@ -47,14 +49,16 @@ final class PublishUserIntegrationEventHandlerTest extends TestCase
     }
 
     /**
-     * Les trois faits publics de ce service, et le type du contrat qui leur correspond. Le
-     * `userAccountId` publie est l'identifiant du compte : ce service n'annonce rien d'autre.
+     * Les quatre faits publics de ce service, et le type du contrat qui leur correspond. Le pseudo
+     * accompagne les creations et le renommage, jamais la suppression : c'est la seule donnee de
+     * profil du contrat, publique par nature.
      */
     #[DataProvider('publishedFacts')]
     public function testItAnnouncesTheFactWithItsContractType(
         string $method,
         UserDomainEventInterface $event,
         string $expectedType,
+        ?string $expectedUsername,
     ): void {
         $this->ledger->method('hasProcessed')->willReturn(false);
         $this->ledger->expects($this->once())->method('markProcessed')
@@ -73,32 +77,44 @@ final class PublishUserIntegrationEventHandlerTest extends TestCase
         self::assertSame($event->eventId(), $announced->eventId);
         self::assertSame(self::USER_ID, $announced->userAccountId);
         self::assertSame(self::OCCURRED_ON, $announced->occurredAt->format('Y-m-d H:i:s'));
+        self::assertSame($expectedUsername, $announced->username);
     }
 
     /**
-     * @return iterable<string, array{string, UserDomainEventInterface, string}>
+     * @return iterable<string, array{string, UserDomainEventInterface, string, ?string}>
      */
     public static function publishedFacts(): iterable
     {
         $userId = UserId::fromString(self::USER_ID);
         $occurredOn = new DateTimeImmutable(self::OCCURRED_ON);
+        $username = Username::fromString('venom');
 
         yield 'inscription' => [
             'onUserRegistered',
-            new UserRegisteredEvent($userId, $occurredOn),
+            new UserRegisteredEvent($userId, $username, $occurredOn),
             'identity.user.registered',
+            'venom',
         ];
 
         yield 'creation admin' => [
             'onUserCreatedByAdmin',
-            new UserCreatedByAdminEvent($userId, $occurredOn),
+            new UserCreatedByAdminEvent($userId, $username, $occurredOn),
             'identity.user.created_by_admin',
+            'venom',
+        ];
+
+        yield 'renommage' => [
+            'onUserRenamed',
+            new UserRenamedEvent($userId, Username::fromString('neller'), $occurredOn),
+            'identity.user.renamed',
+            'neller',
         ];
 
         yield 'suppression admin' => [
             'onUserDeletedByAdmin',
             new UserDeletedByAdminEvent($userId, $occurredOn),
             'identity.user.deleted',
+            null,
         ];
     }
 
@@ -192,6 +208,7 @@ final class PublishUserIntegrationEventHandlerTest extends TestCase
     {
         return new UserRegisteredEvent(
             UserId::fromString(self::USER_ID),
+            Username::fromString('venom'),
             new DateTimeImmutable(self::OCCURRED_ON),
         );
     }
