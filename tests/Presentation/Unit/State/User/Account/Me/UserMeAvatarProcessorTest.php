@@ -83,7 +83,7 @@ final class UserMeAvatarProcessorTest extends TestCase
             ->willReturnCallback(function ($command) use ($output): UserItem {
                 $this->assertInstanceOf(UpdateAvatarCommand::class, $command);
                 $this->assertInstanceOf(FileInterface::class, $command->avatarFile);
-                $this->assertSame('avatar.jpg', $command->avatarFile->getClientOriginalName());
+                $this->assertSame('image/jpeg', $command->avatarFile->getMimeType());
                 $this->assertTrue($command->avatarFile->isValid());
 
                 return $output;
@@ -194,10 +194,8 @@ final class UserMeAvatarProcessorTest extends TestCase
         /** @var UploadedFile&MockObject $mockFile */
         $mockFile = $this->createMock(UploadedFile::class);
         $mockFile->expects($this->once())
-            ->method('getClientOriginalName')
-            ->willReturn('avatar.jpg');
-        $mockFile->expects($this->never())
-            ->method('getClientOriginalExtension');
+            ->method('getMimeType')
+            ->willReturn('image/jpeg');
         $mockFile->expects($this->once())
             ->method('isValid')
             ->willReturn(true);

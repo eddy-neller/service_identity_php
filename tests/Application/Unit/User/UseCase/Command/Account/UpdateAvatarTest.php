@@ -73,7 +73,6 @@ final class UpdateAvatarTest extends TestCase
         $avatarFileName = 'avatar.jpg';
         $file = $this->createStub(FileInterface::class);
         $file->method('isValid')->willReturn(true);
-        $file->method('getClientOriginalName')->willReturn($avatarFileName);
 
         $command = new UpdateAvatarCommand($userId->toString(), $file);
 
@@ -123,7 +122,6 @@ final class UpdateAvatarTest extends TestCase
         $userId = UserId::fromString('550e8400-e29b-41d4-a716-446655440001');
         $file = $this->createStub(FileInterface::class);
         $file->method('isValid')->willReturn(true);
-        $file->method('getClientOriginalName')->willReturn('avatar.jpg');
 
         $command = new UpdateAvatarCommand($userId->toString(), $file);
 

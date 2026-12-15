@@ -163,7 +163,7 @@ d'abord à ces points :
 - Déclarer `inputFormats: ['multipart' => ['multipart/form-data']]` et documenter le `RequestBody` OpenAPI (`format: binary`).
 - Désérialisation via `MultipartDecoder` + `UploadedFileDenormalizer`.
 - URLs fichiers : passer par `AvatarUrlResolverInterface`, sans calcul d'URL à la main dans les ressources.
-- Adapter `File|UploadedFile` → `FileInterface` via `SymfonyFileAdapter` **avant** d'appeler Application — ne jamais faire transiter `UploadedFile` dans Application/Domain.
+- Adapter l'`UploadedFile` → `FileInterface` via `SymfonyFileAdapter` **avant** d'appeler Application — ne jamais faire transiter `UploadedFile` dans Application/Domain.
 
 ---
 
