@@ -22,6 +22,7 @@ use App\Domain\User\Event\Security\UserWrongPasswordAttemptsResetEvent;
 use App\Domain\User\Exception\RateLimit\ActivationLimitReachedException;
 use App\Domain\User\Exception\RateLimit\ResetPasswordLimitReachedException;
 use App\Domain\User\Exception\Security\UserLockedException;
+use App\Domain\User\Exception\UserDomainException;
 use App\Domain\User\Model\User;
 use App\Domain\User\ValueObject\Access\RoleSet;
 use App\Domain\User\ValueObject\Identity\ActiveEmail;
@@ -29,10 +30,12 @@ use App\Domain\User\ValueObject\Identity\EmailAddress;
 use App\Domain\User\ValueObject\Identity\UserId;
 use App\Domain\User\ValueObject\Identity\Username;
 use App\Domain\User\ValueObject\Lifecycle\UserStatus;
+use App\Domain\User\ValueObject\Profile\Firstname;
 use App\Domain\User\ValueObject\Profile\Lastname;
 use App\Domain\User\ValueObject\Profile\Preferences;
 use App\Domain\User\ValueObject\Security\HashedPassword;
 use App\Domain\User\ValueObject\Security\ResetPassword;
+use App\Domain\User\ValueObject\Security\Security;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
@@ -638,6 +641,206 @@ final class UserTest extends TestCase
         $this->assertSame(1, $user->getLoginCount());
         $this->assertSame($now, $user->getLastVisit());
         $this->assertSame($now, $user->getUpdatedAt());
+    }
+
+    /**
+     * Relire un compte depuis la base ne rejoue pas sa vie : l'état revient tel quel, sans aucun
+     * événement, sinon chaque lecture republierait des faits déjà publiés.
+     */
+    public function testReconstituteRestoresStateWithoutRecordingEvents(): void
+    {
+        $id = UserId::fromString('550e8400-e29b-41d4-a716-446655440000');
+        $username = Username::fromString('john');
+        $email = EmailAddress::fromString('john@example.com');
+        $password = HashedPassword::fromString('hash');
+        $roles = RoleSet::fromArray([RoleSet::ROLE_ADMIN]);
+        $status = UserStatus::active();
+        $security = Security::create();
+        $activeEmail = ActiveEmail::create();
+        $resetPassword = ResetPassword::create();
+        $preferences = Preferences::fromArray(['lang' => 'en']);
+        $lastVisit = new DateTimeImmutable('2026-07-18 10:00:00');
+        $createdAt = new DateTimeImmutable('2026-01-01 10:00:00');
+        $updatedAt = new DateTimeImmutable('2026-07-18 10:00:00');
+        $firstname = Firstname::fromString('John');
+        $lastname = Lastname::fromString('Doe');
+
+        $user = User::reconstitute(
+            id: $id,
+            username: $username,
+            email: $email,
+            password: $password,
+            roles: $roles,
+            status: $status,
+            security: $security,
+            activeEmail: $activeEmail,
+            resetPassword: $resetPassword,
+            preferences: $preferences,
+            avatarName: 'avatar.png',
+            lastVisit: $lastVisit,
+            loginCount: 7,
+            createdAt: $createdAt,
+            updatedAt: $updatedAt,
+            firstname: $firstname,
+            lastname: $lastname,
+        );
+
+        $this->assertSame($id, $user->getId());
+        $this->assertSame($username, $user->getUsername());
+        $this->assertSame($email, $user->getEmail());
+        $this->assertSame($password, $user->getPassword());
+        $this->assertSame($roles, $user->getRoles());
+        $this->assertSame($status, $user->getStatus());
+        $this->assertSame($security, $user->getSecurity());
+        $this->assertSame($activeEmail, $user->getActiveEmail());
+        $this->assertSame($resetPassword, $user->getResetPassword());
+        $this->assertSame($preferences, $user->getPreferences());
+        $this->assertSame('avatar.png', $user->getAvatarName());
+        $this->assertSame($lastVisit, $user->getLastVisit());
+        $this->assertSame(7, $user->getLoginCount());
+        $this->assertSame($createdAt, $user->getCreatedAt());
+        $this->assertSame($updatedAt, $user->getUpdatedAt());
+        $this->assertSame($firstname, $user->getFirstname());
+        $this->assertSame($lastname, $user->getLastname());
+        $this->assertSame([], $user->getDomainEvents());
+    }
+
+    public function testRequestActivationThrowsWhenUserIsLocked(): void
+    {
+        $user = $this->createUser();
+        $this->setUserStatus($user, UserStatus::blocked());
+
+        $this->expectException(UserLockedException::class);
+
+        $user->requestActivation('token', new DateTimeImmutable('+1 day'), new DateTimeImmutable());
+    }
+
+    public function testActivateThrowsWhenUserIsLocked(): void
+    {
+        $user = $this->createUser();
+        $user->requestActivation('token', new DateTimeImmutable('+1 day'), new DateTimeImmutable());
+        $this->setUserStatus($user, UserStatus::blocked());
+
+        $this->expectException(UserLockedException::class);
+
+        $user->activate('token', new DateTimeImmutable());
+    }
+
+    public function testActivateThrowsWhenTokenExpired(): void
+    {
+        $now = new DateTimeImmutable('2026-07-18 10:00:00');
+        $user = $this->createUser();
+        $user->requestActivation('token', $now->modify('+1 day'), $now);
+
+        $this->expectException(UserDomainException::class);
+        $this->expectExceptionMessage("Token d'activation expiré.");
+
+        $user->activate('token', $now->modify('+1 day'));
+    }
+
+    /** Sans demande d'activation, aucune échéance : le jeton est traité comme expiré. */
+    public function testActivateThrowsWhenNoActivationWasRequested(): void
+    {
+        $user = $this->createUser();
+
+        $this->expectException(UserDomainException::class);
+        $this->expectExceptionMessage("Token d'activation expiré.");
+
+        $user->activate('token', new DateTimeImmutable());
+    }
+
+    public function testActivateThrowsWhenTokenDoesNotMatch(): void
+    {
+        $user = $this->createUser();
+        $user->requestActivation('token', new DateTimeImmutable('+1 day'), new DateTimeImmutable());
+        $user->clearDomainEvents();
+
+        try {
+            $user->activate('other-token', new DateTimeImmutable());
+            $this->fail('A mismatching activation token must be rejected.');
+        } catch (UserDomainException $exception) {
+            $this->assertSame("Token d'activation invalide.", $exception->getMessage());
+        }
+
+        $this->assertFalse($user->isActive());
+        $this->assertSame([], $user->getDomainEvents());
+    }
+
+    public function testCompletePasswordResetThrowsWhenTokenExpired(): void
+    {
+        $now = new DateTimeImmutable('2026-07-18 10:00:00');
+        $user = $this->createActiveUser();
+        $user->requestPasswordReset('reset-token', $now->modify('+15 minutes'), $now);
+
+        $this->expectException(UserDomainException::class);
+        $this->expectExceptionMessage('Token de réinitialisation expiré.');
+
+        $user->completePasswordReset('reset-token', HashedPassword::fromString('new-hash'), $now->modify('+15 minutes'));
+    }
+
+    public function testCompletePasswordResetThrowsWhenTokenDoesNotMatch(): void
+    {
+        $user = $this->createActiveUser();
+        $user->requestPasswordReset('reset-token', new DateTimeImmutable('+15 minutes'), new DateTimeImmutable());
+
+        $previousPassword = $user->getPassword();
+        $user->clearDomainEvents();
+
+        try {
+            $user->completePasswordReset('other-token', HashedPassword::fromString('new-hash'), new DateTimeImmutable());
+            $this->fail('A mismatching reset token must be rejected.');
+        } catch (UserDomainException $exception) {
+            $this->assertSame('Token de réinitialisation invalide.', $exception->getMessage());
+        }
+
+        $this->assertSame($previousPassword, $user->getPassword());
+        $this->assertSame([], $user->getDomainEvents());
+    }
+
+    /** Aucun échec à effacer : ni changement d'état, ni fait publié. */
+    public function testResetWrongPasswordAttemptsDoesNothingWhenThereIsNoAttempt(): void
+    {
+        $user = $this->createActiveUser();
+        $updatedAt = $user->getUpdatedAt();
+
+        $user->resetWrongPasswordAttempts(new DateTimeImmutable('+1 minute'));
+
+        $this->assertSame($updatedAt, $user->getUpdatedAt());
+        $this->assertSame([], $user->getDomainEvents());
+    }
+
+    public function testUpdateByAdminUpdatesEmailAndNames(): void
+    {
+        $user = $this->createActiveUser();
+        $email = EmailAddress::fromString('jane@example.com');
+        $firstname = Firstname::fromString('Jane');
+        $lastname = Lastname::fromString('Doe');
+        $now = new DateTimeImmutable('2026-07-18 10:00:00');
+
+        $user->updateByAdmin(now: $now, email: $email, firstname: $firstname, lastname: $lastname);
+
+        $this->assertSame($email, $user->getEmail());
+        $this->assertSame($firstname, $user->getFirstname());
+        $this->assertSame($lastname, $user->getLastname());
+        $this->assertSame($now, $user->getUpdatedAt());
+
+        $events = $user->getDomainEvents();
+        $this->assertCount(1, $events);
+        $this->assertInstanceOf(UserUpdatedByAdminEvent::class, $events[0]);
+    }
+
+    /** Activer un compte n'a rien de sensible : aucune réauthentification exigée. */
+    public function testUpdateByAdminDoesNotRequireReauthenticationWhenAccessIsGranted(): void
+    {
+        $user = $this->createUser();
+        $user->clearDomainEvents();
+
+        $user->updateByAdmin(now: new DateTimeImmutable(), status: UserStatus::active());
+
+        $this->assertTrue($user->isActive());
+        $events = $user->getDomainEvents();
+        $this->assertCount(1, $events);
+        $this->assertInstanceOf(UserUpdatedByAdminEvent::class, $events[0]);
     }
 
     private function setActiveEmail(User $user, ActiveEmail $activeEmail): void

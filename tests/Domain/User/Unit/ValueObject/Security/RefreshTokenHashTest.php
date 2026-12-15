@@ -22,4 +22,12 @@ final class RefreshTokenHashTest extends TestCase
 
         RefreshTokenHash::fromString('');
     }
+
+    public function testExposesItsValueAsAString(): void
+    {
+        $hash = RefreshTokenHash::fromString('hash');
+
+        $this->assertSame('hash', $hash->toString());
+        $this->assertSame('hash', (string) $hash);
+    }
 }

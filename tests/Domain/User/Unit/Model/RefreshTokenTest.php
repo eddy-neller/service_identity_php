@@ -44,4 +44,26 @@ final class RefreshTokenTest extends TestCase
             new DateTimeImmutable('2026-07-18 10:00:00'),
         );
     }
+
+    /**
+     * La reconstitution ne revérifie pas l'expiration : un jeton relu de la base peut être expiré,
+     * et c'est `isExpired()` qui le dira au cas d'usage.
+     */
+    public function testReconstituteRestoresAnAlreadyExpiredToken(): void
+    {
+        $id = RefreshTokenId::fromString('550e8400-e29b-41d4-a716-446655440001');
+        $userId = UserId::fromString('550e8400-e29b-41d4-a716-446655440000');
+        $hash = RefreshTokenHash::fromString('hash');
+        $expiresAt = new DateTimeImmutable('2026-07-18 10:00:00');
+        $createdAt = new DateTimeImmutable('2026-07-17 10:00:00');
+
+        $token = RefreshToken::reconstitute($id, $userId, $hash, $expiresAt, $createdAt);
+
+        $this->assertSame($id, $token->getId());
+        $this->assertSame($userId, $token->getUserId());
+        $this->assertSame($hash, $token->getHash());
+        $this->assertSame($expiresAt, $token->getExpiresAt());
+        $this->assertSame($createdAt, $token->getCreatedAt());
+        $this->assertTrue($token->isExpired(new DateTimeImmutable('2026-07-18 10:00:00')));
+    }
 }
