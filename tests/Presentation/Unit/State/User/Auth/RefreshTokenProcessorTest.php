@@ -8,10 +8,13 @@ use ApiPlatform\Metadata\Operation;
 use App\Application\Shared\CQRS\Command\CommandBusInterface;
 use App\Application\User\ReadModel\AuthTokens;
 use App\Application\User\UseCase\Command\Auth\RefreshToken\RefreshTokenCommand;
+use App\Presentation\Shared\State\PresentationErrorCode;
 use App\Presentation\User\Dto\Auth\RefreshTokenInput;
 use App\Presentation\User\Presenter\Auth\AuthResourcePresenter;
 use App\Presentation\User\State\Auth\RefreshTokenProcessor;
+use LogicException;
 use PHPUnit\Framework\TestCase;
+use stdClass;
 
 final class RefreshTokenProcessorTest extends TestCase
 {
@@ -32,5 +35,16 @@ final class RefreshTokenProcessorTest extends TestCase
         $result = $processor->process($input, $operation);
 
         $this->assertSame('new-refresh', $result->refreshToken);
+    }
+
+    public function testProcessRejectsAnotherInputWithoutDispatching(): void
+    {
+        $bus = $this->createMock(CommandBusInterface::class);
+        $bus->expects($this->never())->method('dispatch');
+
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessage(PresentationErrorCode::INVALID_INPUT->value);
+
+        (new RefreshTokenProcessor($bus, new AuthResourcePresenter()))->process(new stdClass(), $this->createStub(Operation::class));
     }
 }

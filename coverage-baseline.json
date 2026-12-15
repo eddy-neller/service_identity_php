@@ -12,10 +12,5 @@
     "src/Infrastructure/Symfony/Messenger/Transport/BrokerOutageTolerantTransport.php": 2,
     "src/Infrastructure/Symfony/Messenger/Transport/DatabaseOutageTolerantTransport.php": 3,
     "src/Infrastructure/Symfony/Security/JwtAuthenticatedUser.php": 1,
-    "src/Infrastructure/Symfony/Service/Notification/User/UserNotifier.php": 1,
-    "src/Presentation/Shared/State/CollectionParameterNormalizerTrait.php": 1,
-    "src/Presentation/User/Security/UserMeSecurityTrait.php": 2,
-    "src/Presentation/User/State/Auth/LoginProcessor.php": 1,
-    "src/Presentation/User/State/Auth/LogoutProcessor.php": 1,
-    "src/Presentation/User/State/Auth/RefreshTokenProcessor.php": 1
+    "src/Infrastructure/Symfony/Service/Notification/User/UserNotifier.php": 1
 }

@@ -8,11 +8,14 @@ use ApiPlatform\Metadata\Operation;
 use App\Application\Shared\CQRS\Command\CommandBusInterface;
 use App\Application\User\ReadModel\AuthTokens;
 use App\Application\User\UseCase\Command\Auth\Login\LoginCommand;
+use App\Presentation\Shared\State\PresentationErrorCode;
 use App\Presentation\User\Dto\Auth\LoginInput;
 use App\Presentation\User\Presenter\Auth\AuthResourcePresenter;
 use App\Presentation\User\State\Auth\LoginProcessor;
+use LogicException;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use stdClass;
 
 final class LoginProcessorTest extends TestCase
 {
@@ -49,5 +52,15 @@ final class LoginProcessorTest extends TestCase
 
         $this->assertSame('access', $result->accessToken);
         $this->assertSame('refresh', $result->refreshToken);
+    }
+
+    public function testProcessRejectsAnotherInputWithoutDispatching(): void
+    {
+        $this->commandBus->expects($this->never())->method('dispatch');
+
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessage(PresentationErrorCode::INVALID_INPUT->value);
+
+        $this->processor->process(new stdClass(), $this->operation);
     }
 }

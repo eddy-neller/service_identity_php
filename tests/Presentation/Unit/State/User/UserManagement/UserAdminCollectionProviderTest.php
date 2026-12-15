@@ -165,6 +165,39 @@ final class UserAdminCollectionProviderTest extends TestCase
         $this->assertSame([], $result);
     }
 
+    /**
+     * Une direction autre que ASC/DESC — ou qui n'est pas une chaîne — est ignorée : le critère
+     * disparaît au lieu d'arriver jusqu'à la requête. Les espaces et la casse sont tolérés.
+     */
+    public function testItIgnoresSortCriteriaWithAnInvalidDirection(): void
+    {
+        $queryBus = $this->createMock(QueryBusInterface::class);
+        $queryBus
+            ->expects($this->once())
+            ->method('dispatch')
+            ->willReturnCallback(function ($query): UserList {
+                $this->assertInstanceOf(DisplayListUserQuery::class, $query);
+                $this->assertSame(['username' => 'DESC'], $query->orderBy);
+
+                return new UserList([], 0, 0);
+            });
+
+        $provider = new UserAdminCollectionProvider($queryBus, new UserManagementResourcePresenter($this->createStub(AvatarUrlResolverInterface::class)));
+
+        $provider->provide(
+            new GetCollection(name: 'users-admin-col'),
+            context: [
+                'filters' => [
+                    'order' => [
+                        'username' => ' desc ',
+                        'email' => 'sideways',
+                        'createdAt' => ['ASC'],
+                    ],
+                ],
+            ],
+        );
+    }
+
     private function createDomainUser(): DomainUser
     {
         $now = new DateTimeImmutable('2025-01-01 10:00:00');
