@@ -512,6 +512,32 @@ Trois points importants :
   Les inverser rendrait un échec de transport indistinguable d'un succès, et le fait disparaîtrait
   sans trace. C'est ce que tient `PublishUserIntegrationEventHandlerTest`.
 
+### À traiter plus tard : purger l'inbox
+
+**Décidé le 2026-12-15, pas encore fait.** `processed_event` n'est jamais purgée : une ligne par
+Domain Event et par handler, gardée pour toujours, alors qu'une redélivrance de l'outbox n'arrive
+plus après quelques heures. Ce service ne consomme pas le bus, seule la source `outbox` le concerne
+aujourd'hui. Même chantier dans service_community (`docs/domain_events.md`, même section).
+
+**La cible**, celle du shop transposée à PostgreSQL :
+
+| Pièce | Travail |
+|---|---|
+| colonne `source` | l'enum `ProcessedEventSource` du shop (`Event/Inbox/`), écrit par `markProcessed()` : `outbox` (7 jours) ou `bus.identity` (30 jours) |
+| commande `inbox:purge` | `DELETE` des lignes plus anciennes que la rétention de leur source, par lots |
+| déclencheur | **pas de cron dans l'image** (le worker est répliqué, chaque tâche tournerait une fois par instance) : Symfony Scheduler sous verrou `LOCK_DSN`, ou CronJob en production |
+
+**Rétentions**, reprises du shop : SQS ne garde pas un message plus de 14 jours, 30 laissent une
+marge franche ; la redélivrance de l'outbox est de l'ordre de l'heure, 7 jours couvrent un rejeu
+manuel depuis la file d'échec. Se souvenir plus longtemps ne protège d'aucun doublon.
+
+**Par où commencer** : la colonne et l'enum d'abord (migration avec `DEFAULT 'outbox'` pour les
+lignes existantes), la commande ensuite, le déclencheur en dernier. **Quand ça devient nécessaire** :
+avant la mise en production ; d'ici là, le volume de développement est négligeable.
+
+**Piège déjà payé** : ne pas ajouter l'enum seul « pour plus tard » — une colonne que rien ne lit.
+C'est ce qui a été écarté le 2026-12-15.
+
 ## 6. Échecs et données obsolètes
 
 ### Retries
