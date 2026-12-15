@@ -69,8 +69,9 @@ seul de ces endroits, c'est obtenir un autre chiffre, et une baseline juste en l
   que celles qu'appelle du code du `<source>`. En le retirant, celle d'`AccessDeniedException`
   dans `UserMeSecurityTrait` est apparue.
 
-## État au 2026-12-15
+## Où en est la dette
 
-`src/Domain` à 100 % par ses seuls tests ; 96,7 % sur tout `src/`. La dette compte 24 fichiers et
-75 lignes, surtout en `Infrastructure` (adaptateurs Doctrine, *listeners* Symfony, transports
-Messenger) — détail dans `coverage-baseline.json`.
+`coverage-baseline.json` en est la seule mesure à jour : ce document n'en recopie pas les
+chiffres, qui vieilliraient au premier test ajouté. Au départ (2026-12-15), `src/Domain` et
+`src/Application` sont à 100 % ; la dette est en `Infrastructure` (adaptateurs Doctrine,
+*listeners* Symfony, transports Messenger) et, pour quelques lignes, en `Presentation`.

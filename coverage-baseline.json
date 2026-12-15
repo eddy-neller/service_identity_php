@@ -1,8 +1,4 @@
 {
-    "src/Application/Shared/DateIntervalTrait.php": 2,
-    "src/Application/User/UseCase/Command/Auth/Login/LoginCommandHandler.php": 2,
-    "src/Application/User/UseCase/Command/Auth/RefreshToken/RefreshTokenCommandHandler.php": 4,
-    "src/Application/User/UseCase/Query/Account/CheckPasswordResetToken/CheckPasswordResetTokenQueryHandler.php": 3,
     "src/Infrastructure/Adapter/Storage/S3AvatarStorage.php": 1,
     "src/Infrastructure/Adapter/Token/JwtAccessTokenUser.php": 1,
     "src/Infrastructure/Persistence/Doctrine/User/DoctrineRefreshTokenRepository.php": 1,

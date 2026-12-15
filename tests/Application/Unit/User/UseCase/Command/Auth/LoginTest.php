@@ -287,6 +287,47 @@ final class LoginTest extends TestCase
         $this->handler->handle(new LoginCommand('john@example.com', 'valid-password'));
     }
 
+    /** Un e-mail inconnu ne lance ni vérification du mot de passe, ni transaction, ni publication. */
+    public function testHandleRejectsAnUnknownEmailBeforeCheckingThePassword(): void
+    {
+        $this->expectNoTokenIssued();
+        $this->clock->expects($this->once())->method('now')->willReturn(new DateTimeImmutable('2026-07-18 11:00:00'));
+        $this->config->expects($this->once())->method('get')->willReturn(3);
+        $this->repository->expects($this->once())
+            ->method('findByEmail')
+            ->with(EmailAddress::fromString('nobody@example.com'))
+            ->willReturn(null);
+        $this->passwordHasher->expects($this->never())->method('verify');
+        $this->transactional->expects($this->never())->method('transactional');
+        $this->eventBus->expects($this->never())->method('publishAll');
+
+        $this->expectException(InvalidCredentialsException::class);
+
+        $this->handler->handle(new LoginCommand('nobody@example.com', 'any-password'));
+    }
+
+    /**
+     * Un compte déjà bloqué est refusé avant la vérification du mot de passe : le bon mot de passe
+     * ne le débloque pas, et un mauvais n'ajoute pas de tentative.
+     */
+    public function testHandleRejectsAnAlreadyLockedAccountBeforeCheckingThePassword(): void
+    {
+        $this->expectNoTokenIssued();
+        $user = $this->createUserWithWrongAttempts(attempts: 1, maxAttempts: 1);
+        $this->assertTrue($user->isLocked());
+
+        $this->clock->expects($this->once())->method('now')->willReturn(new DateTimeImmutable('2026-07-18 11:00:00'));
+        $this->config->expects($this->once())->method('get')->willReturn(1);
+        $this->repository->expects($this->once())->method('findByEmail')->willReturn($user);
+        $this->passwordHasher->expects($this->never())->method('verify');
+        $this->transactional->expects($this->never())->method('transactional');
+        $this->eventBus->expects($this->never())->method('publishAll');
+
+        $this->expectException(UserLockedException::class);
+
+        $this->handler->handle(new LoginCommand('john@example.com', 'valid-password'));
+    }
+
     public function testHandleRejectsAUserDeletedInTheMeantime(): void
     {
         $now = new DateTimeImmutable('2026-07-18 11:00:00');

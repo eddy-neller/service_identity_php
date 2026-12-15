@@ -61,6 +61,25 @@ final class CheckPasswordResetTokenTest extends TestCase
         $this->assertTrue($output);
     }
 
+    /** Une requête de vérification ne lève rien : un jeton illisible est simplement invalide. */
+    public function testHandleReturnsInvalidForAnUnreadableTokenWithoutLookup(): void
+    {
+        $this->tokenProvider->expects($this->once())->method('split')->with('not-a-token')->willReturn(null);
+        $this->repository->expects($this->never())->method('findByResetPasswordToken');
+
+        $this->assertFalse($this->handler->handle(new CheckPasswordResetTokenQuery('not-a-token')));
+    }
+
+    public function testHandleReturnsInvalidWhenTheTokenCarriesAMalformedEmail(): void
+    {
+        $this->tokenProvider->expects($this->once())
+            ->method('split')
+            ->willReturn(['email' => 'not-an-email', 'token' => 'raw-token']);
+        $this->repository->expects($this->never())->method('findByResetPasswordToken');
+
+        $this->assertFalse($this->handler->handle(new CheckPasswordResetTokenQuery('encoded-token')));
+    }
+
     public function testHandleReturnsInvalidWhenUserNotFound(): void
     {
         $token = 'encoded-token';
