@@ -75,3 +75,36 @@ seul de ces endroits, c'est obtenir un autre chiffre, et une baseline juste en l
 chiffres, qui vieilliraient au premier test ajouté. Au départ (2026-12-15), `src/Domain` et
 `src/Application` sont à 100 % ; la dette est en `Infrastructure` (adaptateurs Doctrine,
 *listeners* Symfony, transports Messenger) et, pour quelques lignes, en `Presentation`.
+
+### À traiter plus tard : couvrir l'Infrastructure
+
+**Décidé le 2026-12-15, pas encore fait.** `src/Infrastructure` est à 94,2 % : c'est toute la
+dette restante (14 fichiers, 53 lignes). Le garde-fou l'empêche de grossir, mais d'ici là, ces
+lignes peuvent casser sans qu'un test le dise. Par exemple, si `SendEmailMessageHandler`
+n'envoyait plus rien, aucun test ne passerait au rouge : aucun ne l'exécute.
+
+La cible : `src/Infrastructure` à 100 %, la baseline vide. Une ligne qu'on ne peut vraiment pas
+tester devient une exception définitive (`@codeCoverageIgnore` et sa raison), jamais une entrée
+qu'on garde dans la baseline.
+
+| Groupe | Lignes | Piste |
+|---|---|---|
+| `UserEntity` | 11 | **Chercher le code mort d'abord.** `getFullname`, `setFirstname`, `setLastname` et `getPreferredLang` n'ont aucun appelant dans `src/`, `config/` ni `templates/` (vérifié le 2026-12-15). Doctrine hydrate par réflexion, sans passer par les setters. |
+| `DoctrineUserRepository` | 7 | Filtres et tri de liste : champ hors liste blanche, direction invalide (`infra.persist`, base). |
+| `LastModifiedListener` | 9 | Collection vide, élément sans date, objet sans `getUpdatedAt()` : un test unitaire. |
+| `SendEmailMessageHandler` | 7 | Handler jamais exécuté : un test unitaire avec un mailer simulé. |
+| `JwtSubscriber`, `JwtAuthVersionSubscriber` | 8 | Seulement `getSubscribedEvents()` : un test qui en vérifie le contenu. |
+| Transports Messenger tolérants | 5 | `getMessageCount()` et le retour de la base ou du broker. |
+| `eraseCredentials()` ×2, et 4 lignes isolées | 6 | `eraseCredentials()` est imposée par l'interface et vide : candidate à `@codeCoverageIgnore`. Les autres se couvrent une à une. |
+
+**Par où commencer :** le détail ligne à ligne vient de `make unit-coverage` (rapport HTML). Traiter
+le code mort de `UserEntity` en premier, puis les tests unitaires sans base. Lancer
+`make coverage-baseline` à chaque groupe couvert : l'entrée correspondante doit disparaître de la
+baseline, sans qu'aucune autre ne monte.
+
+**Pièges déjà payés :**
+- ne pas compter sur un cache froid pour couvrir `getSubscribedEvents()` : `bin/coverage`
+  préchauffe le cache précisément pour qu'il ne compte pas ;
+- construire les objets dans le test, pas dans le `#[DataProvider]`, qui n'est pas mesuré ;
+- avant de tester une méthode, vérifier qu'elle sert : `FileInterface` portait deux méthodes mortes
+  (commit `844c8d4`).
