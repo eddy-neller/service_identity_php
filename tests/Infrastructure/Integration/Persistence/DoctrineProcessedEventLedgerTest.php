@@ -6,19 +6,19 @@ namespace App\Tests\Infrastructure\Integration\Persistence;
 
 use App\Application\Shared\Port\ClockInterface;
 use App\Infrastructure\Persistence\Doctrine\DoctrineTransactional;
-use App\Infrastructure\Persistence\Doctrine\Inbox\DoctrineDomainEventLedger;
+use App\Infrastructure\Persistence\Doctrine\Inbox\DoctrineProcessedEventLedger;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use RuntimeException;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
-final class DoctrineDomainEventLedgerTest extends KernelTestCase
+final class DoctrineProcessedEventLedgerTest extends KernelTestCase
 {
     private const string HANDLER = 'App\Tests\Infrastructure\Integration\Symfony\Messenger\Event\FakeHandler';
 
     private EntityManagerInterface $em;
 
-    private DoctrineDomainEventLedger $ledger;
+    private DoctrineProcessedEventLedger $ledger;
 
     private DoctrineTransactional $transactional;
 
@@ -30,7 +30,7 @@ final class DoctrineDomainEventLedgerTest extends KernelTestCase
         $clock = $this->createStub(ClockInterface::class);
         $clock->method('now')->willReturn(new DateTimeImmutable('2026-08-06 12:00:00'));
 
-        $this->ledger = new DoctrineDomainEventLedger($this->em, $clock);
+        $this->ledger = new DoctrineProcessedEventLedger($this->em, $clock);
         $this->transactional = new DoctrineTransactional($this->em);
     }
 
@@ -88,7 +88,7 @@ final class DoctrineDomainEventLedgerTest extends KernelTestCase
     private function countEntries(string $eventId): int
     {
         return (int) $this->em->getConnection()->fetchOne(
-            'SELECT COUNT(*) FROM processed_domain_event WHERE event_id = :eventId',
+            'SELECT COUNT(*) FROM processed_event WHERE event_id = :eventId',
             ['eventId' => $eventId],
         );
     }

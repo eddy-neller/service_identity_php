@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Infrastructure\Unit\Symfony\Messenger\Event\Handler;
+namespace App\Tests\Infrastructure\Unit\Symfony\Messenger\Event\Domain\Handler;
 
 use App\Domain\User\Event\Lifecycle\ActivationEmailRequestedEvent;
 use App\Domain\User\Event\Lifecycle\UserRegisteredEvent;
 use App\Domain\User\ValueObject\Identity\EmailAddress;
 use App\Domain\User\ValueObject\Identity\UserId;
-use App\Infrastructure\Symfony\Messenger\Event\Handler\LogDomainEventHandler;
+use App\Infrastructure\Symfony\Messenger\Event\Domain\Handler\LogDomainEventHandler;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;

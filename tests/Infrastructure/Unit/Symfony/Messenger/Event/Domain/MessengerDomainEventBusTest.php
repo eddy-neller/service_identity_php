@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Infrastructure\Unit\Symfony\Messenger\Event;
+namespace App\Tests\Infrastructure\Unit\Symfony\Messenger\Event\Domain;
 
 use App\Domain\User\Event\Lifecycle\UserRegisteredEvent;
 use App\Domain\User\ValueObject\Identity\UserId;
-use App\Infrastructure\Symfony\Messenger\Event\MessengerDomainEventBus;
-use App\Infrastructure\Symfony\Messenger\Event\PublishedDomainEventCollector;
+use App\Infrastructure\Symfony\Messenger\Event\Domain\MessengerDomainEventBus;
+use App\Infrastructure\Symfony\Messenger\Event\Domain\PublishedDomainEventCollector;
 use DateTimeImmutable;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;

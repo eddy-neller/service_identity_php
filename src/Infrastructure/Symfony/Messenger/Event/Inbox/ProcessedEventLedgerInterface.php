@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Infrastructure\Symfony\Messenger\Event;
+namespace App\Infrastructure\Symfony\Messenger\Event\Inbox;
 
 /**
  * Inbox des Domain Events : mémorise les couples (événement, handler) déjà traités.
@@ -13,7 +13,7 @@ namespace App\Infrastructure\Symfony\Messenger\Event;
  * - effet externe (e-mail, Redis) : `hasProcessed()` en garde d'entrée puis
  *   `markProcessed()` après succès — au-moins-une-fois, dédupliqué sur le chemin nominal.
  */
-interface DomainEventLedgerInterface
+interface ProcessedEventLedgerInterface
 {
     public function hasProcessed(string $eventId, string $handler): bool;
 

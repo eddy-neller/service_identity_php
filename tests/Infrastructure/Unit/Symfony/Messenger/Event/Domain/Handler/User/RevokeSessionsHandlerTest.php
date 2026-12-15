@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Infrastructure\Unit\Symfony\Messenger\Event\Handler\User;
+namespace App\Tests\Infrastructure\Unit\Symfony\Messenger\Event\Domain\Handler\User;
 
 use App\Application\User\Port\RefreshTokenRepositoryInterface;
 use App\Domain\User\Event\Security\ReauthenticationReason;
 use App\Domain\User\Event\Security\UserReauthenticationRequiredEvent;
 use App\Domain\User\ValueObject\Identity\UserId;
 use App\Infrastructure\Adapter\Token\AuthVersionStoreInterface;
-use App\Infrastructure\Symfony\Messenger\Event\DomainEventLedgerInterface;
-use App\Infrastructure\Symfony\Messenger\Event\Handler\User\RevokeSessionsHandler;
+use App\Infrastructure\Symfony\Messenger\Event\Domain\Handler\User\RevokeSessionsHandler;
+use App\Infrastructure\Symfony\Messenger\Event\Inbox\ProcessedEventLedgerInterface;
 use DateTimeImmutable;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -23,7 +23,7 @@ final class RevokeSessionsHandlerTest extends TestCase
 
     private AuthVersionStoreInterface&MockObject $authVersionStore;
 
-    private DomainEventLedgerInterface&MockObject $ledger;
+    private ProcessedEventLedgerInterface&MockObject $ledger;
 
     private RevokeSessionsHandler $handler;
 
@@ -31,7 +31,7 @@ final class RevokeSessionsHandlerTest extends TestCase
     {
         $this->refreshTokenRepository = $this->createMock(RefreshTokenRepositoryInterface::class);
         $this->authVersionStore = $this->createMock(AuthVersionStoreInterface::class);
-        $this->ledger = $this->createMock(DomainEventLedgerInterface::class);
+        $this->ledger = $this->createMock(ProcessedEventLedgerInterface::class);
 
         $this->handler = new RevokeSessionsHandler(
             $this->refreshTokenRepository,

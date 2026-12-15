@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\Infrastructure\Symfony\Messenger\Event\Handler\User;
+namespace App\Infrastructure\Symfony\Messenger\Event\Domain\Handler\User;
 
 use App\Application\User\Port\RefreshTokenRepositoryInterface;
 use App\Domain\User\Event\Security\ReauthenticationReason;
 use App\Domain\User\Event\Security\UserReauthenticationRequiredEvent;
 use App\Infrastructure\Adapter\Token\AuthVersionStoreInterface;
-use App\Infrastructure\Symfony\Messenger\Event\DomainEventLedgerInterface;
+use App\Infrastructure\Symfony\Messenger\Event\Inbox\ProcessedEventLedgerInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
 /**
@@ -24,7 +24,7 @@ final readonly class RevokeSessionsHandler
     public function __construct(
         private RefreshTokenRepositoryInterface $refreshTokenRepository,
         private AuthVersionStoreInterface $authVersionStore,
-        private DomainEventLedgerInterface $ledger,
+        private ProcessedEventLedgerInterface $ledger,
     ) {
     }
 

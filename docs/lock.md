@@ -45,7 +45,7 @@ un cas que les autres laissent passer.
 
 | Protection | Écarte | Où | Partagée par |
 |---|---|---|---|
-| Ledger `processed_domain_event` | le **même événement** retraité après un succès (retry, redélivrance) | `SendActivationEmailHandler`, `SendResetPasswordEmailHandler` | Postgres |
+| Ledger `processed_event` | le **même événement** retraité après un succès (retry, redélivrance) | `SendActivationEmailHandler`, `SendResetPasswordEmailHandler` | Postgres |
 | Verrou de `UserNotifier` | deux envois **simultanés** du **même token** | `UserNotifier` | **Redis** — la seule que `flock` casse |
 | `MAX_TOKEN_REQUESTS = 3` | les demandes au-delà de trois pour un même compte | modèle `User` | Postgres |
 

@@ -111,5 +111,5 @@ l'état présent.
 - `config/packages/lexik_jwt_authentication.yaml` : clés, TTL et claim `sub`.
 - `src/Infrastructure/Adapter/Token` : émission.
 - `src/Infrastructure/Symfony/EventSubscriber/JwtAuthVersionSubscriber.php` : validation Redis.
-- `src/Infrastructure/Symfony/Messenger/Event/Handler/User/RevokeSessionsHandler.php` :
+- `src/Infrastructure/Symfony/Messenger/Event/Domain/Handler/User/RevokeSessionsHandler.php` :
   révocation des sessions, en réaction à `UserReauthenticationRequiredEvent`.

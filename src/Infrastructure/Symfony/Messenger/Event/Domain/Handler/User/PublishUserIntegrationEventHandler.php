@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Infrastructure\Symfony\Messenger\Event\Handler\User;
+namespace App\Infrastructure\Symfony\Messenger\Event\Domain\Handler\User;
 
 use App\Domain\User\Event\Lifecycle\UserRegisteredEvent;
 use App\Domain\User\Event\Management\UserCreatedByAdminEvent;
@@ -11,7 +11,7 @@ use App\Domain\User\Event\UserDomainEventInterface;
 use App\Infrastructure\Messaging\IntegrationBusUnavailableException;
 use App\Infrastructure\Messaging\UserIntegrationEvent;
 use App\Infrastructure\Messaging\UserIntegrationEventPublisherInterface;
-use App\Infrastructure\Symfony\Messenger\Event\DomainEventLedgerInterface;
+use App\Infrastructure\Symfony\Messenger\Event\Inbox\ProcessedEventLedgerInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Symfony\Component\Messenger\Exception\RecoverableMessageHandlingException;
 
@@ -35,7 +35,7 @@ use Symfony\Component\Messenger\Exception\RecoverableMessageHandlingException;
  * surtout pas être placé dans un `transactional()` — ce serait tenir une transaction PostgreSQL,
  * donc ses verrous, pendant un aller-retour HTTP.
  *
- * C'est le second usage décrit par {@see DomainEventLedgerInterface}, celui de
+ * C'est le second usage décrit par {@see ProcessedEventLedgerInterface}, celui de
  * `SendActivationEmailHandler` : `hasProcessed()` en garde d'entrée, publication, puis
  * `markProcessed()` **après** succès. La garantie est l'au-moins-une-fois dédupliqué, et c'est
  * exactement pour cela que les consommateurs dédupliquent sur l'`eventId` qu'on leur transmet.
@@ -69,7 +69,7 @@ final readonly class PublishUserIntegrationEventHandler
 {
     public function __construct(
         private UserIntegrationEventPublisherInterface $publisher,
-        private DomainEventLedgerInterface $ledger,
+        private ProcessedEventLedgerInterface $ledger,
     ) {
     }
 

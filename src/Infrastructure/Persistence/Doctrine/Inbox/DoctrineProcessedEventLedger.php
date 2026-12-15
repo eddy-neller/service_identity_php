@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Infrastructure\Persistence\Doctrine\Inbox;
 
 use App\Application\Shared\Port\ClockInterface;
-use App\Infrastructure\Symfony\Messenger\Event\DomainEventLedgerInterface;
+use App\Infrastructure\Symfony\Messenger\Event\Inbox\ProcessedEventLedgerInterface;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
- * Inbox portée par la table `processed_domain_event`, sur la connexion Doctrine courante :
+ * Inbox portée par la table `processed_event`, sur la connexion Doctrine courante :
  * un `markProcessed()` appelé depuis un callback transactionnel est donc commité — ou annulé —
  * avec l'effet du handler.
  *
@@ -19,9 +19,9 @@ use Doctrine\ORM\EntityManagerInterface;
  * avec la migration qui crée la table, à en dépendre — les garder voisins évite qu'un renommage
  * de table oblige à fouiller un dossier `Symfony/`.
  */
-final readonly class DoctrineDomainEventLedger implements DomainEventLedgerInterface
+final readonly class DoctrineProcessedEventLedger implements ProcessedEventLedgerInterface
 {
-    private const string TABLE = 'processed_domain_event';
+    private const string TABLE = 'processed_event';
 
     public function __construct(
         private EntityManagerInterface $entityManager,

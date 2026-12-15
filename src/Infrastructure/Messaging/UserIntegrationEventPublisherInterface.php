@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Messaging;
 
+use App\Infrastructure\Symfony\Messenger\Event\Inbox\ProcessedEventLedgerInterface;
+
 /**
  * Publie un fait public sur le bus inter-services.
  *
  * Contrat **interne à Infrastructure**, et non Port applicatif : aucun cas d'usage ne l'injecte,
  * seul un handler de Domain Event le consomme. C'est la règle de `src/Infrastructure/AGENTS.md`,
- * la même qui garde `UserNotifierInterface` et `DomainEventLedgerInterface` ici.
+ * la même qui garde `UserNotifierInterface` et `ProcessedEventLedgerInterface` ici.
  *
  * Publier est un **effet externe** : il ne peut pas rejoindre la transaction du handler, et doit
  * donc rester appelé hors de tout `transactional()` — un aller-retour réseau ne tient pas une

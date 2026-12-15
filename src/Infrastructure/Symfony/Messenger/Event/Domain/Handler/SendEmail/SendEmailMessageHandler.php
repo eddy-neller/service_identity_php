@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Infrastructure\Symfony\Messenger\Event\Handler\SendEmail;
+namespace App\Infrastructure\Symfony\Messenger\Event\Domain\Handler\SendEmail;
 
 use App\Application\Shared\Messenger\Message\SendEmailMessage;
 use App\Infrastructure\Symfony\Service\Notification\Mailer\Mailer;

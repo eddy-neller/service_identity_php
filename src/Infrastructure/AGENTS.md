@@ -59,8 +59,8 @@ reste dans `src/Infrastructure/`, à côté de son implémentation.
 | `Adapter\Cache\QueryCacheInterface` | `SymfonyTagAwareQueryCache` | `QueryCacheMiddleware`, `CacheInvalidationMiddleware` |
 | `Adapter\Uuid\UuidGeneratorInterface` | `RamseyUuidGenerator` | repositories Doctrine |
 | `Adapter\Token\AuthVersionStoreInterface` | `RedisAuthVersionStore` | `JwtAuthVersionSubscriber`, `LexikJwtAccessTokenProvider` |
-| `Symfony\Service\Notification\User\UserNotifierInterface` | `UserNotifier` | handlers `Symfony\Messenger\Event\Handler\User` |
-| `Symfony\Messenger\Event\DomainEventLedgerInterface` | `Persistence\Doctrine\Inbox\DoctrineDomainEventLedger` | handlers `Symfony\Messenger\Event\Handler` |
+| `Symfony\Service\Notification\User\UserNotifierInterface` | `UserNotifier` | handlers `Symfony\Messenger\Event\Domain\Handler\User` |
+| `Symfony\Messenger\Event\Inbox\ProcessedEventLedgerInterface` | `Persistence\Doctrine\Inbox\DoctrineProcessedEventLedger` | handlers `Symfony\Messenger\Event\Domain\Handler` |
 
 > Avant de créer une interface dans `src/Application/…/Port`, vérifier qu'elle est bien injectée par un
 > handler ou un service applicatif. Sinon → `src/Infrastructure/`.
@@ -70,8 +70,8 @@ reste dans `src/Infrastructure/`, à côté de son implémentation.
 **Un fichier qui connaît le schéma vit dans `src/Infrastructure/Persistence/`.** Le critère n'est pas
 « est-ce une entité ? » mais « ce fichier nomme-t-il une table, une colonne, ou du SQL dialectal ? ».
 
-C'est pour cela que `DoctrineDomainEventLedger` a quitté `Symfony/Messenger/Event/` : il porte le nom
-de la table `processed_domain_event` et un `ON CONFLICT` propre à PostgreSQL. Avec la migration, ce
+C'est pour cela que `DoctrineProcessedEventLedger` a quitté `Symfony/Messenger/Event/` : il porte le nom
+de la table `processed_event` et un `ON CONFLICT` propre à PostgreSQL. Avec la migration, ce
 sont les deux seuls fichiers à dépendre de cette table ; les garder voisins évite qu'un renommage
 oblige à fouiller un dossier `Symfony/`. Son **interface**, elle, reste auprès de ses consommateurs :
 c'est le contrat, il ne connaît aucun schéma.
@@ -84,9 +84,9 @@ ni colonne.
 **Sauf quand l'implémentation connaît le schéma** : elle part alors dans `Persistence/`, et le
 contrat reste auprès de ses consommateurs. C'est déjà le cas des repositories —
 `UserRepositoryInterface` dans `Application/User/Port/`, `DoctrineUserRepository` dans
-`Persistence/Doctrine/` — et c'est pour la même raison que `DomainEventLedgerInterface` reste dans
+`Persistence/Doctrine/` — et c'est pour la même raison que `ProcessedEventLedgerInterface` reste dans
 `Symfony/Messenger/Event/`. La mettre auprès de son adaptateur donnerait aux handlers un
-`use App\Infrastructure\Persistence\Doctrine\Inbox\DomainEventLedgerInterface` : la flèche de
+`use App\Infrastructure\Persistence\Doctrine\Inbox\ProcessedEventLedgerInterface` : la flèche de
 dépendance s'inverserait, le nom laisserait croire que Doctrine fait partie du contrat, et un second
 adaptateur — une inbox Redis, un double en mémoire — n'aurait plus de place logique.
 
@@ -105,6 +105,21 @@ grep -rn '^use Doctrine' src/ | grep -v 'src/Infrastructure/Persistence'
 
 ---
 
+## Rangement de `Symfony/Messenger/Event/` — règle
+
+Les mêmes compartiments dans les trois services, et `tests/` les reproduit :
+
+```text
+Symfony/Messenger/Event/
+├── Domain/   nos Domain Events : bus, collecteur, `Handler/` (outbox) — dont la publication sur le bus
+└── Inbox/    `ProcessedEventLedgerInterface`, le registre d'idempotence ; son implémentation
+              Doctrine connaît le schéma, elle vit dans `Persistence/Doctrine/Inbox/`
+```
+
+Ce service ne consomme aucun fait d'un autre : il n'a pas de dossier `Integration/`, que les
+consommateurs (service_shop, service_community) rangent par émetteur. Rien ne se pose à plat dans
+`Event/`.
+
 ## Domain Events : outbox et idempotence
 
 Les use cases publient leurs Domain Events **dans** leur transaction via `DomainEventBusInterface`
@@ -113,7 +128,7 @@ Les use cases publient leurs Domain Events **dans** leur transaction via `Domain
 événements sont commités ensemble. Les réactions ne s'exécutent qu'au worker
 `messenger:consume domain_events`.
 
-Règles pour un handler d'événement (`src/Infrastructure/Symfony/Messenger/Event/Handler/`) :
+Règles pour un handler d'événement (`src/Infrastructure/Symfony/Messenger/Event/Domain/Handler/`) :
 
 - Un handler par réaction, annoté `#[AsMessageHandler(bus: 'event.bus')]` — pas de subscriber monolithique.
 - **Effet en base** : `markProcessed()` dans la même transaction que l'effet.

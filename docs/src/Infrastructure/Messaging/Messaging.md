@@ -99,7 +99,7 @@ tranche :
 
 Le test est : **qui l'injecte ?** Un handler de Domain Event, qui vit dans `Infrastructure/`. Aucun
 cas d'usage. C'est donc le troisième contrat interne du même genre, à côté de
-`UserNotifierInterface` et `DomainEventLedgerInterface`, et il figure dans la même table.
+`UserNotifierInterface` et `ProcessedEventLedgerInterface`, et il figure dans la même table.
 
 Devenue Port, cette interface aurait donné à `Application/` une abstraction que rien dans
 `Application/` n'utilise — et la règle « tout Port a son consommateur applicatif » aurait eu sa

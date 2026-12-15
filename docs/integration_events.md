@@ -103,7 +103,7 @@ pendant un aller-retour HTTP.
 
 La garantie est donc l'**au-moins-une-fois dédupliqué** : `hasProcessed()` en garde d'entrée,
 publication, puis `markProcessed()` après succès. C'est le second usage documenté par
-`DomainEventLedgerInterface`, celui de `SendActivationEmailHandler`. Une panne entre la publication
+`ProcessedEventLedgerInterface`, celui de `SendActivationEmailHandler`. Une panne entre la publication
 et le marquage fait republier le même `id` — et c'est précisément pour ça que les consommateurs
 dédupliquent.
 
@@ -210,7 +210,7 @@ cd ../service_shop && make bash-db
 # 2. Le meme `eventId` des deux cotes — la preuve que la cle de deduplication traverse
 #    identity :
 docker compose exec database psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
-  -c "SELECT handler, event_id FROM processed_domain_event ORDER BY processed_at DESC LIMIT 1;"
+  -c "SELECT handler, event_id FROM processed_event ORDER BY processed_at DESC LIMIT 1;"
 #    shop :
 > db.processed_event.find({}, {eventId: 1, handler: 1, source: 1}).sort({processedAt: -1}).limit(1)
 

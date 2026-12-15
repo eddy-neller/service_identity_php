@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Infrastructure\Integration\Symfony\Messenger\Event;
+namespace App\Tests\Infrastructure\Integration\Symfony\Messenger\Event\Domain;
 
 use App\Domain\SharedKernel\Event\DomainEventInterface;
 use App\Domain\User\Event\Lifecycle\ActivationEmailRequestedEvent;
@@ -10,8 +10,8 @@ use App\Domain\User\Event\Lifecycle\UserRegisteredEvent;
 use App\Domain\User\ValueObject\Identity\EmailAddress;
 use App\Domain\User\ValueObject\Identity\UserId;
 use App\Infrastructure\Persistence\Doctrine\DoctrineTransactional;
-use App\Infrastructure\Symfony\Messenger\Event\MessengerDomainEventBus;
-use App\Infrastructure\Symfony\Messenger\Event\PublishedDomainEventCollector;
+use App\Infrastructure\Symfony\Messenger\Event\Domain\MessengerDomainEventBus;
+use App\Infrastructure\Symfony\Messenger\Event\Domain\PublishedDomainEventCollector;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use RuntimeException;

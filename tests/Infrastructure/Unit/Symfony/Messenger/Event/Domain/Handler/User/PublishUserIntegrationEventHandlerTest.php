@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Infrastructure\Unit\Symfony\Messenger\Event\Handler\User;
+namespace App\Tests\Infrastructure\Unit\Symfony\Messenger\Event\Domain\Handler\User;
 
 use App\Domain\User\Event\Lifecycle\UserRegisteredEvent;
 use App\Domain\User\Event\Management\UserCreatedByAdminEvent;
@@ -12,8 +12,8 @@ use App\Domain\User\ValueObject\Identity\UserId;
 use App\Infrastructure\Messaging\IntegrationBusUnavailableException;
 use App\Infrastructure\Messaging\UserIntegrationEvent;
 use App\Infrastructure\Messaging\UserIntegrationEventPublisherInterface;
-use App\Infrastructure\Symfony\Messenger\Event\DomainEventLedgerInterface;
-use App\Infrastructure\Symfony\Messenger\Event\Handler\User\PublishUserIntegrationEventHandler;
+use App\Infrastructure\Symfony\Messenger\Event\Domain\Handler\User\PublishUserIntegrationEventHandler;
+use App\Infrastructure\Symfony\Messenger\Event\Inbox\ProcessedEventLedgerInterface;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -30,7 +30,7 @@ final class PublishUserIntegrationEventHandlerTest extends TestCase
 
     private UserIntegrationEventPublisherInterface&MockObject $publisher;
 
-    private DomainEventLedgerInterface&MockObject $ledger;
+    private ProcessedEventLedgerInterface&MockObject $ledger;
 
     /** Vrai des que le fait est annonce : voir `testItMarksTheEventAfterPublishing`. */
     private bool $published = false;
@@ -40,7 +40,7 @@ final class PublishUserIntegrationEventHandlerTest extends TestCase
     protected function setUp(): void
     {
         $this->publisher = $this->createMock(UserIntegrationEventPublisherInterface::class);
-        $this->ledger = $this->createMock(DomainEventLedgerInterface::class);
+        $this->ledger = $this->createMock(ProcessedEventLedgerInterface::class);
         $this->published = false;
 
         $this->handler = new PublishUserIntegrationEventHandler($this->publisher, $this->ledger);
