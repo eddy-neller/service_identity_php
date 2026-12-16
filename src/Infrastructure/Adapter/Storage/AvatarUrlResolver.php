@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace App\Infrastructure\Adapter\Storage;
 
 use App\Application\User\Port\AvatarUrlResolverInterface;
-use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 final readonly class AvatarUrlResolver implements AvatarUrlResolverInterface
 {
     public function __construct(
-        private ParameterBagInterface $parameterBag,
+        #[Autowire(param: 'app.avatar.public_url')]
+        private string $publicUrl,
     ) {
     }
 
@@ -20,6 +21,6 @@ final readonly class AvatarUrlResolver implements AvatarUrlResolverInterface
             return null;
         }
 
-        return rtrim((string) $this->parameterBag->get('app.avatar.public_url'), '/') . '/' . ltrim($avatarName, '/');
+        return rtrim($this->publicUrl, '/') . '/' . ltrim($avatarName, '/');
     }
 }

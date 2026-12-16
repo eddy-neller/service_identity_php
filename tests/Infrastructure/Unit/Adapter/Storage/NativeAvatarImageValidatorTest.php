@@ -10,7 +10,6 @@ use App\Infrastructure\Adapter\Storage\NativeAvatarImageValidator;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
 
 final class NativeAvatarImageValidatorTest extends TestCase
 {
@@ -171,10 +170,6 @@ final class NativeAvatarImageValidatorTest extends TestCase
 
     private function createValidator(int $maxSize, int $minDimension = 1, int $maxDimension = 512): NativeAvatarImageValidator
     {
-        return new NativeAvatarImageValidator(new ParameterBag([
-            'app.avatar.max_size' => $maxSize,
-            'app.avatar.min_dimension' => $minDimension,
-            'app.avatar.max_dimension' => $maxDimension,
-        ]));
+        return new NativeAvatarImageValidator($maxSize, $minDimension, $maxDimension);
     }
 }

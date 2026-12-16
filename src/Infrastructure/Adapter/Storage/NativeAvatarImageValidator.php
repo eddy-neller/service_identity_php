@@ -7,7 +7,7 @@ namespace App\Infrastructure\Adapter\Storage;
 use App\Application\Shared\Port\FileInterface;
 use App\Application\User\Port\AvatarImageValidatorInterface;
 use App\Domain\User\Exception\Profile\InvalidAvatarException;
-use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 final readonly class NativeAvatarImageValidator implements AvatarImageValidatorInterface
 {
@@ -19,16 +19,17 @@ final readonly class NativeAvatarImageValidator implements AvatarImageValidatorI
     ];
 
     public function __construct(
-        private ParameterBagInterface $parameterBag,
+        #[Autowire(param: 'app.avatar.max_size')]
+        private int $maxSize,
+        #[Autowire(param: 'app.avatar.min_dimension')]
+        private int $minDimension,
+        #[Autowire(param: 'app.avatar.max_dimension')]
+        private int $maxDimension,
     ) {
     }
 
     public function validate(FileInterface $file): void
     {
-        $maxSize = (int) $this->parameterBag->get('app.avatar.max_size');
-        $minDimension = (int) $this->parameterBag->get('app.avatar.min_dimension');
-        $maxDimension = (int) $this->parameterBag->get('app.avatar.max_dimension');
-
         if (!$file->isValid() || $file->getSize() <= 0) {
             throw InvalidAvatarException::missing();
         }
@@ -39,8 +40,8 @@ final readonly class NativeAvatarImageValidator implements AvatarImageValidatorI
             throw InvalidAvatarException::invalidMimeType($declaredMimeType);
         }
 
-        if ($file->getSize() > $maxSize) {
-            throw InvalidAvatarException::tooLarge($maxSize);
+        if ($file->getSize() > $this->maxSize) {
+            throw InvalidAvatarException::tooLarge($this->maxSize);
         }
 
         $dimensions = getimagesize($file->getPathname());
@@ -56,12 +57,12 @@ final readonly class NativeAvatarImageValidator implements AvatarImageValidatorI
 
         [$width, $height] = $dimensions;
         if (
-            $width < $minDimension
-            || $height < $minDimension
-            || $width > $maxDimension
-            || $height > $maxDimension
+            $width < $this->minDimension
+            || $height < $this->minDimension
+            || $width > $this->maxDimension
+            || $height > $this->maxDimension
         ) {
-            throw InvalidAvatarException::invalidDimensions($minDimension, $maxDimension);
+            throw InvalidAvatarException::invalidDimensions($this->minDimension, $this->maxDimension);
         }
     }
 }

@@ -6,15 +6,12 @@ namespace App\Tests\Infrastructure\Unit\Adapter\Storage;
 
 use App\Infrastructure\Adapter\Storage\AvatarUrlResolver;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
 
 final class AvatarUrlResolverTest extends TestCase
 {
     public function testResolveReturnsNullWhenAvatarNameIsMissing(): void
     {
-        $resolver = new AvatarUrlResolver(new ParameterBag([
-            'app.avatar.public_url' => '/uploads/images/user/avatar',
-        ]));
+        $resolver = new AvatarUrlResolver('/uploads/images/user/avatar');
 
         $this->assertNull($resolver->resolve(null));
         $this->assertNull($resolver->resolve(''));
@@ -22,9 +19,7 @@ final class AvatarUrlResolverTest extends TestCase
 
     public function testResolveBuildsUrlFromConfiguredBaseUrl(): void
     {
-        $resolver = new AvatarUrlResolver(new ParameterBag([
-            'app.avatar.public_url' => '/avatars/',
-        ]));
+        $resolver = new AvatarUrlResolver('/avatars/');
 
         $this->assertSame('/avatars/avatar.jpg', $resolver->resolve('/avatar.jpg'));
     }
