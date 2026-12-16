@@ -35,9 +35,9 @@ Il n'injecte aucun service Infrastructure concret ni framework.
 
 ## Mécanisme client / serveur
 
-Par défaut, `JWT_TTL=900` : l'access token est valide 15 minutes. Le refresh token est
-valide pendant `JWT_REFRESH_TTL=P30D` : 30 jours. Ces durées sont configurables, le
-mécanisme reste le même.
+`jwt_ttl: 900` : l'access token est valide 15 minutes. Le refresh token est valide pendant
+`jwt_refresh_ttl: P30D` : 30 jours. Ces durées sont fixées dans `config/services/parameters.yaml` ;
+les changer ne change pas le mécanisme.
 
 ```text
 POST /auth/login

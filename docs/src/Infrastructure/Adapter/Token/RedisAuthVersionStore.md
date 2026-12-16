@@ -98,7 +98,7 @@ tokens concernés.
 Pour `ROLES_CHANGED`, la version n'est pas tournée : le JWT existant conserve
 ses rôles jusqu'à son expiration courte, et le prochain refresh émet un token
 avec les rôles mis à jour. Ce compromis évite une révocation globale pour un
-changement de rôle tout en bornant la période d'obsolescence à `JWT_TTL`.
+changement de rôle tout en bornant la période d'obsolescence à `jwt_ttl` (900 s).
 
 ## Limites
 

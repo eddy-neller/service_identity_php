@@ -7,8 +7,8 @@ sécurité critiques.
 
 ## Contrat de l'access token
 
-Les access tokens sont signés par Lexik JWT et expirent après `JWT_TTL` secondes
-(`900`, soit 15 minutes, par défaut). Leur payload utile contient :
+Les access tokens sont signés par Lexik JWT et expirent après `jwt_ttl` secondes
+(`900`, soit 15 minutes, fixé dans `config/services/parameters.yaml`). Leur payload utile contient :
 
 | Claim | Contenu | Usage |
 | --- | --- | --- |
@@ -57,7 +57,7 @@ validation de session d'un côté, rendu des échecs JWT de l'autre.
 
 Les refresh tokens sont aléatoires, stockés sous forme de hash en base et
 rotatifs : un refresh valide est supprimé puis remplacé par un nouveau. Leur TTL
-est défini par `JWT_REFRESH_TTL` (`P30D` par défaut).
+est défini par `jwt_refresh_ttl` (`P30D`, dans `config/services/parameters.yaml`).
 
 `UserReauthenticationRequiredEvent` pilote l'invalidation de session :
 
@@ -100,7 +100,7 @@ l'état présent.
   une donnée de sécurité, distincte des caches de rendu évictables.
 - Une indisponibilité Redis rend l'authentification indisponible plutôt que
   d'accepter un token non vérifié.
-- Toute rotation des clés JWT, modification de `JWT_TTL` ou changement de claims
+- Toute rotation des clés JWT, modification de `jwt_ttl` ou changement de claims
   doit être traitée comme une évolution du contrat d'authentification.
 - Le passage à `sub` est une coupure assumée : les clients reçoivent 401 avec un
   ancien access token et doivent effectuer un refresh ou une nouvelle connexion.

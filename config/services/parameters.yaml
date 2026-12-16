@@ -4,11 +4,17 @@ parameters:
     app.enabled_locales: "%kernel.enabled_locales%"
     app.default_locale: "%kernel.default_locale%"
     app_title: "%env(resolve:APP_TITLE)%"
-    register_token_ttl: "%env(resolve:REGISTER_TOKEN_TTL)%"
-    reset_password_token_ttl: "%env(resolve:RESET_PASSWORD_TOKEN_TTL)%"
-    app.security.max_login_attempts: "%env(resolve:APP_MAX_LOGIN_ATTEMPTS)%"
-    jwt_ttl: "%env(int:JWT_TTL)%"
-    jwt_refresh_ttl: "%env(resolve:JWT_REFRESH_TTL)%"
+
+    # Regles du produit, identiques dans tous les environnements : jamais dans `.env`
+    # (`tests/Environment/EnvironmentVariablesTest.php`). Les durees sont au format ISO 8601 de
+    # `DateInterval`, sauf `jwt_ttl`, en secondes, que Lexik attend.
+    register_token_ttl: P2D
+    reset_password_token_ttl: PT15M
+    app.security.max_login_attempts: 5
+    # Duree de vie d'un access token : c'est aussi la fenetre pendant laquelle service_shop et
+    # service_community acceptent encore le token d'un compte revoque (leurs AGENTS.md).
+    jwt_ttl: 900
+    jwt_refresh_ttl: P30D
 
     # Bornes de l'avatar : une regle du produit, pas un reglage de deploiement, donc ni dans `.env`
     # ni differente d'un environnement a l'autre. Elles sont aussi annoncees dans la description
