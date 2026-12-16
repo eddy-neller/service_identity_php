@@ -1476,7 +1476,7 @@ newPassword: This value should not be blank.',
             Request::METHOD_POST,
             self::URL_API_OPE . '/me/avatar',
             $this->avatarOptions($image, self::PLACEHOLDERS['TOKENS']['MEMBER']),
-            Response::HTTP_CREATED,
+            Response::HTTP_OK,
             [
                 BaseTest::ASSERTION_TYPE['SERIALIZATION'] => [
                     'hasKey' => ['avatarUrl'],
@@ -1570,7 +1570,7 @@ newPassword: This value should not be blank.',
             Request::METHOD_POST,
             $this->userIri(self::USER_DATA) . '/avatar',
             $this->avatarOptions($image, self::PLACEHOLDERS['TOKENS']['ADMIN']),
-            Response::HTTP_CREATED,
+            Response::HTTP_OK,
             [
                 BaseTest::ASSERTION_TYPE['SERIALIZATION'] => [
                     'hasKey' => ['avatarUrl'],

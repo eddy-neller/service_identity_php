@@ -27,6 +27,8 @@ use Symfony\Component\Serializer\Attribute\Groups;
             uriTemplate: '/users/{id}/avatar',
             inputFormats: ['multipart' => ['multipart/form-data']],
             requirements: ['id' => RouteRequirements::UUID],
+            // Remplace l'avatar, ne crée aucune ressource : 200, pas le 201 d'un POST par défaut.
+            status: 200,
             openapi: new Model\Operation(
                 tags: ['UserManagement'],
                 summary: 'Upload avatar for a user (admin only)',

@@ -24,6 +24,8 @@ use Symfony\Component\Serializer\Attribute\Groups;
         new Post(
             uriTemplate: '/me/avatar',
             inputFormats: ['multipart' => ['multipart/form-data']],
+            // Remplace l'avatar, ne crée aucune ressource : 200, pas le 201 d'un POST par défaut.
+            status: 200,
             openapi: new Model\Operation(
                 tags: ['Me'],
                 summary: 'Update my avatar image',
