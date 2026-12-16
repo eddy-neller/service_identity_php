@@ -11,6 +11,7 @@ use App\Domain\User\ValueObject\Access\RoleSet;
 use App\Domain\User\ValueObject\Lifecycle\UserStatus;
 use App\Infrastructure\Adapter\Token\TokenProvider;
 use App\Infrastructure\Persistence\Doctrine\User\UserEntity as User;
+use App\Tests\Infrastructure\Double\Storage\InMemoryAvatarStorage;
 use App\Tests\Presentation\Api\BaseTest;
 use Faker\Factory;
 use Generator;
@@ -34,6 +35,8 @@ final class UserTest extends BaseTest
 
     protected function seedTestData(): void
     {
+        InMemoryAvatarStorage::reset();
+
         $container = self::getContainer();
         $users = $container->get(UserRepositoryInterface::class);
         $passwordHasher = $container->get(PasswordHasherInterface::class);
@@ -1487,6 +1490,37 @@ newPassword: This value should not be blank.',
         );
     }
 
+    public function testEditAvatarReplacesThePreviousOne(): void
+    {
+        $first = $this->uploadAvatar(self::URL_API_OPE . '/me/avatar', self::PLACEHOLDERS['TOKENS']['MEMBER']);
+        $second = $this->uploadAvatar(self::URL_API_OPE . '/me/avatar', self::PLACEHOLDERS['TOKENS']['MEMBER']);
+
+        $this->assertMatchesRegularExpression('#^/uploads/images/user/avatar/[a-f0-9]{32}\.jpg$#', $second);
+        $this->assertNotSame($first, $second);
+        $this->assertFalse(InMemoryAvatarStorage::has(basename($first)));
+        $this->assertTrue(InMemoryAvatarStorage::has(basename($second)));
+
+        // Le profil relu porte le nouvel avatar : c'est bien lui qui a été enregistré.
+        $me = $this->testSuccess(
+            Request::METHOD_GET,
+            self::URL_API_OPE . '/me',
+            ['auth_bearer' => self::PLACEHOLDERS['TOKENS']['MEMBER']],
+            Response::HTTP_OK,
+        );
+        $this->assertSame($second, $me['avatarUrl'] ?? null);
+    }
+
+    public function testEditUserAvatarReplacesThePreviousOne(): void
+    {
+        $iri = $this->userIri(self::USER_DATA);
+        $first = $this->uploadAvatar($iri . '/avatar', self::PLACEHOLDERS['TOKENS']['ADMIN']);
+        $second = $this->uploadAvatar($iri . '/avatar', self::PLACEHOLDERS['TOKENS']['ADMIN']);
+
+        $this->assertNotSame($first, $second);
+        $this->assertFalse(InMemoryAvatarStorage::has(basename($first)));
+        $this->assertTrue(InMemoryAvatarStorage::has(basename($second)));
+    }
+
     #[DataProvider('provideRejectedAvatar')]
     public function testEditAvatarRejectsImage(string $image, string $message): void
     {
@@ -2283,6 +2317,20 @@ status: This value should not be blank.',
             'headers' => ['Content-Type' => 'multipart/form-data'],
             'auth_bearer' => $token,
         ];
+    }
+
+    private function uploadAvatar(string $uri, string $token): string
+    {
+        $result = $this->testSuccess(
+            Request::METHOD_POST,
+            $uri,
+            $this->avatarOptions(self::PLACEHOLDERS['IMAGES']['AVATAR'], $token),
+            Response::HTTP_OK,
+        );
+        $url = $result['avatarUrl'] ?? null;
+        self::assertIsString($url);
+
+        return $url;
     }
 
     private function userIri(string $username): string
