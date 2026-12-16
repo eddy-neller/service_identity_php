@@ -1436,7 +1436,7 @@ newPassword: This value should not be blank.',
         yield 'PNG' => [self::PLACEHOLDERS['IMAGES']['AVATAR_PNG']];
         yield 'WebP' => [self::PLACEHOLDERS['IMAGES']['AVATAR_WEBP']];
         yield 'JPEG 512x512, the maximum' => [self::PLACEHOLDERS['IMAGES']['AVATAR_MAX_DIMENSION']];
-        yield 'JPEG of exactly AVATAR_MAX_SIZE bytes' => [self::PLACEHOLDERS['IMAGES']['AVATAR_MAX_SIZE']];
+        yield 'JPEG of exactly app.avatar.max_size bytes' => [self::PLACEHOLDERS['IMAGES']['AVATAR_MAX_SIZE']];
         yield 'PNG sent as avatar.jpg: the name is ignored' => [self::PLACEHOLDERS['IMAGES']['PNG_NAMED_JPG']];
     }
 
@@ -1458,7 +1458,7 @@ newPassword: This value should not be blank.',
         yield 'Plain text sent as avatar.jpg' => [self::PLACEHOLDERS['IMAGES']['TEXT_NAMED_JPG'], $invalidMimeType('text/plain')];
         yield 'Empty file' => [self::PLACEHOLDERS['IMAGES']['EMPTY'], 'avatarFile: An empty file is not allowed.'];
         yield 'Truncated JPEG' => [self::PLACEHOLDERS['IMAGES']['TRUNCATED'], 'Avatar file is not a readable image.'];
-        yield 'One byte over AVATAR_MAX_SIZE' => [
+        yield 'One byte over app.avatar.max_size' => [
             self::PLACEHOLDERS['IMAGES']['OVER_MAX_SIZE'],
             'Avatar file exceeds the maximum allowed size (2097152 bytes).',
         ];

@@ -10,9 +10,12 @@ parameters:
     jwt_ttl: "%env(int:JWT_TTL)%"
     jwt_refresh_ttl: "%env(resolve:JWT_REFRESH_TTL)%"
 
-    app.avatar.max_size: "%env(int:AVATAR_MAX_SIZE)%"
-    app.avatar.min_dimension: "%env(int:AVATAR_MIN_DIMENSION)%"
-    app.avatar.max_dimension: "%env(int:AVATAR_MAX_DIMENSION)%"
+    # Bornes de l'avatar : une regle du produit, pas un reglage de deploiement, donc ni dans `.env`
+    # ni differente d'un environnement a l'autre. Elles sont aussi annoncees dans la description
+    # OpenAPI des routes d'avatar et eprouvees par `UserTest` : les changer ici, c'est les changer la-bas.
+    app.avatar.max_size: 2097152
+    app.avatar.min_dimension: 96
+    app.avatar.max_dimension: 512
 
     # Base des URL publiques des avatars : un chemin relatif en dev, que nginx relaie vers le bucket
     # (`docker/nginx/dev.d/`), l'URL du CDN place devant le bucket en production.

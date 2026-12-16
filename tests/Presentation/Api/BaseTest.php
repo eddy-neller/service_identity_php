@@ -105,7 +105,7 @@ abstract class BaseTest extends ApiTestCase
      * (le serveur doit l'ignorer) · `size` : poids exact, atteint en gonflant le JPEG.
      *
      * Les poids ne sont pas versionnes : 2 a 3 Mo par fichier alourdiraient le depot pour
-     * trois octets de difference. Ils suivent `AVATAR_MAX_SIZE` (2 097 152, `.env.dist`)
+     * trois octets de difference. Ils suivent `app.avatar.max_size` (2 097 152, `parameters.yaml`)
      * et le `maxSize: '3M'` du DTO (3 000 000, unites decimales).
      *
      * @var array<string, array{file: string, name?: string, size?: int}>
