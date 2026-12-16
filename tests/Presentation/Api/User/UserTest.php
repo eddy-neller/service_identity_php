@@ -1441,13 +1441,13 @@ newPassword: This value should not be blank.',
     }
 
     /**
-     * Images refusees, avec le message attendu. Les messages `avatarFile: …` viennent du
-     * DTO (`Assert\File`), les autres du validateur de l'Infrastructure.
+     * Images refusees, avec le message attendu : tous viennent du validateur de l'Infrastructure
+     * (`NativeAvatarImageValidator`), le DTO ne verifiant que la presence du fichier.
      */
     public static function provideRejectedAvatar(): Generator
     {
         $invalidMimeType = static fn (string $mimeType): string => sprintf(
-            'avatarFile: The mime type of the file is invalid ("%s"). Allowed mime types are "image/jpeg", "image/png", "image/webp".',
+            'Invalid avatar file type: %s. Allowed types are JPEG, PNG and WebP.',
             $mimeType,
         );
         $invalidDimensions = 'Avatar dimensions must be between 96 and 512 pixels.';
@@ -1456,15 +1456,11 @@ newPassword: This value should not be blank.',
         yield 'SVG' => [self::PLACEHOLDERS['IMAGES']['SVG'], $invalidMimeType('image/svg+xml')];
         yield 'PDF' => [self::PLACEHOLDERS['IMAGES']['PDF'], $invalidMimeType('application/pdf')];
         yield 'Plain text sent as avatar.jpg' => [self::PLACEHOLDERS['IMAGES']['TEXT_NAMED_JPG'], $invalidMimeType('text/plain')];
-        yield 'Empty file' => [self::PLACEHOLDERS['IMAGES']['EMPTY'], 'avatarFile: An empty file is not allowed.'];
+        yield 'Empty file' => [self::PLACEHOLDERS['IMAGES']['EMPTY'], 'No avatar file provided.'];
         yield 'Truncated JPEG' => [self::PLACEHOLDERS['IMAGES']['TRUNCATED'], 'Avatar file is not a readable image.'];
         yield 'One byte over app.avatar.max_size' => [
             self::PLACEHOLDERS['IMAGES']['OVER_MAX_SIZE'],
             'Avatar file exceeds the maximum allowed size (2097152 bytes).',
-        ];
-        yield 'Over the DTO upload limit' => [
-            self::PLACEHOLDERS['IMAGES']['OVER_UPLOAD_LIMIT'],
-            'avatarFile: The file is too large',
         ];
         yield 'Width below the minimum (95x96)' => [self::PLACEHOLDERS['IMAGES']['TOO_NARROW'], $invalidDimensions];
         yield 'Height below the minimum (96x95)' => [self::PLACEHOLDERS['IMAGES']['TOO_SHORT'], $invalidDimensions];

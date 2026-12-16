@@ -65,7 +65,7 @@ final class UserDomainExceptionTest extends TestCase
         yield 'username already used' => [static fn (): UserDomainException => new UsernameAlreadyUsedException(), 'Username is already used.', ConflictInterface::class];
         yield 'user not found' => [static fn (): UserDomainException => new UserNotFoundException(), 'User not found.', EntityNotFoundInterface::class];
         yield 'avatar missing' => [static fn (): UserDomainException => InvalidAvatarException::missing(), 'No avatar file provided.', InvalidArgumentInterface::class];
-        yield 'avatar type' => [static fn (): UserDomainException => InvalidAvatarException::invalidMimeType('image/gif'), 'Invalid avatar file type: image/gif.', InvalidArgumentInterface::class];
+        yield 'avatar type' => [static fn (): UserDomainException => InvalidAvatarException::invalidMimeType('image/gif'), 'Invalid avatar file type: image/gif. Allowed types are JPEG, PNG and WebP.', InvalidArgumentInterface::class];
         yield 'avatar size' => [static fn (): UserDomainException => InvalidAvatarException::tooLarge(1024), 'Avatar file exceeds the maximum allowed size (1024 bytes).', InvalidArgumentInterface::class];
         yield 'avatar unreadable' => [static fn (): UserDomainException => InvalidAvatarException::unreadable(), 'Avatar file is not a readable image.', InvalidArgumentInterface::class];
         yield 'avatar dimensions' => [static fn (): UserDomainException => InvalidAvatarException::invalidDimensions(64, 2048), 'Avatar dimensions must be between 64 and 2048 pixels.', InvalidArgumentInterface::class];

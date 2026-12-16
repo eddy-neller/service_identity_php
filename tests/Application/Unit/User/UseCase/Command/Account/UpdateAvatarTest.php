@@ -185,7 +185,7 @@ final class UpdateAvatarTest extends TestCase
             ->method('transactional');
 
         $this->expectException(InvalidAvatarException::class);
-        $this->expectExceptionMessage('Invalid avatar file type: text/plain.');
+        $this->expectExceptionMessage('Invalid avatar file type: text/plain. Allowed types are JPEG, PNG and WebP.');
 
         $this->handler->handle($command);
     }

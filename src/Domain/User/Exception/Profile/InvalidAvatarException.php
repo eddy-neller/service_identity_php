@@ -15,7 +15,7 @@ final class InvalidAvatarException extends ProfileDomainException implements Inv
 
     public static function invalidMimeType(string $mimeType): self
     {
-        return new self(sprintf('Invalid avatar file type: %s.', $mimeType));
+        return new self(sprintf('Invalid avatar file type: %s. Allowed types are JPEG, PNG and WebP.', $mimeType));
     }
 
     public static function tooLarge(int $maxSize): self

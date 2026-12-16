@@ -78,7 +78,6 @@ abstract class BaseTest extends ApiTestCase
             'TRUNCATED' => 'TRUNCATED_IMAGE_PLACEHOLDER',
             // Refusees : poids
             'OVER_MAX_SIZE' => 'OVER_MAX_SIZE_IMAGE_PLACEHOLDER',
-            'OVER_UPLOAD_LIMIT' => 'OVER_UPLOAD_LIMIT_IMAGE_PLACEHOLDER',
             // Refusees : dimensions
             'TOO_NARROW' => 'TOO_NARROW_IMAGE_PLACEHOLDER',
             'TOO_SHORT' => 'TOO_SHORT_IMAGE_PLACEHOLDER',
@@ -104,9 +103,8 @@ abstract class BaseTest extends ApiTestCase
      * `file` : fichier de `tests/Fixtures/images/` · `name` : nom annonce par le client
      * (le serveur doit l'ignorer) · `size` : poids exact, atteint en gonflant le JPEG.
      *
-     * Les poids ne sont pas versionnes : 2 a 3 Mo par fichier alourdiraient le depot pour
-     * trois octets de difference. Ils suivent `app.avatar.max_size` (2 097 152, `parameters.yaml`)
-     * et le `maxSize: '3M'` du DTO (3 000 000, unites decimales).
+     * Les poids ne sont pas versionnes : 2 Mo par fichier alourdiraient le depot pour un octet
+     * de difference. Ils suivent `app.avatar.max_size` (2 097 152, `parameters.yaml`).
      *
      * @var array<string, array{file: string, name?: string, size?: int}>
      */
@@ -124,7 +122,6 @@ abstract class BaseTest extends ApiTestCase
         'EMPTY_IMAGE_PLACEHOLDER' => ['file' => 'empty.jpg'],
         'TRUNCATED_IMAGE_PLACEHOLDER' => ['file' => 'truncated.jpg'],
         'OVER_MAX_SIZE_IMAGE_PLACEHOLDER' => ['file' => 'avatar.jpg', 'size' => 2_097_153],
-        'OVER_UPLOAD_LIMIT_IMAGE_PLACEHOLDER' => ['file' => 'avatar.jpg', 'size' => 3_000_001],
         'TOO_NARROW_IMAGE_PLACEHOLDER' => ['file' => 'avatar-95x96.jpg'],
         'TOO_SHORT_IMAGE_PLACEHOLDER' => ['file' => 'avatar-96x95.jpg'],
         'TOO_WIDE_IMAGE_PLACEHOLDER' => ['file' => 'avatar-513x96.jpg'],

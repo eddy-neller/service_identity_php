@@ -70,7 +70,7 @@ final class NativeAvatarImageValidatorTest extends TestCase
         $file = $this->createFile($path, 'text/plain');
 
         $this->expectException(InvalidAvatarException::class);
-        $this->expectExceptionMessage('Invalid avatar file type: text/plain.');
+        $this->expectExceptionMessage('Invalid avatar file type: text/plain. Allowed types are JPEG, PNG and WebP.');
 
         $this->createValidator(100)->validate($file);
     }
@@ -101,7 +101,7 @@ final class NativeAvatarImageValidatorTest extends TestCase
         $file = $this->createFile($this->createPng(1, 1), 'image/jpeg');
 
         $this->expectException(InvalidAvatarException::class);
-        $this->expectExceptionMessage('Invalid avatar file type: image/jpeg.');
+        $this->expectExceptionMessage('Invalid avatar file type: image/jpeg. Allowed types are JPEG, PNG and WebP.');
 
         $this->createValidator(1000)->validate($file);
     }
