@@ -31,6 +31,26 @@ La suppression d'un compte (`DeleteUserByAdminCommandHandler`) supprime son avat
 - **S3 injoignable** : le dépôt échoue (500, `Unable to store avatar.`) au bout de 30 s au plus,
   tentatives comprises (`BoundedS3ClientFactory`).
 
+## Taille d'un envoi
+
+Trois barrières, et leur ordre décide de ce que lit le client :
+
+| Barrière | Limite | Au-delà |
+|---|---|---|
+| Kong | aucune | — |
+| nginx, `client_max_body_size` (`docker/nginx/nginx.conf`) | 4M | 413 en `application/problem+json` : « The request body exceeds 4 MiB. » ; rien n'atteint PHP |
+| PHP, `post_max_size` et `upload_max_filesize` (`docker/app/php-fpm/php.ini`) | 4M, comme nginx | — |
+| validateur (`app.avatar.max_size`, 2 Mio) | la borne métier | 422, avec la borne exacte |
+
+nginx porte la seule limite de transport, réglée sur la plus grosse borne métier plus une marge pour
+l'enveloppe multipart : un fichier juste au-dessus de la borne reçoit le message du validateur, pas
+un 413. PHP vaut autant que nginx : plus bas, il viderait une requête que nginx a laissé passer, et
+le client lirait « fichier absent » au lieu d'une erreur de taille.
+
+Les tests d'API passent par le noyau, sans nginx ni php-fpm : c'est `UploadLimitsTest`
+(`tooling.env`) qui vérifie cet ordre, la marge, l'absence de limite démesurée et le message du 413.
+Changer une borne métier peut donc imposer de changer les deux fichiers.
+
 ## Développement
 
 | Pièce | Rôle |
