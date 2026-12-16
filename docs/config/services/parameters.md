@@ -6,6 +6,19 @@
 > `ParameterBagInterface` à l'exécution. Quatre classes font encore exception, en attendant leur
 > tour (voir plus bas).
 
+## Ce qui va ici, et ce qui va dans `.env`
+
+| Où | Quoi | Exemples |
+|---|---|---|
+| `.env` (modèle : `.env.dist`) | ce qui change d'un déploiement à l'autre | hôtes, ports, DSN, URL publiques, identifiants, secrets |
+| `parameters.yaml`, valeur fixe | les règles du produit, identiques partout | bornes de l'avatar, durées de vie des tokens, nombre d'essais de connexion |
+
+Une règle lue dans l'environnement peut valoir autre chose en production, en CI et sur un poste,
+sans qu'aucun test ne le voie. La suite `tooling.env` (`tests/Environment/EnvironmentVariablesTest.php`)
+le vérifie à chaque commit : toute variable lue est déclarée dans `.env.dist`, toute variable
+déclarée est lue, aucun nom de règle (`MAX`, `MIN`, `TTL`, `SIZE`, `ATTEMPTS`…) n'est dans
+l'environnement, et le `.env` local a exactement les clés de `.env.dist`.
+
 ## Comment un service reçoit un paramètre
 
 ```php

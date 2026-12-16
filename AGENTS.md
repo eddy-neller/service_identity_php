@@ -309,6 +309,7 @@ Règles :
 | `api.health` | `tests/Presentation/Api/Shared/HealthTest.php` | non |
 | `api.jwt` | `tests/Presentation/Api/Shared/JwtAuthenticationTest.php` | non |
 | `tooling.coverage` | `tests/Coverage` | non |
+| `tooling.env` | `tests/Environment` | non |
 
 C'est l'usage réel qui classe une suite, pas les imports :
 `infra.adapter.hasher`, `infra.symfony.messenger.cqrs` et `api.health` bootent le noyau sans toucher
@@ -348,6 +349,12 @@ find tests -name '*Test.php' | sort | comm -13 /tmp/phpunit_listed.txt -
 - Commits : sujet impératif ≤ 70 chars (« Add … », « Fix … », « Refactor … »). Body pour contexte, breaking changes, décisions d'architecture.
 - Ne jamais committer de secrets (`.env`, `makefile.conf`, secrets CI). `.env.test` = valeurs par défaut test uniquement.
 - `.env` est l’unique configuration locale, ignorée par Git ; `.env.dist` est son modèle complet et versionné.
+- **Ce qui va dans `.env`, et ce qui n'y va pas** : l'environnement porte ce qui change d'un
+  déploiement à l'autre (hôtes, ports, DSN, URL, identifiants, secrets) ; une règle du produit
+  (borne, durée de vie, nombre d'essais) a une valeur fixe dans `config/services/parameters.yaml`.
+  `.env.dist` déclare toutes les variables lues, et rien d'autre ; le `.env` local en a exactement
+  les clés. Vérifié par la suite `tooling.env` (`tests/Environment/EnvironmentVariablesTest.php`),
+  donc à chaque commit.
 - Si les ports/services Docker changent : mettre à jour **à la fois** `.env`, `.env.dist` ET `docker-compose*.yml`.
 
 ---
