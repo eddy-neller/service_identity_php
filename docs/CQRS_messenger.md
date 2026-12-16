@@ -2,10 +2,10 @@
 
 ## Architecture
 
-Les couches externes continuent à dépendre uniquement des contrats Application :
+La Presentation ne dépend que des contrats Application :
 
 ```text
-Presentation / Infrastructure subscriber
+Presentation (provider / processor)
         ↓
 CommandBusInterface / QueryBusInterface          Application
         ↓
