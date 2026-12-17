@@ -23,6 +23,10 @@ framework:
 
     failure_transport: failed_domain_events
 
+    routing:
+      App\Domain\SharedKernel\Event\DomainEventInterface: domain_events
+      App\Application\Shared\Messenger\Message\SendEmailMessage: async
+
     transports:
       domain_events:
         dsn: "doctrine://default?queue_name=domain_events&auto_setup=false"
@@ -57,10 +61,6 @@ framework:
         dsn: "doctrine://default?queue_name=failed_async&auto_setup=false"
         options:
           use_notify: false
-
-    routing:
-      App\Domain\SharedKernel\Event\DomainEventInterface: domain_events
-      App\Application\Shared\Messenger\Message\SendEmailMessage: async
 
 when@test:
   framework:
