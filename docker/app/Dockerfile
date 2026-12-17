@@ -126,8 +126,8 @@ RUN { \
 # PCOV seulement — aucun outil de diagnostic.
 #
 # PCOV, eteint, mesure la couverture du job `phpunit` (bin/coverage). Le meme pilote
-# qu'en `dev`, jamais un autre : Xdebug ne compte pas les memes lignes (un `continue;`,
-# par exemple), et la CI refuserait une baseline juste en local. Hors de `prod`.
+# qu'en `dev`, jamais un autre : mesuree autrement, une baseline juste en local pourrait
+# etre refusee en CI. Hors de `prod`.
 # ==============================================================================
 FROM base AS ci
 

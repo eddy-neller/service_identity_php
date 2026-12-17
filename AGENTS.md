@@ -138,8 +138,8 @@ sélectionnée que par l'override, `ci` que par `make ci-image` (image des jobs 
 
 - **`nano`, `telnet`, `ping` ne sont que dans `dev` ; PCOV et Composer, dans `dev` et `ci`.**
   PCOV ne sert qu'à mesurer la couverture : il est éteint par défaut, et `bin/coverage` l'allume.
-  **Le même pilote** en `dev` et en `ci`, jamais un autre : Xdebug, retiré des images, ne compte pas
-  les mêmes lignes ([`docs/coverage.md`](docs/coverage.md)).
+  **Le même pilote** en `dev` et en `ci`, jamais un autre : la baseline en dépend
+  ([`docs/coverage.md`](docs/coverage.md)).
 - **L'image de CI part de `base`, jamais d'un Dockerfile à part** : les tests tournent sur les
   extensions PHP de l'image déployée. L'ancien `docker/ci/` en avait dérivé en silence (cron lancé à
   chaque job, Xdebug actif, `php.ini` propre). Après toute modification de `base` : `make ci-image-push`.
