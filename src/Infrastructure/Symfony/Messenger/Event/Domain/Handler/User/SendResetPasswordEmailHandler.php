@@ -34,10 +34,14 @@ final readonly class SendResetPasswordEmailHandler
 
     public function __invoke(PasswordResetRequestedEvent $event): void
     {
-        if ($this->ledger->hasProcessed($event->eventId(), self::class)) {
-            return;
-        }
+        $this->ledger->once($event->eventId(), self::class, fn () => $this->send($event));
+    }
 
+    /**
+     * Un retour anticipé est un no-op métier : l'inbox le marque comme traité, il ne sera pas rejoué.
+     */
+    private function send(PasswordResetRequestedEvent $event): void
+    {
         $user = $this->repository->findById($event->getUserId());
 
         if (null === $user) {
@@ -46,7 +50,6 @@ final readonly class SendResetPasswordEmailHandler
                 'event_id' => $event->eventId(),
                 'reason' => 'user_not_found',
             ]);
-            $this->ledger->markProcessed($event->eventId(), self::class);
 
             return;
         }
@@ -61,13 +64,10 @@ final readonly class SendResetPasswordEmailHandler
                 'event_id' => $event->eventId(),
                 'reason' => null === $token ? 'token_missing' : (null === $tokenTtl ? 'token_ttl_missing' : 'token_expired'),
             ]);
-            $this->ledger->markProcessed($event->eventId(), self::class);
 
             return;
         }
 
         $this->notifier->sendResetPasswordEmail($user, $this->tokenProvider->encode($token, $event->getEmail()));
-
-        $this->ledger->markProcessed($event->eventId(), self::class);
     }
 }

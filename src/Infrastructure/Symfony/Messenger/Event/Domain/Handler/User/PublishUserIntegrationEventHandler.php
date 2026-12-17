@@ -38,13 +38,9 @@ use Symfony\Component\Messenger\Exception\RecoverableMessageHandlingException;
  * surtout pas être placé dans un `transactional()` — ce serait tenir une transaction PostgreSQL,
  * donc ses verrous, pendant un aller-retour HTTP.
  *
- * C'est le second usage décrit par {@see ProcessedEventLedgerInterface}, celui de
- * `SendActivationEmailHandler` : `hasProcessed()` en garde d'entrée, publication, puis
- * `markProcessed()` **après** succès. La garantie est l'au-moins-une-fois dédupliqué, et c'est
- * exactement pour cela que les consommateurs dédupliquent sur l'`eventId` qu'on leur transmet.
- *
- * **L'ordre ne doit pas être inversé.** Publier puis marquer risque un doublon, que le consommateur
- * absorbe. Marquer puis publier risque une **perte définitive**, que personne ne rattrape.
+ * D'où {@see ProcessedEventLedgerInterface::once()}, comme `SendActivationEmailHandler` : le
+ * marquage suit la publication. La garantie est l'au-moins-une-fois dédupliqué, et c'est exactement
+ * pour cela que les consommateurs dédupliquent sur l'`eventId` qu'on leur transmet.
  *
  * Si la publication échoue, l'exception remonte, le marquage n'a pas lieu, et Messenger rejoue le
  * message depuis l'outbox.
@@ -102,22 +98,20 @@ final readonly class PublishUserIntegrationEventHandler
 
     private function publish(UserDomainEventInterface $event, string $type, ?string $username = null): void
     {
-        if ($this->ledger->hasProcessed($event->eventId(), self::class)) {
-            return;
-        }
+        $integrationEvent = new UserIntegrationEvent(
+            eventId: $event->eventId(),
+            type: $type,
+            userAccountId: $event->getUserId()->toString(),
+            occurredAt: $event->occurredOn(),
+            username: $username,
+        );
 
-        try {
-            $this->publisher->publish(new UserIntegrationEvent(
-                eventId: $event->eventId(),
-                type: $type,
-                userAccountId: $event->getUserId()->toString(),
-                occurredAt: $event->occurredOn(),
-                username: $username,
-            ));
-        } catch (IntegrationBusUnavailableException $e) {
-            throw new RecoverableMessageHandlingException($e->getMessage(), 0, $e);
-        }
-
-        $this->ledger->markProcessed($event->eventId(), self::class);
+        $this->ledger->once($event->eventId(), self::class, function () use ($integrationEvent): void {
+            try {
+                $this->publisher->publish($integrationEvent);
+            } catch (IntegrationBusUnavailableException $e) {
+                throw new RecoverableMessageHandlingException($e->getMessage(), 0, $e);
+            }
+        });
     }
 }

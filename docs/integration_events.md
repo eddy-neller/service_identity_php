@@ -94,7 +94,7 @@ cas d'usage ──▶ agrégat enregistre son Domain Event
 transport `domain_events`
      │
      ▼  worker : messenger:consume domain_events
-handler sur `event.bus`   hasProcessed ? ──▶ publier ──▶ markProcessed
+handler sur `event.bus`   once( publier ) : déjà traité ? ──▶ publier ──▶ marquer
      │
      ▼
 SnsUserIntegrationEventPublisher ──▶ sns:Publish sur `identity-user-events`
@@ -110,9 +110,8 @@ Publier est un appel réseau : il ne peut pas rejoindre la transaction du handle
 pas être placé dans un `transactional()` — ce serait tenir une transaction PostgreSQL ouverte
 pendant un aller-retour HTTP.
 
-La garantie est donc l'**au-moins-une-fois dédupliqué** : `hasProcessed()` en garde d'entrée,
-publication, puis `markProcessed()` après succès. C'est le second usage documenté par
-`ProcessedEventLedgerInterface`, celui de `SendActivationEmailHandler`. Une panne entre la publication
+La garantie est donc l'**au-moins-une-fois dédupliqué**, par `ProcessedEventLedgerInterface::once()` :
+garde d'entrée, publication, puis marquage après succès, comme `SendActivationEmailHandler`. Une panne entre la publication
 et le marquage fait republier le même `id` — et c'est précisément pour ça que les consommateurs
 dédupliquent.
 

@@ -70,7 +70,7 @@ final class SendActivationEmailHandlerTest extends TestCase
         $user = $this->userWithActivationToken('activation-token', $this->now->modify('+1 day'));
 
         $this->logger->expects($this->never())->method('info');
-        $this->ledger->expects($this->once())->method('hasProcessed')->willReturn(false);
+        $this->theLedgerRunsTheEffect($event->eventId());
         $this->repository->expects($this->once())->method('findById')->willReturn($user);
         $this->tokenProvider->expects($this->once())
             ->method('encode')
@@ -79,9 +79,6 @@ final class SendActivationEmailHandlerTest extends TestCase
         $this->notifier->expects($this->once())
             ->method('sendActivationEmail')
             ->with($user, 'encoded-token');
-        $this->ledger->expects($this->once())
-            ->method('markProcessed')
-            ->with($event->eventId(), SendActivationEmailHandler::class);
 
         ($this->handler)($event);
     }
@@ -89,7 +86,8 @@ final class SendActivationEmailHandlerTest extends TestCase
     public function testItSkipsAnAlreadyProcessedEvent(): void
     {
         $this->logger->expects($this->never())->method('info');
-        $this->ledger->expects($this->once())->method('hasProcessed')->willReturn(true);
+        // `once()` n'execute pas l'effet : c'est ce que fait l'inbox sur un evenement deja traite.
+        $this->ledger->expects($this->once())->method('once');
         $this->repository->expects($this->never())->method('findById');
         $this->tokenProvider->expects($this->never())->method('encode');
         $this->notifier->expects($this->never())->method('sendActivationEmail');
@@ -97,11 +95,11 @@ final class SendActivationEmailHandlerTest extends TestCase
         ($this->handler)($this->event());
     }
 
-    public function testItMarksTheEventAsProcessedWhenTheUserDisappeared(): void
+    public function testItSkipsTheEmailWhenTheUserDisappeared(): void
     {
         $event = $this->event();
 
-        $this->ledger->expects($this->once())->method('hasProcessed')->willReturn(false);
+        $this->theLedgerRunsTheEffect($event->eventId());
         $this->repository->expects($this->once())->method('findById')->willReturn(null);
         $this->tokenProvider->expects($this->never())->method('encode');
         $this->notifier->expects($this->never())->method('sendActivationEmail');
@@ -109,17 +107,15 @@ final class SendActivationEmailHandlerTest extends TestCase
             'Activation email skipped because the user no longer exists.',
             ['user_id' => self::USER_ID, 'event_id' => $event->eventId(), 'reason' => 'user_not_found'],
         );
-        $this->ledger->expects($this->once())->method('markProcessed')
-            ->with($event->eventId(), SendActivationEmailHandler::class);
 
         ($this->handler)($event);
     }
 
-    public function testItMarksTheEventAsProcessedWhenTheTokenIsGone(): void
+    public function testItSkipsTheEmailWhenTheTokenIsGone(): void
     {
         $event = $this->event();
 
-        $this->ledger->expects($this->once())->method('hasProcessed')->willReturn(false);
+        $this->theLedgerRunsTheEffect($event->eventId());
         $this->repository->expects($this->once())->method('findById')->willReturn($this->user());
         $this->tokenProvider->expects($this->never())->method('encode');
         $this->notifier->expects($this->never())->method('sendActivationEmail');
@@ -127,17 +123,15 @@ final class SendActivationEmailHandlerTest extends TestCase
             'Activation email skipped because its token is stale.',
             ['user_id' => self::USER_ID, 'event_id' => $event->eventId(), 'reason' => 'token_missing'],
         );
-        $this->ledger->expects($this->once())->method('markProcessed')
-            ->with($event->eventId(), SendActivationEmailHandler::class);
 
         ($this->handler)($event);
     }
 
-    public function testItMarksTheEventAsProcessedWhenTheTokenExpired(): void
+    public function testItSkipsTheEmailWhenTheTokenExpired(): void
     {
         $event = $this->event();
 
-        $this->ledger->expects($this->once())->method('hasProcessed')->willReturn(false);
+        $this->theLedgerRunsTheEffect($event->eventId());
         $this->repository->expects($this->once())->method('findById')
             ->willReturn($this->userWithActivationToken('stale-token', $this->now->modify('-1 minute')));
         $this->tokenProvider->expects($this->never())->method('encode');
@@ -146,10 +140,18 @@ final class SendActivationEmailHandlerTest extends TestCase
             'Activation email skipped because its token is stale.',
             ['user_id' => self::USER_ID, 'event_id' => $event->eventId(), 'reason' => 'token_expired'],
         );
-        $this->ledger->expects($this->once())->method('markProcessed')
-            ->with($event->eventId(), SendActivationEmailHandler::class);
 
         ($this->handler)($event);
+    }
+
+    /** L'inbox laisse passer l'evenement : elle execute l'effet qu'on lui confie. */
+    private function theLedgerRunsTheEffect(string $eventId): void
+    {
+        $this->ledger->expects($this->once())->method('once')
+            ->with($eventId, SendActivationEmailHandler::class)
+            ->willReturnCallback(static function (string $eventId, string $handler, callable $effect): void {
+                $effect();
+            });
     }
 
     private function event(): ActivationEmailRequestedEvent

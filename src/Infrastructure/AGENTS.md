@@ -138,7 +138,7 @@ Règles pour un handler d'événement (`src/Infrastructure/Symfony/Messenger/Eve
 
 - Un handler par réaction, annoté `#[AsMessageHandler(bus: 'event.bus')]` — pas de subscriber monolithique.
 - **Effet en base** : `markProcessed()` dans la même transaction que l'effet.
-- **Effet externe** (e-mail, Redis) : `hasProcessed()` en garde d'entrée, `markProcessed()` après succès.
+- **Effet externe** (e-mail, Redis) : `ProcessedEventLedgerInterface::once()`, qui marque après succès.
 - **Journalisation seule** : pas de ledger, l'effet est idempotent par nature.
 - Une situation métier attendue (token périmé ou remplacé, agrégat disparu) est un **no-op** : la
   journaliser, la marquer comme traitée, puis retourner normalement. Réserver

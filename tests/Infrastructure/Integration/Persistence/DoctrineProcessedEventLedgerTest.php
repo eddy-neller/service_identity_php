@@ -85,6 +85,58 @@ final class DoctrineProcessedEventLedgerTest extends KernelTestCase
         $this->assertFalse($this->ledger->hasProcessed($eventId, self::HANDLER));
     }
 
+    /**
+     * **L'ordre porte la garantie.** Marquer avant l'effet echangerait un doublon au rejeu contre
+     * une perte definitive : pendant l'effet, l'evenement ne doit donc pas encore etre marque.
+     */
+    public function testOnceMarksTheEventAfterTheEffect(): void
+    {
+        $eventId = $this->eventId();
+        $markedDuringTheEffect = null;
+
+        $this->ledger->once($eventId, self::HANDLER, function () use ($eventId, &$markedDuringTheEffect): void {
+            $markedDuringTheEffect = $this->ledger->hasProcessed($eventId, self::HANDLER);
+        });
+
+        $this->assertFalse($markedDuringTheEffect);
+        $this->assertTrue($this->ledger->hasProcessed($eventId, self::HANDLER));
+    }
+
+    /** Une redelivrance n'execute pas l'effet une seconde fois, mais un autre handler a le sien. */
+    public function testOnceRunsTheEffectOncePerHandler(): void
+    {
+        $eventId = $this->eventId();
+        $runs = [];
+
+        foreach ([self::HANDLER, self::HANDLER, 'AnotherHandler'] as $handler) {
+            $this->ledger->once($eventId, $handler, static function () use ($handler, &$runs): void {
+                $runs[] = $handler;
+            });
+        }
+
+        $this->assertSame([self::HANDLER, 'AnotherHandler'], $runs);
+        $this->assertSame(2, $this->countEntries($eventId));
+    }
+
+    /** Un effet en echec doit etre rejoue : rien n'est marque, et l'exception remonte telle quelle. */
+    public function testOnceMarksNothingWhenTheEffectFails(): void
+    {
+        $eventId = $this->eventId();
+        $failure = new RuntimeException('Effet en échec.');
+        $caught = null;
+
+        try {
+            $this->ledger->once($eventId, self::HANDLER, static function () use ($failure): void {
+                throw $failure;
+            });
+        } catch (RuntimeException $exception) {
+            $caught = $exception;
+        }
+
+        $this->assertSame($failure, $caught);
+        $this->assertFalse($this->ledger->hasProcessed($eventId, self::HANDLER));
+    }
+
     private function countEntries(string $eventId): int
     {
         return (int) $this->em->getConnection()->fetchOne(

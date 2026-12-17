@@ -15,8 +15,8 @@ use Symfony\Component\Messenger\Attribute\AsMessageHandler;
  * Révoque les sessions actives d'un utilisateur : suppression de ses refresh tokens et
  * rotation de sa version d'authentification (qui invalide les JWT déjà émis).
  *
- * La rotation vit dans Redis, hors transaction : garde d'entrée sur le ledger puis
- * marquage après succès. Un rejeu après crash ne ferait que déconnecter à nouveau.
+ * La rotation vit dans Redis, hors transaction : d'où `once()`, qui marque après succès.
+ * Un rejeu après crash ne ferait que déconnecter à nouveau.
  */
 #[AsMessageHandler(bus: 'event.bus', sign: true)]
 final readonly class RevokeSessionsHandler
@@ -36,13 +36,9 @@ final readonly class RevokeSessionsHandler
             return;
         }
 
-        if ($this->ledger->hasProcessed($event->eventId(), self::class)) {
-            return;
-        }
-
-        $this->refreshTokenRepository->deleteAllForUser($event->getUserId());
-        $this->authVersionStore->rotate($event->getUserId()->toString());
-
-        $this->ledger->markProcessed($event->eventId(), self::class);
+        $this->ledger->once($event->eventId(), self::class, function () use ($event): void {
+            $this->refreshTokenRepository->deleteAllForUser($event->getUserId());
+            $this->authVersionStore->rotate($event->getUserId()->toString());
+        });
     }
 }

@@ -366,9 +366,13 @@ table `processed_event` mémorise les réactions déjà exécutées, via
 le consomme) :
 
 ```php
+public function once(string $eventId, string $handler, callable $effect): void;
 public function hasProcessed(string $eventId, string $handler): bool;
 public function markProcessed(string $eventId, string $handler): void;
 ```
+
+`once()` enchaîne les deux autres autour de l'effet : elle ne l'exécute pas si l'événement est déjà
+traité, et ne marque qu'après son succès. Un handler n'a donc pas à écrire cet ordre lui-même.
 
 `markProcessed()` insère en `ON CONFLICT DO NOTHING` : deux workers traitant la même
 redélivrance en parallèle sont arbitrés par la clé primaire composite, le perdant n'a rien à
@@ -379,7 +383,7 @@ Trois régimes, selon la nature de l'effet :
 | Régime | Handlers | Mécanique | Garantie |
 |---|---|---|---|
 | **Effet en base** | *aucun aujourd'hui* | `hasProcessed()` puis effet puis `markProcessed()`, le tout dans **une même transaction** | exactement-une-fois réel : si l'effet est annulé, la trace l'est aussi |
-| **Effet externe** | `PublishUserIntegrationEventHandler`, `SendActivationEmailHandler`, `SendResetPasswordEmailHandler`, `RevokeSessionsHandler` | `hasProcessed()` en garde d'entrée, `markProcessed()` **après** succès | au-moins-une-fois, dédupliqué sur le chemin nominal |
+| **Effet externe** | `PublishUserIntegrationEventHandler`, `SendActivationEmailHandler`, `SendResetPasswordEmailHandler`, `RevokeSessionsHandler` | `once()` : garde d'entrée, effet, marquage **après** succès | au-moins-une-fois, dédupliqué sur le chemin nominal |
 | **Journalisation** | `LogDomainEventHandler` | aucun ledger | idempotent par nature |
 
 **Le premier régime n'a plus d'usager, et c'est récent.** Les deux handlers de provisionnement
@@ -508,9 +512,9 @@ Trois points importants :
 - **La déduplication exige la stabilité de l'`eventId`.** C'est la seule obligation que ce service
   garde envers ses consommateurs, et elle est invisible : régénérer l'identifiant à la publication
   ferait passer chaque redélivrance pour un fait neuf, sans qu'aucun test local ne rougisse.
-- **L'ordre des deux lignes du handler porte le reste** : `markProcessed()` **après** la publication.
-  Les inverser rendrait un échec de transport indistinguable d'un succès, et le fait disparaîtrait
-  sans trace. C'est ce que tient `PublishUserIntegrationEventHandlerTest`.
+- **L'ordre que tient `once()` porte le reste** : le marquage **après** la publication. L'inverser
+  rendrait un échec de transport indistinguable d'un succès, et le fait disparaîtrait sans trace.
+  C'est ce que vérifie `DoctrineProcessedEventLedgerTest`.
 
 ### À traiter plus tard : purger l'inbox
 
@@ -591,12 +595,11 @@ Les handlers d'e-mail relisent le token courant sur l'agrégat plutôt que de le
 l'événement, puis remettent directement l'e-mail au SMTP depuis le worker (voir §1 : aucun secret
 dans un transport). En asynchrone, un événement rejoué tardivement peut tomber sur un token
 remplacé, expiré, ou sur un utilisateur supprimé. C'est un no-op métier attendu : le handler le
-journalise, marque son ledger, puis retourne normalement.
+journalise, puis retourne normalement, et `once()` marque l'événement comme traité.
 
 ```php
 if (null === $token || null === $tokenTtl || $tokenTtl < $this->clock->now()->getTimestamp()) {
     $this->logger->info('Activation email skipped because its token is stale.', [...]);
-    $this->ledger->markProcessed($event->eventId(), self::class);
 
     return;
 }
@@ -699,8 +702,8 @@ transaction avant le commit, elle disparaît au rollback, et le message stocké 
 
 1. Créer le handler dans `src/Infrastructure/Symfony/Messenger`, `final readonly`,
    annoté `#[AsMessageHandler(bus: 'event.bus')]`.
-2. Choisir le régime d'idempotence (§5) et injecter `ProcessedEventLedgerInterface` en conséquence.
-   Utiliser `self::class` comme clé de handler.
+2. Choisir le régime d'idempotence (§5) et injecter `ProcessedEventLedgerInterface` en conséquence :
+   `once()`, sauf si le handler détient lui-même la transaction de son effet. Utiliser `self::class` comme clé de handler.
 3. Passer par le `CommandBusInterface` si la réaction est un cas d'usage métier.
 4. Réserver `UnrecoverableMessageHandlingException` à un message réellement invalide ; les états
    métier attendus sont des no-op journalisés et marqués comme traités.

@@ -44,14 +44,11 @@ final class RevokeSessionsHandlerTest extends TestCase
     {
         $event = $this->event(ReauthenticationReason::PASSWORD_CHANGED);
 
-        $this->ledger->expects($this->once())->method('hasProcessed')->willReturn(false);
+        $this->theLedgerRunsTheEffect($event->eventId());
         $this->refreshTokenRepository->expects($this->once())
             ->method('deleteAllForUser')
             ->with($this->callback(static fn (UserId $id): bool => self::USER_ID === $id->toString()));
         $this->authVersionStore->expects($this->once())->method('rotate')->with(self::USER_ID);
-        $this->ledger->expects($this->once())
-            ->method('markProcessed')
-            ->with($event->eventId(), RevokeSessionsHandler::class);
 
         ($this->handler)($event);
     }
@@ -62,7 +59,7 @@ final class RevokeSessionsHandlerTest extends TestCase
      */
     public function testItLeavesSessionsIntactWhenOnlyRolesChanged(): void
     {
-        $this->ledger->expects($this->never())->method('hasProcessed');
+        $this->ledger->expects($this->never())->method('once');
         $this->refreshTokenRepository->expects($this->never())->method('deleteAllForUser');
         $this->authVersionStore->expects($this->never())->method('rotate');
 
@@ -71,12 +68,22 @@ final class RevokeSessionsHandlerTest extends TestCase
 
     public function testItSkipsAnAlreadyProcessedEvent(): void
     {
-        $this->ledger->expects($this->once())->method('hasProcessed')->willReturn(true);
+        // `once()` n'execute pas l'effet : c'est ce que fait l'inbox sur un evenement deja traite.
+        $this->ledger->expects($this->once())->method('once');
         $this->refreshTokenRepository->expects($this->never())->method('deleteAllForUser');
         $this->authVersionStore->expects($this->never())->method('rotate');
-        $this->ledger->expects($this->never())->method('markProcessed');
 
         ($this->handler)($this->event(ReauthenticationReason::PASSWORD_CHANGED));
+    }
+
+    /** L'inbox laisse passer l'evenement : elle execute l'effet qu'on lui confie. */
+    private function theLedgerRunsTheEffect(string $eventId): void
+    {
+        $this->ledger->expects($this->once())->method('once')
+            ->with($eventId, RevokeSessionsHandler::class)
+            ->willReturnCallback(static function (string $eventId, string $handler, callable $effect): void {
+                $effect();
+            });
     }
 
     private function event(ReauthenticationReason $reason): UserReauthenticationRequiredEvent

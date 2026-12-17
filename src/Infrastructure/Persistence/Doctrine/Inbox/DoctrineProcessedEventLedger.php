@@ -29,6 +29,17 @@ final readonly class DoctrineProcessedEventLedger implements ProcessedEventLedge
     ) {
     }
 
+    public function once(string $eventId, string $handler, callable $effect): void
+    {
+        if ($this->hasProcessed($eventId, $handler)) {
+            return;
+        }
+
+        $effect();
+
+        $this->markProcessed($eventId, $handler);
+    }
+
     public function hasProcessed(string $eventId, string $handler): bool
     {
         $found = $this->connection()->fetchOne(
