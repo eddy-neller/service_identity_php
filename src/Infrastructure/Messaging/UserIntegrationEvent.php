@@ -15,11 +15,15 @@ use DateTimeInterface;
  *
  * ```json
  * { "id": "<eventId>", "type": "identity.user.registered", "version": 1,
- *   "occurredAt": "2026-09-15T12:00:00+00:00", "data": { "userAccountId": "<uuid>" } }
+ *   "occurredAt": "2026-09-15T12:00:00+00:00",
+ *   "data": { "userAccountId": "<uuid>", "username": "venom" } }
  * ```
  *
- * Aucune donnée personnelle n'y circule : seul l'identifiant du compte. Les consommateurs n'ont pas
- * besoin de l'e-mail ni du nom, et un bus est un endroit durable.
+ * `username` accompagne les créations et le renommage ; la clé est absente de `deleted`.
+ *
+ * Aucune donnée personnelle n'y circule, sauf le pseudo : public par nature, il permet aux
+ * consommateurs d'afficher un auteur sans appeler ce service. Ni e-mail, ni prénom, ni nom : les
+ * consommateurs n'en ont pas besoin, et un bus est un endroit durable.
  *
  * `eventId` est l'`eventId()` du Domain Event qui a déclenché la publication. Il ne doit **jamais**
  * être régénéré : c'est la clé de déduplication des consommateurs, et elle doit rester la même si
@@ -44,8 +48,8 @@ use DateTimeInterface;
  * > comparées par aucun test** : les dépôts sont séparés, et modifier `toContract()` en mettant à
  * > jour le test de ce dépôt laisse les deux suites vertes. Seule la vérification de bout en bout
  * > (`docs/integration_events.md`) attrape la rupture. Un vrai test *consumer-driven* — le
- * > consommateur publie ses attentes, la CI du producteur les vérifie — reste à écrire, et le
- * > deviendra nécessaire au deuxième consommateur.
+ * > consommateur publie ses attentes, la CI du producteur les vérifie — reste à écrire : avec deux
+ * > consommateurs, `service_shop` et `service_community`, il est désormais nécessaire.
  */
 final readonly class UserIntegrationEvent
 {
