@@ -85,6 +85,6 @@ ne le sont que sur `127.0.0.1`, sans quoi les conteneurs de `service_shop` les j
 passerelle du bridge Docker. L'override ajoute aussi l'émulateur S3 `s3` (port `127.0.0.1:20904`)
 et monte `docker/nginx/dev.d/`, qui relaie `/uploads/images/user/avatar/` vers lui : en production,
 les avatars passent par un CDN devant le bucket ([`avatar_storage.md`](avatar_storage.md)). Une image de production peut donc être déployée avec le seul fichier de base, sans
-emporter Xdebug ou une dépendance au système de fichiers du développeur.
+emporter PCOV ou une dépendance au système de fichiers du développeur.
 
 Varnish n'appartient plus à cette stack : le cache HTTP du catalogue est porté par `service_shop`.

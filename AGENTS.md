@@ -124,7 +124,7 @@ consommateurs ne coupe plus le trafic HTTP.
 #### `docker-compose.yaml` décrit le workload, l'override décrit le poste de dev
 
 Le fichier de base ne contient que ce qui doit tourner partout. Ports publiés, bind mount du code,
-Xdebug, Mailpit et le rattachement au réseau de la passerelle vivent dans `docker-compose.override.yaml`,
+Mailpit et le rattachement au réseau de la passerelle vivent dans `docker-compose.override.yaml`,
 que Compose charge automatiquement en local et qu'un déploiement ne prend pas.
 
 C'est ce qui remplace les anciens commentaires « Commenter la ligne suivante en production » : une
@@ -136,10 +136,10 @@ réglage de développement dans le fichier de base.**
 `base` → `vendor` → `prod` / `dev` / `ci`. L'étape `prod` est la cible par défaut ; `dev` n'est
 sélectionnée que par l'override, `ci` que par `make ci-image` (image des jobs de `.gitlab-ci.yml`).
 
-- **`nano`, `telnet`, `ping` ne sont que dans `dev` ; Xdebug et Composer, dans `dev` et `ci`.**
-  Xdebug est un débogueur : coût à l'exécution sur chaque appel de fonction, et surface d'attaque.
-  Il est dans `ci`, éteint, pour mesurer la couverture avec **le même pilote** qu'en `dev` —
-  PCOV ne compte pas les mêmes lignes ([`docs/coverage.md`](docs/coverage.md)).
+- **`nano`, `telnet`, `ping` ne sont que dans `dev` ; PCOV et Composer, dans `dev` et `ci`.**
+  PCOV ne sert qu'à mesurer la couverture : il est éteint par défaut, et `bin/coverage` l'allume.
+  **Le même pilote** en `dev` et en `ci`, jamais un autre : Xdebug, retiré des images, ne compte pas
+  les mêmes lignes ([`docs/coverage.md`](docs/coverage.md)).
 - **L'image de CI part de `base`, jamais d'un Dockerfile à part** : les tests tournent sur les
   extensions PHP de l'image déployée. L'ancien `docker/ci/` en avait dérivé en silence (cron lancé à
   chaque job, Xdebug actif, `php.ini` propre). Après toute modification de `base` : `make ci-image-push`.
@@ -396,9 +396,9 @@ find tests -name '*Test.php' | sort | comm -13 /tmp/phpunit_listed.txt -
 - [ ] `make stan` et `make phpcsfixer_dry` passent ; suite(s) de tests concernée(s) vertes.
 - [ ] `make coverage-check` vert : aucune ligne nouvelle sans test, et `coverage-baseline.json`
       n'a pas monté sans raison écrite dans la MR.
-- [ ] Aucun réglage de développement (port publié, bind mount, Xdebug) dans `docker-compose.yaml` —
+- [ ] Aucun réglage de développement (port publié, bind mount) dans `docker-compose.yaml` —
       il décrit le workload ; l'override décrit le poste.
-- [ ] Ni Xdebug ni Composer dans l'étape `prod` du Dockerfile.
+- [ ] Ni PCOV ni Composer dans l'étape `prod` du Dockerfile.
 - [ ] Aucun `container_name` sur `app`, `worker` ou `nginx` — ils doivent rester réplicables.
 - [ ] `app` et `worker` partagent la même image (ancre `&app_image`), jamais deux Dockerfile.
 - [ ] `nginx` joint `en_shop_php_edge` sous l'alias `service-identity`, et **lui seul** y est rattaché.

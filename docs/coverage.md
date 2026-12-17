@@ -62,10 +62,14 @@ seul de ces endroits, c'est obtenir un autre chiffre, et une baseline juste en l
   not exist` sur une branche qui n'avait jamais eu cette classe. `cache:warmup` complète un cache
   périmé sans le jeter ; c'est pourquoi `bin/coverage` lance `cache:clear`. Pour un `make unit`
   après un `git switch` : `make console c="cache:clear --env=test"`.
-- **Le même pilote partout : Xdebug.** PCOV et Xdebug ne comptent pas les mêmes lignes — un
-  `continue;` en fin de branche, par exemple. L'image `ci` embarque donc Xdebug, éteint comme en
-  `dev`, et `bin/coverage` l'allume par `XDEBUG_MODE=coverage`. Après une montée de version de
-  Xdebug dans `dev`, reconstruire l'image `ci` (`make ci-image-push`).
+- **Le même pilote partout : PCOV.** Il a remplacé Xdebug le 2026-12-17 : la suite mesurée passe de
+  9,2 s à 6,0 s (5,1 s sans couverture), et le débogueur ne servait plus. Les deux pilotes ne
+  comptent pas les mêmes lignes, donc ne jamais les mélanger. Les images `dev` et `ci` embarquent
+  PCOV, éteint, et `bin/coverage` l'allume par `pcov.enabled=1`. Après une montée de version de PCOV
+  dans `dev`, reconstruire l'image `ci` (`make ci-image-push`).
+- **PCOV ne voit pas une ligne qui ne contient que `continue;`.** Écart mesuré avec Xdebug : 4 lignes
+  sur 2 246, toutes de ce type. Une branche réduite à un `continue;` peut donc n'être jamais testée
+  sans que le garde-fou le dise : y penser à l'écriture du test.
 - **Un fournisseur de données n'est pas mesuré.** PHPUnit ne collecte pas la couverture pendant un
   `#[DataProvider]` : un objet construit là semble jamais construit. Le construire dans le test
   (le fournisseur rend une closure) — voir `tests/Domain/User/Unit/Exception/UserDomainExceptionTest.php`.
@@ -84,8 +88,8 @@ chiffres, qui vieilliraient au premier test ajouté. Au départ (2026-12-15), `s
 
 ### À traiter plus tard : couvrir l'Infrastructure
 
-**Décidé le 2026-12-15, pas encore fait.** `src/Infrastructure` est à 94,2 % : c'est toute la
-dette restante (14 fichiers, 53 lignes). Le garde-fou l'empêche de grossir, mais d'ici là, ces
+**Décidé le 2026-12-15, pas encore fait.** `src/Infrastructure` est à 94,4 % : c'est toute la
+dette restante (14 fichiers, 51 lignes). Le garde-fou l'empêche de grossir, mais d'ici là, ces
 lignes peuvent casser sans qu'un test le dise. Par exemple, si `SendEmailMessageHandler`
 n'envoyait plus rien, aucun test ne passerait au rouge : aucun ne l'exécute.
 
@@ -96,8 +100,8 @@ qu'on garde dans la baseline.
 | Groupe | Lignes | Piste |
 |---|---|---|
 | `UserEntity` | 11 | **Chercher le code mort d'abord.** `getFullname`, `setFirstname`, `setLastname` et `getPreferredLang` n'ont aucun appelant dans `src/`, `config/` ni `templates/` (vérifié le 2026-12-15). Doctrine hydrate par réflexion, sans passer par les setters. |
-| `DoctrineUserRepository` | 7 | Filtres et tri de liste : champ hors liste blanche, direction invalide (`infra.persist`, base). |
-| `LastModifiedListener` | 9 | Collection vide, élément sans date, objet sans `getUpdatedAt()` : un test unitaire. |
+| `DoctrineUserRepository` | 6 | Filtres et tri de liste : champ hors liste blanche, direction invalide (`infra.persist`, base). |
+| `LastModifiedListener` | 8 | Collection vide, élément sans date, objet sans `getUpdatedAt()` : un test unitaire. |
 | `SendEmailMessageHandler` | 7 | Handler jamais exécuté : un test unitaire avec un mailer simulé. |
 | `JwtSubscriber`, `JwtAuthVersionSubscriber` | 8 | Seulement `getSubscribedEvents()` : un test qui en vérifie le contenu. |
 | Transports Messenger tolérants | 5 | `getMessageCount()` et le retour de la base ou du broker. |

@@ -101,11 +101,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY --from=composer:2.10.2 /usr/bin/composer /usr/bin/composer
 
-# Xdebug est disponible uniquement dans l'image de developpement et reste eteint
-# par defaut. `make unit-coverage` active explicitement son mode coverage.
-RUN pecl install xdebug \
-    && docker-php-ext-enable xdebug \
-    && echo "xdebug.mode=off" > /usr/local/etc/php/conf.d/xdebug-mode.ini
+# PCOV mesure la couverture et ne fait que cela. Eteint par defaut : seuls `bin/coverage`
+# et `make unit-coverage` l'allument. Absent de `prod`.
+RUN pecl install pcov \
+    && docker-php-ext-enable pcov \
+    && echo "pcov.enabled=0" >> /usr/local/etc/php/conf.d/docker-php-ext-pcov.ini
 
 RUN { \
         echo "alias ls='ls --color=auto'"; \
@@ -123,19 +123,19 @@ RUN { \
 # avait derive en silence (cron lance a chaque job, Xdebug actif, php.ini propre).
 #
 # Le code n'y est pas copie : le runner clone le depot dans le job. Composer et
-# Xdebug seulement — aucun outil de diagnostic.
+# PCOV seulement — aucun outil de diagnostic.
 #
-# Xdebug, eteint, mesure la couverture du job `phpunit` (bin/coverage). Le meme pilote
-# qu'en `dev`, et pas PCOV : les deux ne comptent pas les memes lignes (un `continue;`,
+# PCOV, eteint, mesure la couverture du job `phpunit` (bin/coverage). Le meme pilote
+# qu'en `dev`, jamais un autre : Xdebug ne compte pas les memes lignes (un `continue;`,
 # par exemple), et la CI refuserait une baseline juste en local. Hors de `prod`.
 # ==============================================================================
 FROM base AS ci
 
 COPY --from=composer:2.10.2 /usr/bin/composer /usr/bin/composer
 
-RUN pecl install xdebug \
-    && docker-php-ext-enable xdebug \
-    && echo "xdebug.mode=off" > /usr/local/etc/php/conf.d/xdebug-mode.ini
+RUN pecl install pcov \
+    && docker-php-ext-enable pcov \
+    && echo "pcov.enabled=0" >> /usr/local/etc/php/conf.d/docker-php-ext-pcov.ini
 
 # Le runner execute ses propres commandes shell : ni la preparation des droits de
 # l'entrypoint, ni supervisord n'ont de sens dans un job.
