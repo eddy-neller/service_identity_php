@@ -58,7 +58,7 @@ services:
         endpoint: '%app.storage.endpoint%'
         pathStyleEndpoint: '%app.storage.path_style_endpoint%'
 
-  App\Infrastructure\Adapter\Storage\S3AvatarStorage:
+  App\Infrastructure\Adapter\Storage\User\S3AvatarStorage:
     arguments:
       $bucket: '%app.avatar.bucket%'
 

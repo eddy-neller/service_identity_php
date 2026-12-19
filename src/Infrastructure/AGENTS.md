@@ -47,7 +47,8 @@ Les avatars vivent dans le **bucket S3 du service**, jamais sur le disque d'un c
 voyait pas les fichiers écrits par `app` (`back_php/ARCHITECTURE.md`, blocage n°1). `S3AvatarStorage` est la
 seule implémentation chargée depuis `src/`, donc auto-aliasée ; le double de `tests/` n'est
 enregistré, et aliasé, que sous `when@test`. Le client `S3Client` est construit par `Adapter/Storage/BoundedS3ClientFactory` (30 s par appel,
-tentatives comprises). Détail : [`docs/avatar_storage.md`](../../docs/avatar_storage.md).
+tentatives comprises). Les trois adaptateurs d'avatar vivent à côté, dans `Adapter/Storage/User/`.
+Détail : [`docs/avatar_storage.md`](../../docs/avatar_storage.md).
 
 ### Contrats internes à Infrastructure (≠ Ports)
 
@@ -102,6 +103,25 @@ grep -rn '^use Doctrine' src/ | grep -v 'src/Infrastructure/Persistence'
   des entités Doctrine sans passer par le Domain. Reprise d'`en_develop_v2` et appelée par rien, elle a
   été supprimée avec `CustomImageProvider` plutôt que corrigée. Un outil de maintenance qui écrit des
   agrégats passe par un cas d'usage, jamais par l'`EntityManager`.
+
+---
+
+## Rangement de `Adapter/` — règle
+
+**`Adapter/` est rangé par fonction**, jamais par module : `Cache/`, `Config/`, `Hasher/`,
+`Storage/`, `Time/`, `Token/`, `Uuid/`. Dans une fonction que des modules implémentent, **un dossier
+par module**, et ce qui leur est commun reste à plat à côté d'eux :
+
+```text
+Adapter/Storage/
+├── BoundedS3ClientFactory.php   le client S3 borné, commun à tous les modules
+└── User/                        S3AvatarStorage, NativeAvatarImageValidator, AvatarUrlResolver
+```
+
+Une nouvelle fonction ouvre son dossier au premier niveau d'`Adapter/`, sur le même modèle. C'est
+la règle de `service_community` et de `service_shop`.
+
+`tests/` le reproduit.
 
 ---
 

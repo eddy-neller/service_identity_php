@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Infrastructure\Unit\Adapter\Storage;
+namespace App\Tests\Infrastructure\Unit\Adapter\Storage\User;
 
-use App\Infrastructure\Adapter\Storage\AvatarUrlResolver;
+use App\Infrastructure\Adapter\Storage\User\AvatarUrlResolver;
 use PHPUnit\Framework\TestCase;
 
 final class AvatarUrlResolverTest extends TestCase

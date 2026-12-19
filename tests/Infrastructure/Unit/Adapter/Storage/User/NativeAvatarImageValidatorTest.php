@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Infrastructure\Unit\Adapter\Storage;
+namespace App\Tests\Infrastructure\Unit\Adapter\Storage\User;
 
 use App\Application\Shared\Port\FileInterface;
 use App\Domain\User\Exception\Profile\InvalidAvatarException;
-use App\Infrastructure\Adapter\Storage\NativeAvatarImageValidator;
+use App\Infrastructure\Adapter\Storage\User\NativeAvatarImageValidator;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

@@ -6,7 +6,7 @@ namespace App\Infrastructure\Symfony\DataFixtures\dev\User;
 
 use App\Domain\User\ValueObject\Access\RoleSet;
 use App\Domain\User\ValueObject\Lifecycle\UserStatus;
-use App\Infrastructure\Adapter\Storage\S3AvatarStorage;
+use App\Infrastructure\Adapter\Storage\User\S3AvatarStorage;
 use App\Infrastructure\Persistence\Doctrine\User\UserEntity as User;
 use DateTimeImmutable;
 use Doctrine\Bundle\FixturesBundle\Fixture;

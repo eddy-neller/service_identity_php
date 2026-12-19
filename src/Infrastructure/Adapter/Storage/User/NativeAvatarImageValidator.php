@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Infrastructure\Adapter\Storage;
+namespace App\Infrastructure\Adapter\Storage\User;
 
 use App\Application\Shared\Port\FileInterface;
 use App\Application\User\Port\AvatarImageValidatorInterface;
