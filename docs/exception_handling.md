@@ -24,7 +24,7 @@
 | `config/routes/api_platform.yaml` | Déclare la route API Platform (`prefix: /api`). **Rien à voir avec les exceptions.** |
 | `config/packages/api_platform.yaml` → `exception_to_status` | Table exception/interface → code HTTP. |
 | `src/Domain/SharedKernel/Exception/` | `DomainException` (base) + les 3 interfaces sémantiques. |
-| `src/Domain/<Context>/**/Exception/` | Bases par BC (`UserDomainException`, …) + feuilles ciblées. |
+| `src/Domain/<Module>/**/Exception/` | Bases par module (`UserDomainException`, …) + feuilles ciblées. |
 
 ---
 
@@ -35,22 +35,22 @@ Une exception métier se classe selon **deux axes indépendants**, portés par d
 ```text
                       DomainException (SharedKernel)  ── fallback 400
                               ▲
-                              │                             axe « bounded context »
+                              │                             axe « module »
                       UserDomainException                    (héritage de classe)
                               ▲
    UserNotFoundException  ── implements EntityNotFoundInterface ──▶ 404   axe « sémantique »
                                                                          (interface marqueur)
 ```
 
-- **Axe bounded context** = *chaîne d'héritage*. `UserNotFoundException extends UserDomainException extends
+- **Axe module** = *chaîne d'héritage*. `UserNotFoundException extends UserDomainException extends
   DomainException`. Il sert au regroupement par contexte : les `throw new UserDomainException(...)` directs
   (tokens, invariants divers) et les `expectException(UserDomainException::class)` des tests en dépendent.
   C'est aussi lui qui fournit le **fallback 400**.
 - **Axe sémantique** = *interface marqueur*. La feuille `implements` la catégorie décrivant **ce qui s'est
-  passé**, quel que soit le BC. C'est cet axe qui pilote le statut 4xx.
+  passé**, quel que soit le module. C'est cet axe qui pilote le statut 4xx.
 
-Pourquoi deux mécanismes ? L'héritage simple de PHP ne permet qu'**un** parent : il est déjà pris par le BC.
-Les catégories transverses (« introuvable », « conflit », « argument invalide ») traversent tous les BC → elles
+Pourquoi deux mécanismes ? L'héritage simple de PHP ne permet qu'**un** parent : il est déjà pris par le module.
+Les catégories transverses (« introuvable », « conflit », « argument invalide ») traversent tous les modules → elles
 sont donc modélisées en **interfaces**, qu'une classe peut cumuler avec son héritage. API Platform matche les
 deux via `is_a()` (voir plus bas), donc une interface dans `exception_to_status` fonctionne exactement comme une
 classe.
@@ -109,7 +109,7 @@ exception_to_status:
     App\Domain\SharedKernel\Exception\InvalidArgumentInterface: 422
     App\Domain\SharedKernel\Exception\ConflictInterface: 409
     App\Domain\SharedKernel\Exception\EntityNotFoundInterface: 404
-    # 3. Fallback : toute DomainException non catégorisée (inclut les bases par BC)
+    # 3. Fallback : toute DomainException non catégorisée (inclut les bases par module)
     App\Domain\SharedKernel\Exception\DomainException: 400
     # 4. Erreurs de forme du corps, levées par le sérialiseur (copie des défauts d'API Platform)
     Symfony\Component\Serializer\Exception\ExceptionInterface: 400
@@ -197,7 +197,7 @@ final class EmailAlreadyUsedException extends UserDomainException implements Con
 
 **400 — fallback `DomainException`**
 Toute exception Domain non catégorisée, y compris la base de contexte (`UserDomainException`,
-seule de ce service depuis le jalon 3) et les `throw new <BC>DomainException(...)` directs.
+seule de ce service depuis le jalon 3) et les `throw new <Module>DomainException(...)` directs.
 
 ---
 

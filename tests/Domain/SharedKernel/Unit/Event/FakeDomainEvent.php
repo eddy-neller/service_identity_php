@@ -9,7 +9,7 @@ use App\Domain\SharedKernel\Event\DomainEventInterface;
 use DateTimeImmutable;
 
 /**
- * Événement de test : exerce `DomainEventIdentityTrait` sans dépendre d'un bounded context.
+ * Événement de test : exerce `DomainEventIdentityTrait` sans dépendre d'un module.
  */
 final readonly class FakeDomainEvent implements DomainEventInterface
 {

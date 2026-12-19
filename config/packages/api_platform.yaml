@@ -27,11 +27,11 @@ api_platform:
         App\Domain\User\Exception\Security\UserLockedException: 423
         App\Domain\User\Exception\RateLimit\ActivationLimitReachedException: 429
         App\Domain\User\Exception\RateLimit\ResetPasswordLimitReachedException: 429
-        # Catégories sémantiques du domaine (interfaces, chaque BC les implémente sur ses feuilles)
+        # Catégories sémantiques du domaine (interfaces, chaque module les implémente sur ses feuilles)
         App\Domain\SharedKernel\Exception\InvalidArgumentInterface: 422
         App\Domain\SharedKernel\Exception\ConflictInterface: 409
         App\Domain\SharedKernel\Exception\EntityNotFoundInterface: 404
-        # Fallback : toute DomainException non catégorisée (inclut les bases par BC)
+        # Fallback : toute DomainException non catégorisée (inclut les bases par module)
         App\Domain\SharedKernel\Exception\DomainException: 400
         # Erreurs de forme du corps, levées par le sérialiseur avant tout cas d'usage : 400, pas
         # 422. Cette liste REMPLACE celle d'API Platform au lieu de la compléter : ces deux

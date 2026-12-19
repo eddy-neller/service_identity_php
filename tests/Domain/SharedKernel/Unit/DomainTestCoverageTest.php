@@ -13,7 +13,7 @@ use RegexIterator;
  * Garde-fou : chaque Entité/Agrégat (`Model/`) et Value Object (`ValueObject/`)
  * de la couche Domain doit avoir son test unitaire.
  *
- * Le build casse dès qu'un Model ou un VO est livré sans test, quel que soit le bounded context.
+ * Le build casse dès qu'un Model ou un VO est livré sans test, quel que soit le module.
  *
  * Le mapping inverse catégorie et sous-contexte par rapport à `src/` :
  *   src   : src/Domain/<Ctx>/<SubContext?>/<Category>/<Name>.php
@@ -60,7 +60,7 @@ final class DomainTestCoverageTest extends TestCase
     }
 
     /**
-     * Discovers every bounded context under src/Domain/.
+     * Discovers every module under src/Domain/.
      *
      * @return array<string, array{src: string, tests: string}>
      */
