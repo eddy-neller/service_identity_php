@@ -18,7 +18,7 @@ use RegexIterator;
  *   test  : tests/Presentation/Unit/State/<Context>/<rest...>/<Name>Test.php
  *
  * **Pas de liste d'exclusion.** Elle n'avait que les cinq States du panier pour usagers, partis
- * avec le contexte `Shop`. Une trappe pré-percée finit toujours par servir : en rajouter une doit
+ * avec le module `Shop`. Une trappe pré-percée finit toujours par servir : en rajouter une doit
  * rester un geste visible en diff, pas remplir un trou déjà prêt.
  */
 final class StateTestCoverageTest extends TestCase

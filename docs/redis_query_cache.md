@@ -81,7 +81,7 @@ Seules 2 Queries implémentent `CacheableQueryInterface` — **ce n'est pas limi
 Toutes les autres Queries implémentent seulement `QueryInterface` : elles passent le middleware sans
 jamais toucher Redis.
 
-`DisplayListProductQuery` et `DisplayListCategoryQuery` figuraient ici jusqu'au retrait du contexte
+`DisplayListProductQuery` et `DisplayListCategoryQuery` figuraient ici jusqu'au retrait du module
 `Shop` ; elles vivent désormais dans `service_shop`.
 
 Pour la Query de liste, la clé est un hash SHA-256 du payload normalisé (`page`, `itemsPerPage`,
@@ -109,7 +109,7 @@ propre modification.
 passe erronées…), ce qui purge à la fois la liste utilisateurs et l'item concerné.
 
 C'est aujourd'hui le seul domaine caché, donc le seul à invalider : le trou qui existait ici — des
-listes catalogue cachées 1h que **rien** ne purgeait — est parti avec le contexte `Shop`. Il y a été
+listes catalogue cachées 1h que **rien** ne purgeait — est parti avec le module `Shop`. Il y a été
 refermé, `service_shop` invalidant par tags depuis ses Domain Events.
 
 La règle à retenir pour la suite : **une Query ne devient `CacheableQueryInterface` qu'avec son

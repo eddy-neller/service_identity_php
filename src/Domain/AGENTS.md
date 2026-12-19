@@ -82,9 +82,9 @@ src/Domain/
 - `aggregateId()` retourne l'identifiant du sujet (`$this->userId->toString()`, les événements de
   ce service portant tous sur un utilisateur) :
   c'est ce qui rend les journaux corrélables. **Jamais** une donnée personnelle.
-- Les événements du contexte User implémentent `UserDomainEventInterface` (qui étend `DomainEventInterface`
+- Les événements du module User implémentent `UserDomainEventInterface` (qui étend `DomainEventInterface`
   et expose `getUserId()`) : un consommateur peut ainsi réagir à tout fait touchant un compte sans
-  énumérer les classes. Prévoir la même interface pour un futur contexte ayant le même besoin.
+  énumérer les classes. Prévoir la même interface pour un futur module ayant le même besoin.
 - L'Aggregate Root enregistre les events (`recordEvent()` de `DomainEventTrait`) et les expose (`releaseEvents()`).
 - Un événement transporte des Value Objects, **jamais de secret** (token brut, mot de passe) : il est persisté
   en clair dans l'outbox et dans le transport `failed`. Il peut porter une donnée personnelle **si une
@@ -100,9 +100,9 @@ src/Domain/
 **Deux axes orthogonaux, à respecter tous les deux :**
 
 - **Axe module** (héritage de classe) : chaque exception hérite de la base de son module —
-  `UserDomainException` est la seule de ce service depuis le jalon 3, et un contexte ajouté
+  `UserDomainException` est la seule de ce service depuis le jalon 3, et un module ajouté
   apporterait la sienne, sous `SharedKernel\Exception\DomainException`. Sert au regroupement par
-  contexte (throws génériques,
+  module (throws génériques,
   `expectException(<Module>DomainException::class)` des tests) et constitue le **fallback 400**.
 - **Axe sémantique** (interface marqueur de `SharedKernel\Exception`, matchée par `is_a()`) : la feuille `implements`
   la catégorie qui décrit *ce qui s'est passé*, indépendamment du module :
@@ -158,7 +158,7 @@ private function touch(\DateTimeImmutable $now): void
 - Tests unitaires purs : pas de kernel Symfony, pas de DB, pas de services framework.
 - Pattern : créer VOs/Agrégats → appeler méthodes métier → vérifier état, events, exceptions.
 - Suites : `domain.user`, `domain.shared` (cf. `AGENTS.md` racine).
-- Arborescence des tests : on **inverse** catégorie et contexte par rapport à `src/`
+- Arborescence des tests : on **inverse** catégorie et module par rapport à `src/`
   (`src/<Module>/ValueObject/<Vo>.php` → `tests/Unit/ValueObject/<Module>/<Vo>Test.php`).
 - Namespace des tests : `App\Domain\<Module>\Tests\Unit\...`, classe `final`, héritage direct de
   `PHPUnit\Framework\TestCase`.
@@ -173,7 +173,7 @@ private function touch(\DateTimeImmutable $now): void
 
 La présence d'un test par Entité/Agrégat (`Model/`) et par Value Object (`ValueObject/`) est
 **vérifiée automatiquement**, pas seulement recommandée : `DomainTestCoverageTest`
-(suite `domain.shared`) scanne tous les contextes et casse le build dès qu'un `Model`/`VO` est
+(suite `domain.shared`) scanne tous les modules et casse le build dès qu'un `Model`/`VO` est
 livré sans test. Pendant de `HandlerConventionTest` côté Application.
 
 - Tout nouveau `Model`/`VO` doit donc être accompagné de son test, sinon `domain.shared` échoue.

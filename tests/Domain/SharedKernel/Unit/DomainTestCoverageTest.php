@@ -15,12 +15,12 @@ use RegexIterator;
  *
  * Le build casse dès qu'un Model ou un VO est livré sans test, quel que soit le module.
  *
- * Le mapping inverse catégorie et sous-contexte par rapport à `src/` :
- *   src   : src/Domain/<Ctx>/<SubContext?>/<Category>/<Name>.php
- *   test  : tests/Domain/<Ctx>/Unit/<Category>/<SubContext?>/<Name>Test.php
+ * Le mapping inverse catégorie et sous-module par rapport à `src/` :
+ *   src   : src/Domain/<Module>/<SubModule?>/<Category>/<Name>.php
+ *   test  : tests/Domain/<Module>/Unit/<Category>/<SubModule?>/<Name>Test.php
  *
  * **Pas de liste d'exclusion.** Elle n'avait qu'un usager, `Order` / `OrderLine`, du code mort
- * parti avec le contexte `Shop`. Une trappe pré-percée finit toujours par servir : en rajouter
+ * parti avec le module `Shop`. Une trappe pré-percée finit toujours par servir : en rajouter
  * une doit rester un geste visible en diff, pas remplir un trou déjà prêt.
  */
 final class DomainTestCoverageTest extends TestCase
@@ -39,11 +39,11 @@ final class DomainTestCoverageTest extends TestCase
     {
         $missing = [];
 
-        foreach ($this->domainContexts() as $context => $paths) {
+        foreach ($this->domainModules() as $module => $paths) {
             $sourceFiles = $this->findFiles($paths['src'], '#/' . $category . '/[^/]+\.php$#');
 
             foreach ($sourceFiles as $file) {
-                $fqcn = $this->classFromFile($file, $paths['src'], 'App\\Domain\\' . $context . '\\');
+                $fqcn = $this->classFromFile($file, $paths['src'], 'App\\Domain\\' . $module . '\\');
                 $expectedTestFile = $this->expectedTestFile($file, $paths['src'], $paths['tests']);
 
                 if (!is_file($expectedTestFile)) {
@@ -64,12 +64,12 @@ final class DomainTestCoverageTest extends TestCase
      *
      * @return array<string, array{src: string, tests: string}>
      */
-    private function domainContexts(): array
+    private function domainModules(): array
     {
         $projectDir = dirname(__DIR__, 4);
         $domainDir = $projectDir . '/src/Domain';
         $testsDir = $projectDir . '/tests/Domain';
-        $contexts = [];
+        $modules = [];
 
         foreach (scandir($domainDir) ?: [] as $entry) {
             if (in_array($entry, ['.', '..'], true)) {
@@ -79,18 +79,18 @@ final class DomainTestCoverageTest extends TestCase
             $src = $domainDir . '/' . $entry;
 
             if (is_dir($src)) {
-                $contexts[$entry] = [
+                $modules[$entry] = [
                     'src' => $src,
                     'tests' => $testsDir . '/' . $entry . '/Unit',
                 ];
             }
         }
 
-        return $contexts;
+        return $modules;
     }
 
     /**
-     * Maps a source file to its expected test file, swapping category and sub-context, e.g.
+     * Maps a source file to its expected test file, swapping category and sub-module, e.g.
      * src/Domain/User/ValueObject/Identity/UserId.php
      * → tests/Domain/User/Unit/ValueObject/Identity/UserIdTest.php.
      */
@@ -101,7 +101,7 @@ final class DomainTestCoverageTest extends TestCase
         $name = array_pop($segments);
 
         $category = null;
-        $subContext = [];
+        $subModule = [];
 
         foreach ($segments as $segment) {
             if (null === $category && in_array($segment, ['Model', 'ValueObject'], true)) {
@@ -110,10 +110,10 @@ final class DomainTestCoverageTest extends TestCase
                 continue;
             }
 
-            $subContext[] = $segment;
+            $subModule[] = $segment;
         }
 
-        $parts = array_filter([$category, ...$subContext, $name . 'Test']);
+        $parts = array_filter([$category, ...$subModule, $name . 'Test']);
 
         return $testsDir . '/' . implode('/', $parts) . '.php';
     }

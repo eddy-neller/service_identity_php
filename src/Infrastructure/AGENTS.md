@@ -191,7 +191,7 @@ pas à cette coordination entre workers ou conteneurs.
 ## Mapping Domain ↔ Persistence
 
 - Entités Doctrine **≠** entités Domain.
-- Les entités Doctrine vivent dans `src/Infrastructure/Persistence/Doctrine/<Contexte>/...`, à côté de
+- Les entités Doctrine vivent dans `src/Infrastructure/Persistence/Doctrine/<Module>/...`, à côté de
   leurs repositories et mappers, et leur nom se termine obligatoirement par `Entity`
   (`UserEntity`, `ProductEntity`, etc.).
 - Elles sont exclues de l'autowiring et de l'autoconfiguration par le glob
@@ -375,11 +375,11 @@ services:
 
 ## Fixtures
 
-Un seul jeu, `dev`, sous `Symfony/DataFixtures/dev/<Contexte>/`, chargé par `make install`,
+Un seul jeu, `dev`, sous `Symfony/DataFixtures/dev/<Module>/`, chargé par `make install`,
 `make reinstall` et `make reload-fixtures`, qui **purgent la base dev**.
 
 - **Il n'existe pas de fixtures `test`**, comme dans le shop et community : chaque test API pose son
-  propre jeu par un seeder (`tests/Presentation/Api/<Contexte>/<Ressource>TestDataSeeder.php`) qui
+  propre jeu par un seeder (`tests/Presentation/Api/<Module>/<Ressource>TestDataSeeder.php`) qui
   passe par les repositories, et DAMA l'annule à la fin du test. La base de test reste vide entre
   deux tests ; pas de `doctrine:fixtures:load -e test` à jouer, ni en local ni en CI.
   Avant, un test pouvait échouer pour la seule raison qu'on n'avait pas rechargé les fixtures.

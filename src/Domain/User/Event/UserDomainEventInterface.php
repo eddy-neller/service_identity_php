@@ -11,7 +11,7 @@ use App\Domain\User\ValueObject\Identity\UserId;
  * Fait métier survenu sur un compte utilisateur.
  *
  * Rend contractuel l'accès au `UserId` — jusqu'ici une simple coïncidence entre les
- * événements du contexte — pour qu'un consommateur puisse réagir à *tout* événement User
+ * événements du module — pour qu'un consommateur puisse réagir à *tout* événement User
  * sans les énumérer un par un.
  */
 interface UserDomainEventInterface extends DomainEventInterface

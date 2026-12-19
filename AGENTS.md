@@ -21,7 +21,7 @@ partiellement : c'est ce service qui émet les JWT, et l'autre qui les valide.
 
 ### Ce service annonce, il ne commande pas
 
-Depuis que le contexte `Shop` est parti, ce service **n'ordonne plus rien à personne**. Il publie des
+Depuis que le module `Shop` est parti, ce service **n'ordonne plus rien à personne**. Il publie des
 faits publics sur un topic SNS — « ce compte a été créé », « ce compte a été supprimé » — et ignore
 qui les écoute. `service_shop` en provisionne ses clients ; ce dépôt ne le sait pas et n'a pas à le
 savoir.

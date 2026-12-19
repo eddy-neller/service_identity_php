@@ -43,7 +43,7 @@ Une exception métier se classe selon **deux axes indépendants**, portés par d
 ```
 
 - **Axe module** = *chaîne d'héritage*. `UserNotFoundException extends UserDomainException extends
-  DomainException`. Il sert au regroupement par contexte : les `throw new UserDomainException(...)` directs
+  DomainException`. Il sert au regroupement par module : les `throw new UserDomainException(...)` directs
   (tokens, invariants divers) et les `expectException(UserDomainException::class)` des tests en dépendent.
   C'est aussi lui qui fournit le **fallback 400**.
 - **Axe sémantique** = *interface marqueur*. La feuille `implements` la catégorie décrivant **ce qui s'est
@@ -196,7 +196,7 @@ final class EmailAlreadyUsedException extends UserDomainException implements Con
 `Symfony\Component\Serializer\Exception\ExceptionInterface` · `ApiPlatform\Metadata\Exception\InvalidArgumentException`
 
 **400 — fallback `DomainException`**
-Toute exception Domain non catégorisée, y compris la base de contexte (`UserDomainException`,
+Toute exception Domain non catégorisée, y compris la base de module (`UserDomainException`,
 seule de ce service depuis le jalon 3) et les `throw new <Module>DomainException(...)` directs.
 
 ---

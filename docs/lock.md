@@ -171,6 +171,6 @@ wait
 
 - Jamais `flock` (ni aucun store local) hors de `when@test`.
 - Redis du service uniquement, base 1 — jamais celui de `service_shop`.
-- Tout nouveau verrou porte un **TTL**, et une clé préfixée par son contexte (`user.…`).
+- Tout nouveau verrou porte un **TTL**, et une clé préfixée par son module (`user.…`).
 - Une vérification d'exclusion se fait **entre deux conteneurs**, jamais entre deux processus d'un
   même conteneur.
