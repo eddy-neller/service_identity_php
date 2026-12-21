@@ -71,12 +71,57 @@ final class DoctrineUserRepositoryTest extends KernelTestCase
         $this->assertNull($reread);
     }
 
-    private function createUser(): User
+    public function testListSearchesTheUsernameOrTheEmailWithoutCase(): void
     {
+        $this->addSearchableUsers();
+
+        $this->assertSame(['okapi', 'zebraFinder'], $this->listedUsernames(['q' => 'ZEBRA']));
+    }
+
+    public function testListFiltersTheUsernameAndTheEmailWithoutCase(): void
+    {
+        $this->addSearchableUsers();
+
+        $this->assertSame(['zebraFinder'], $this->listedUsernames(['username' => 'ZEBRAF']));
+        $this->assertSame(['okapi'], $this->listedUsernames(['email' => 'Stripes']));
+    }
+
+    public function testListSearchesWildcardsLiterallyAndIgnoresBlankFilters(): void
+    {
+        $this->addSearchableUsers();
+
+        $this->assertSame(['lion_king'], $this->listedUsernames(['q' => '  ', 'username' => 'lion_']));
+    }
+
+    private function addSearchableUsers(): void
+    {
+        $this->repository->add($this->createUser('550e8400-e29b-41d4-a716-446655440081', 'zebraFinder', 'finder@example.com'));
+        $this->repository->add($this->createUser('550e8400-e29b-41d4-a716-446655440082', 'okapi', 'stripes.zebra@example.com'));
+        $this->repository->add($this->createUser('550e8400-e29b-41d4-a716-446655440083', 'lion_king', 'lion@example.com'));
+        $this->repository->add($this->createUser('550e8400-e29b-41d4-a716-446655440084', 'lionXking', 'lionx@example.com'));
+    }
+
+    /**
+     * @param array<string, string> $filters
+     *
+     * @return list<string>
+     */
+    private function listedUsernames(array $filters): array
+    {
+        $result = $this->repository->list($filters, ['username' => 'ASC'], 1, 100);
+
+        return array_map(static fn (User $user): string => $user->getUsername()->toString(), $result['items']);
+    }
+
+    private function createUser(
+        string $id = '550e8400-e29b-41d4-a716-446655440077',
+        string $username = 'lockedreread',
+        string $email = 'lockedreread@example.com',
+    ): User {
         return User::createByAdmin(
-            id: UserId::fromString('550e8400-e29b-41d4-a716-446655440077'),
-            username: Username::fromString('lockedreread'),
-            email: EmailAddress::fromString('lockedreread@example.com'),
+            id: UserId::fromString($id),
+            username: Username::fromString($username),
+            email: EmailAddress::fromString($email),
             password: HashedPassword::fromString('hash'),
             roles: RoleSet::fromArray(['ROLE_USER']),
             status: UserStatus::active(),

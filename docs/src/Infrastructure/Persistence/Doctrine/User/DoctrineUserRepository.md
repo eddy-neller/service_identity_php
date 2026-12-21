@@ -50,8 +50,10 @@ mapping d'erreur.
 
 ## Lecture de collection
 
-`list()` applique uniquement les filtres username/e-mail et les champs de tri
-autorisés par le port. Le tri se termine toujours par `u.id ASC` pour obtenir un
+`list()` applique les filtres `q` (pseudo **ou** e-mail : la recherche de
+l'admin), `username` et `email`, et les champs de tri autorisés par le port. Les
+trois filtres cherchent une partie de la valeur, sans casse (`LOWER(...) LIKE`) ;
+`%` et `_` y sont cherchés tels quels. Tout autre filtre est ignoré. Le tri se termine toujours par `u.id ASC` pour obtenir un
 ordre total : deux utilisateurs ayant la même valeur de tri ne peuvent pas
 changer arbitrairement de page.
 

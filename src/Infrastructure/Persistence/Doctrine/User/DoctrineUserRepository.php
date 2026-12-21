@@ -175,19 +175,42 @@ final readonly class DoctrineUserRepository implements UserRepositoryInterface
         return $this->repository->find($id->toString());
     }
 
+    /**
+     * `q` cherche dans le pseudo **ou** l'e-mail (la recherche de l'admin) ; `username` et `email`,
+     * chacun dans le sien. Tous sans casse, et sur une partie de la valeur.
+     */
     private function applyFilters(QueryBuilder $qb, array $filters): void
     {
-        $username = $filters['username'] ?? null;
-        if (is_string($username) && '' !== trim($username)) {
-            $qb->andWhere('u.username LIKE :username')
-                ->setParameter('username', '%' . trim($username) . '%');
+        $search = $this->containsPattern($filters['q'] ?? null);
+        if (null !== $search) {
+            $qb->andWhere($qb->expr()->orX('LOWER(u.username) LIKE :q', 'LOWER(u.email) LIKE :q'))
+                ->setParameter('q', $search);
         }
 
-        $email = $filters['email'] ?? null;
-        if (is_string($email) && '' !== trim($email)) {
-            $qb->andWhere('u.email LIKE :email')
-                ->setParameter('email', '%' . trim($email) . '%');
+        $username = $this->containsPattern($filters['username'] ?? null);
+        if (null !== $username) {
+            $qb->andWhere('LOWER(u.username) LIKE :username')
+                ->setParameter('username', $username);
         }
+
+        $email = $this->containsPattern($filters['email'] ?? null);
+        if (null !== $email) {
+            $qb->andWhere('LOWER(u.email) LIKE :email')
+                ->setParameter('email', $email);
+        }
+    }
+
+    /**
+     * Motif `LIKE` d'une valeur cherchée telle quelle : `%` et `_` sont échappés, PostgreSQL
+     * échappant par l'antislash. `null` pour un filtre absent ou vide.
+     */
+    private function containsPattern(mixed $value): ?string
+    {
+        if (!is_string($value) || '' === trim($value)) {
+            return null;
+        }
+
+        return '%' . addcslashes(mb_strtolower(trim($value)), '%_\\') . '%';
     }
 
     private function applyOrdering(QueryBuilder $qb, array $orderBy): void
