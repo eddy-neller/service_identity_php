@@ -51,9 +51,13 @@ mapping d'erreur.
 ## Lecture de collection
 
 `list()` applique les filtres `q` (pseudo **ou** e-mail : la recherche de
-l'admin), `username` et `email`, et les champs de tri autorisés par le port. Les
-trois filtres cherchent une partie de la valeur, sans casse (`LOWER(...) LIKE`) ;
-`%` et `_` y sont cherchés tels quels. Tout autre filtre est ignoré. Le tri se termine toujours par `u.id ASC` pour obtenir un
+l'admin), `username`, `email` et `roles`, et les champs de tri autorisés par le
+port. Les trois premiers cherchent une partie de la valeur, sans casse
+(`LOWER(...) LIKE`) ; `%` et `_` y sont cherchés tels quels. `roles` garde les
+comptes qui portent ce rôle tel qu'il est enregistré : `roles @> '["ROLE_X"]'`
+(`JSONB_CONTAINS`), d'où la colonne en `jsonb`. La hiérarchie de
+`security.yaml` n'entre pas en compte : filtrer `ROLE_USER` ne rend pas les
+modérateurs. Tout autre filtre est ignoré. Le tri se termine toujours par `u.id ASC` pour obtenir un
 ordre total : deux utilisateurs ayant la même valeur de tri ne peuvent pas
 changer arbitrairement de page.
 

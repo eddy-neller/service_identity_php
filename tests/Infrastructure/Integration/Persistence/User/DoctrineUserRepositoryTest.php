@@ -93,6 +93,18 @@ final class DoctrineUserRepositoryTest extends KernelTestCase
         $this->assertSame(['lion_king'], $this->listedUsernames(['q' => '  ', 'username' => 'lion_']));
     }
 
+    public function testListFiltersTheRoleAsStored(): void
+    {
+        $this->addSearchableUsers();
+        $this->repository->add($this->createUser('550e8400-e29b-41d4-a716-446655440085', 'gnu', 'gnu@example.com', ['ROLE_MODERATEUR']));
+        $this->repository->add($this->createUser('550e8400-e29b-41d4-a716-446655440086', 'yak', 'yak@example.com', ['ROLE_ADMIN']));
+
+        $this->assertSame(['gnu'], $this->listedUsernames(['roles' => 'ROLE_MODERATEUR']));
+        $this->assertSame(['yak'], $this->listedUsernames(['roles' => 'ROLE_ADMIN', 'q' => 'y']));
+        $this->assertSame([], $this->listedUsernames(['roles' => 'ROLE_SUPER_ADMIN']));
+        $this->assertCount(6, $this->listedUsernames(['roles' => ' ']));
+    }
+
     private function addSearchableUsers(): void
     {
         $this->repository->add($this->createUser('550e8400-e29b-41d4-a716-446655440081', 'zebraFinder', 'finder@example.com'));
@@ -113,17 +125,21 @@ final class DoctrineUserRepositoryTest extends KernelTestCase
         return array_map(static fn (User $user): string => $user->getUsername()->toString(), $result['items']);
     }
 
+    /**
+     * @param list<string> $roles
+     */
     private function createUser(
         string $id = '550e8400-e29b-41d4-a716-446655440077',
         string $username = 'lockedreread',
         string $email = 'lockedreread@example.com',
+        array $roles = ['ROLE_USER'],
     ): User {
         return User::createByAdmin(
             id: UserId::fromString($id),
             username: Username::fromString($username),
             email: EmailAddress::fromString($email),
             password: HashedPassword::fromString('hash'),
-            roles: RoleSet::fromArray(['ROLE_USER']),
+            roles: RoleSet::fromArray($roles),
             status: UserStatus::active(),
             now: new DateTimeImmutable('2026-07-18 10:00:00'),
             preferences: Preferences::create(),

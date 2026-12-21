@@ -177,7 +177,8 @@ final readonly class DoctrineUserRepository implements UserRepositoryInterface
 
     /**
      * `q` cherche dans le pseudo **ou** l'e-mail (la recherche de l'admin) ; `username` et `email`,
-     * chacun dans le sien. Tous sans casse, et sur une partie de la valeur.
+     * chacun dans le sien. Tous sans casse, et sur une partie de la valeur. `roles` garde les
+     * comptes qui portent ce rôle, tel qu'il est enregistré (sans la hiérarchie de `security.yaml`).
      */
     private function applyFilters(QueryBuilder $qb, array $filters): void
     {
@@ -197,6 +198,12 @@ final readonly class DoctrineUserRepository implements UserRepositoryInterface
         if (null !== $email) {
             $qb->andWhere('LOWER(u.email) LIKE :email')
                 ->setParameter('email', $email);
+        }
+
+        $role = $filters['roles'] ?? null;
+        if (is_string($role) && '' !== trim($role)) {
+            $qb->andWhere('JSONB_CONTAINS(u.roles, :role) = true')
+                ->setParameter('role', json_encode([trim($role)], JSON_THROW_ON_ERROR));
         }
     }
 

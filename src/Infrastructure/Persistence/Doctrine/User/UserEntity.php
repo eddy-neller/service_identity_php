@@ -44,7 +44,8 @@ class UserEntity implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: Types::STRING)]
     private string $password;
 
-    #[ORM\Column(type: Types::JSON)]
+    /** `jsonb` et non `json` : la liste filtre par rôle avec `@>` (`JSONB_CONTAINS`). */
+    #[ORM\Column(type: Types::JSON, options: ['jsonb' => true])]
     private array $roles = [];
 
     #[ORM\Column(type: Types::SMALLINT)]
