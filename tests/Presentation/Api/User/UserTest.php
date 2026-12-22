@@ -477,6 +477,39 @@ final class UserTest extends BaseTest
         );
     }
 
+    /**
+     * Un filtre que la route ne connaît pas est ignoré sans erreur : la liste revient entière et le
+     * test paraît vert. Ce test vérifie donc que chaque recherche **écarte** des comptes.
+     *
+     * @return Generator<string, array{array<string, string>, list<string>}>
+     */
+    public static function provideColUserSearch(): Generator
+    {
+        yield 'q on the username, any case' => [['q' => 'MODER'], ['user_moder']];
+        yield 'q on the email' => [['q' => 'user_admin@'], ['user_admin']];
+        yield 'q takes an underscore literally' => [['q' => 'member_'], ['user_member_1', 'user_member_9']];
+        yield 'username' => [['username' => 'member_1'], ['user_member_1']];
+        yield 'email' => [['email' => 'moder@en-develop'], ['user_moder']];
+        yield 'roles' => [['roles' => 'ROLE_ADMIN'], ['user_admin']];
+    }
+
+    /**
+     * @param array<string, string> $filters
+     * @param list<string>          $expectedUsernames
+     */
+    #[DataProvider('provideColUserSearch')]
+    public function testColUserSearch(array $filters, array $expectedUsernames): void
+    {
+        $response = $this->request(Request::METHOD_GET, self::URL_API_OPE, [
+            'auth_bearer' => $this->getToken('user_admin'),
+            'query' => [...$filters, 'order' => ['username' => 'asc']],
+        ]);
+
+        $this->assertNotNull($response);
+        $this->assertSame(Response::HTTP_OK, $response->getStatusCode());
+        $this->assertSame($expectedUsernames, array_column($response->toArray(), 'username'));
+    }
+
     public static function provideRegisterSuccess(): Generator
     {
         $fakeData = self::getFakeDataUser();

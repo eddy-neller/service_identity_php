@@ -68,7 +68,52 @@ use Symfony\Component\Serializer\Attribute\Groups;
             uriTemplate: '/users',
             openapi: new Model\Operation(
                 summary: 'Get all users (Admin only).',
-                description: 'Get all users. This endpoint is accessible only by administrators.',
+                description: 'Get all users. This endpoint is accessible only by administrators. Text filters match a part of the value, case insensitive; `%` and `_` are searched as such.',
+                parameters: [
+                    new Model\Parameter(
+                        name: 'q',
+                        in: 'query',
+                        description: 'Searches the username or the email.',
+                        required: false,
+                        schema: ['type' => 'string'],
+                    ),
+                    new Model\Parameter(
+                        name: 'username',
+                        in: 'query',
+                        description: 'Filters on the username.',
+                        required: false,
+                        schema: ['type' => 'string'],
+                    ),
+                    new Model\Parameter(
+                        name: 'email',
+                        in: 'query',
+                        description: 'Filters on the email.',
+                        required: false,
+                        schema: ['type' => 'string'],
+                    ),
+                    new Model\Parameter(
+                        name: 'roles',
+                        in: 'query',
+                        description: 'Keeps the users who have this role, e.g. `ROLE_ADMIN`.',
+                        required: false,
+                        schema: ['type' => 'string'],
+                    ),
+                    new Model\Parameter(
+                        name: 'order',
+                        in: 'query',
+                        required: false,
+                        schema: [
+                            'type' => 'object',
+                            'properties' => [
+                                'username' => ['type' => 'string', 'enum' => ['asc', 'desc']],
+                                'email' => ['type' => 'string', 'enum' => ['asc', 'desc']],
+                                'createdAt' => ['type' => 'string', 'enum' => ['asc', 'desc']],
+                            ],
+                        ],
+                        style: 'deepObject',
+                        explode: true,
+                    ),
+                ],
                 security: [['JWT' => []]],
             ),
             paginationClientItemsPerPage: true,
