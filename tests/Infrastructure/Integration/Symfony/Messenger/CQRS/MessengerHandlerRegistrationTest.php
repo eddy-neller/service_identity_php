@@ -6,11 +6,9 @@ namespace App\Tests\Infrastructure\Integration\Symfony\Messenger\CQRS;
 
 use App\Application\Shared\CQRS\Command\CommandBusInterface;
 use App\Application\Shared\CQRS\Query\QueryBusInterface;
-use App\Application\Shared\Messenger\Message\SendEmailMessage;
 use App\Infrastructure\Symfony\Messenger\CQRS\MessengerCommandBus;
 use App\Infrastructure\Symfony\Messenger\CQRS\MessengerQueryBus;
 use App\Infrastructure\Symfony\Messenger\Event\Domain\Handler\LogDomainEventHandler;
-use App\Infrastructure\Symfony\Messenger\Event\Domain\Handler\SendEmail\SendEmailMessageHandler;
 use App\Infrastructure\Symfony\Messenger\Event\Domain\Handler\User\PublishUserIntegrationEventHandler;
 use App\Infrastructure\Symfony\Messenger\Event\Domain\Handler\User\RevokeSessionsHandler;
 use App\Infrastructure\Symfony\Messenger\Event\Domain\Handler\User\SendActivationEmailHandler;
@@ -39,20 +37,6 @@ final class MessengerHandlerRegistrationTest extends KernelTestCase
         $container = self::getContainer();
 
         self::assertSame($container->get('command.bus'), $container->get(MessageBusInterface::class));
-    }
-
-    public function testEmailMessageHandlerIsRegisteredOnAsyncBus(): void
-    {
-        $kernel = self::bootKernel();
-        $application = new Application($kernel);
-        $command = $application->find('debug:messenger');
-        $tester = new CommandTester($command);
-        $tester->execute(['bus' => 'async.bus']);
-
-        $output = $tester->getDisplay();
-
-        self::assertSame(1, substr_count($output, SendEmailMessage::class));
-        self::assertSame(1, substr_count($output, SendEmailMessageHandler::class));
     }
 
     #[DataProvider('signedHandlerProvider')]
@@ -91,8 +75,6 @@ final class MessengerHandlerRegistrationTest extends KernelTestCase
                 sprintf('Expected handler %s exactly once on %s.', $handlerClass, $busName),
             );
         }
-
-        self::assertStringNotContainsString(SendEmailMessage::class, $output);
     }
 
     public static function busProvider(): iterable
@@ -112,7 +94,6 @@ final class MessengerHandlerRegistrationTest extends KernelTestCase
         yield 'revoke sessions' => [RevokeSessionsHandler::class];
         yield 'activation email' => [SendActivationEmailHandler::class];
         yield 'password reset email' => [SendResetPasswordEmailHandler::class];
-        yield 'contact email' => [SendEmailMessageHandler::class];
     }
 
     /**

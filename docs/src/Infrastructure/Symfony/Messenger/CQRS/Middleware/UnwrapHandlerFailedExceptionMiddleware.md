@@ -80,7 +80,7 @@ query.bus:
 ```
 
 Il n'est volontairement pas branché sur `async.bus` : les messages techniques
-asynchrones (ex. `SendEmailMessage`) ne suivent pas le contrat CQRS
+asynchrones (aucun aujourd'hui) ne suivent pas le contrat CQRS
 Command/Query et n'ont pas besoin de ce déballage.
 
 ## Limites

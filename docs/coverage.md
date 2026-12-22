@@ -92,8 +92,8 @@ chiffres, qui vieilliraient au premier test ajouté. Au départ (2026-12-15), `s
 
 **Décidé le 2026-12-15, pas encore fait.** `src/Infrastructure` est à 94,2 % : c'est toute la
 dette restante (14 fichiers, 49 lignes). Le garde-fou l'empêche de grossir, mais d'ici là, ces
-lignes peuvent casser sans qu'un test le dise. Par exemple, si `SendEmailMessageHandler`
-n'envoyait plus rien, aucun test ne passerait au rouge : aucun ne l'exécute.
+lignes peuvent casser sans qu'un test le dise. Par exemple, si `JwtSubscriber` ne
+s'abonnait plus à ses événements, aucun test ne passerait au rouge : aucun ne le vérifie.
 
 La cible : `src/Infrastructure` à 100 %, la baseline vide. Une ligne qu'on ne peut vraiment pas
 tester devient une exception définitive (`@codeCoverageIgnore` et sa raison), jamais une entrée
@@ -104,7 +104,6 @@ qu'on garde dans la baseline.
 | `UserEntity` | 11 | **Chercher le code mort d'abord.** `getFullname`, `setFirstname`, `setLastname` et `getPreferredLang` n'ont aucun appelant dans `src/`, `config/` ni `templates/` (vérifié le 2026-12-15). Doctrine hydrate par réflexion, sans passer par les setters. |
 | `DoctrineUserRepository` | 3 | Tri de liste : champ hors liste blanche, direction invalide (`infra.persist`, base). |
 | `LastModifiedListener` | 9 | Collection vide, élément sans date, objet sans `getUpdatedAt()` : un test unitaire. |
-| `SendEmailMessageHandler` | 7 | Handler jamais exécuté : un test unitaire avec un mailer simulé. |
 | `JwtSubscriber`, `JwtAuthVersionSubscriber` | 8 | Seulement `getSubscribedEvents()` : un test qui en vérifie le contenu. |
 | Transports Messenger tolérants | 5 | `getMessageCount()` et le retour de la base ou du broker. |
 | `eraseCredentials()` ×2, et 4 lignes isolées | 6 | `eraseCredentials()` est imposée par l'interface et vide : candidate à `@codeCoverageIgnore`. Les autres se couvrent une à une. |

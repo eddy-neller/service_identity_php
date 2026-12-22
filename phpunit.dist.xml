@@ -79,9 +79,6 @@
             <directory>tests/Infrastructure/Unit/Symfony/Service/Notification</directory>
         </testsuite>
 
-        <testsuite name="pres.state.sendmail">
-            <directory>tests/Presentation/Unit/State/SendMail</directory>
-        </testsuite>
         <testsuite name="pres.state.shared">
             <directory>tests/Presentation/Unit/State/Shared</directory>
         </testsuite>

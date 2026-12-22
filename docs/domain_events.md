@@ -727,7 +727,7 @@ SELECT COUNT(*) FROM messenger_messages WHERE queue_name = 'domain_events';
 -- Messages en échec des Domain Events
 SELECT id, created_at FROM messenger_messages WHERE queue_name = 'failed_domain_events' ORDER BY id DESC;
 
--- Messages en échec du formulaire de contact
+-- Messages en échec du transport `async` (rien n'y est routé aujourd'hui)
 SELECT id, created_at FROM messenger_messages WHERE queue_name = 'failed_async' ORDER BY id DESC;
 
 -- Réactions déjà exécutées pour un événement

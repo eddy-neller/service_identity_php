@@ -59,8 +59,9 @@ middleware:
 
 ### `async.bus` — messages techniques
 
-`~` : aucun middleware ajouté, donc la pile par défaut de Messenger. Il porte `SendEmailMessage`
-(formulaire de contact). Il n'a **pas** `UnwrapHandlerFailedException` pour la même raison que
+`~` : aucun middleware ajouté, donc la pile par défaut de Messenger. Aucun message n'y
+est routé aujourd'hui : le formulaire de contact, son seul usage, est parti dans
+`service_community` le 2026-12-22, et le bus attend les traitements lourds à venir. Il n'a **pas** `UnwrapHandlerFailedException` pour la même raison que
 `event.bus` : ses messages sont retentés, pas rendus à un client HTTP.
 
 ---
@@ -211,7 +212,6 @@ ne corrige rien : c'est précisément le cas où Messenger renonce.
 
 ```yaml
 App\Domain\SharedKernel\Event\DomainEventInterface: domain_events
-App\Application\Shared\Messenger\Message\SendEmailMessage: async
 ```
 
 Le routage cible une **interface** : tout nouveau Domain Event part dans l'outbox sans qu'une ligne

@@ -3,7 +3,7 @@
 > **En bref.** Les paramètres de l'application (durées de vie des tokens, bornes de l'avatar,
 > réglages du bus, du stockage et du mailer). Un service qui en a besoin les reçoit **un par un,
 > typés, dans son constructeur**, par `#[Autowire(param: '…')]` — jamais en lisant un
-> `ParameterBagInterface` à l'exécution. Quatre classes font encore exception, en attendant leur
+> `ParameterBagInterface` à l'exécution. Trois classes font encore exception, en attendant leur
 > tour (voir plus bas).
 
 ## Ce qui va ici, et ce qui va dans `.env`
@@ -40,14 +40,13 @@ d'image de `service_shop` et `service_community`.
 Seule exception voulue : `ParameterBagConfig`, l'adaptateur de `ConfigInterface`, dont le rôle est
 précisément de lire une clé choisie par l'appelant.
 
-### À traiter plus tard : les quatre derniers lecteurs du `ParameterBag`
+### À traiter plus tard : les trois derniers lecteurs du `ParameterBag`
 
-**Décidé le 2026-12-16, pas encore fait.** Quatre classes lisent encore leurs paramètres dans un
+**Décidé le 2026-12-16, pas encore fait.** Trois classes lisent encore leurs paramètres dans un
 `ParameterBagInterface` à chaque appel :
 
 | Classe | Paramètres lus |
 |---|---|
-| `Presentation/SendMail/State/SendMailProcessor` | `app.enabled_locales`, `mailer_to` |
 | `Infrastructure/Symfony/Service/Notification/User/UserNotifier` | `app.enabled_locales`, `app.default_locale`, et la base du lien du front (clé variable, voir plus bas) |
 | `Infrastructure/Symfony/Service/Notification/Mailer/Mailer` | `mailer_reply`, `app_title` |
 | `Infrastructure/Adapter/Token/LexikJwtAccessTokenProvider` | `jwt_ttl`, converti par `(int)` |
@@ -59,7 +58,7 @@ ou à la première connexion pour `jwt_ttl`.
 **La cible** : la forme ci-dessus, classe par classe, avec ses tests construits sur des valeurs.
 
 **Par où commencer** : `LexikJwtAccessTokenProvider` et `Mailer`, qui lisent des clés fixes ;
-c'est mécanique. Puis `SendMailProcessor`.
+c'est mécanique.
 
 **Le piège : `UserNotifier`.** Il reçoit le **nom** du paramètre du lien
 (`mailerFrontLinkRegisterValidation` ou `mailerFrontLinkResetPassword`) et le lit au dernier moment.

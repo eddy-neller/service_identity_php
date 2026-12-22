@@ -83,7 +83,7 @@ Quatre bus sont configurés :
 
 - `command.bus`, bus par défaut, pour les Commands ;
 - `query.bus` pour les Queries.
-- `async.bus` pour les messages techniques non sensibles, notamment `SendEmailMessage` du formulaire de contact, routé vers le transport `async`.
+- `async.bus` pour les messages techniques non sensibles, routés vers le transport `async` (RabbitMQ). Aucun n'y est routé aujourd'hui : le formulaire de contact, son seul usage, est parti dans `service_community` le 2026-12-22. Le bus et le transport restent, prêts pour les traitements lourds à venir.
 - `event.bus` pour les Domain Events, routés vers l'outbox Doctrine `domain_events`.
 
 Les Commands et Queries ne sont routées vers aucun transport. Messenger appelle donc immédiatement leur handler dans le processus courant. Les adapters exigent exactement un `HandledStamp` et retournent son résultat ; une commande `void` produit un résultat `null` valide.
@@ -98,7 +98,7 @@ e-mails d'activation et de réinitialisation sont déjà exécutés par le worke
 sont donc remis au SMTP directement afin que leur lien à token ne soit jamais sérialisé dans
 RabbitMQ ou `failed_domain_events`.
 
-Les pannes externes ont des fenêtres de retry distinctes : `async` (formulaire de contact) retente
+Les pannes externes ont des fenêtres de retry distinctes : `async` (rien n'y est routé aujourd'hui) retente
 6 fois avec un backoff de 30 s à 15 min, soit environ 31 minutes au total ; `domain_events` retente
 6 fois de 10 s à 5 min, soit environ 10 minutes, afin de conserver une marge avant l'expiration d'un
 token de réinitialisation. Un jitter de 10 % évite que plusieurs workers réessaient simultanément.
@@ -112,7 +112,7 @@ sans `--transport` ; pour l'autre file, passer `--transport=failed_async`.
 
 ### Intégrité des messages asynchrones
 
-Tous les handlers de Domain Events et `SendEmailMessageHandler` portent `sign: true`. Messenger signe
+Tous les handlers de Domain Events portent `sign: true`, et tout futur handler d'`async.bus` le portera aussi. Messenger signe
 alors le corps sérialisé par HMAC SHA-256, avec `kernel.secret` (donc `APP_SECRET`), et stocke les
 en-têtes `Body-Sign` et `Sign-Algo`. Un corps sans signature ou altéré est rejeté avant d'atteindre
 le handler. Cela protège l'intégrité, **pas** la confidentialité : aucun secret ne doit être ajouté
@@ -189,4 +189,4 @@ php bin/console messenger:failed:show --transport=failed_async
 php bin/console messenger:failed:show --transport=failed_domain_events
 ```
 
-Chaque Command et Query applicative doit apparaître exactement une fois sur son bus, avec `method=handle`. `SendEmailMessage` doit rester uniquement sur `async.bus`. Sur `event.bus`, `LogDomainEventHandler` apparaît sur `DomainEventInterface` — il couvre donc tout événement, présent ou futur.
+Chaque Command et Query applicative doit apparaître exactement une fois sur son bus, avec `method=handle`. `async.bus` n'a aujourd'hui aucun handler. Sur `event.bus`, `LogDomainEventHandler` apparaît sur `DomainEventInterface` — il couvre donc tout événement, présent ou futur.

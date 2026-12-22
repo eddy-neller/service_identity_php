@@ -45,8 +45,8 @@ lien uniquement pour rendre le template et délègue immédiatement l'envoi à
 (`message_bus: false`) : aucune seconde enveloppe contenant l'e-mail rendu ne
 peut être ajoutée à une file.
 
-Le message technique `SendEmailMessage`, routé vers `async`, reste utilisé
-uniquement pour le formulaire de contact. Il ne porte aucun token d'accès.
+Plus aucun e-mail ne passe par le transport `async` : le formulaire de contact,
+qui l'utilisait, vit dans `service_community` depuis le 2026-12-22.
 
 ## Contenu de l'e-mail
 

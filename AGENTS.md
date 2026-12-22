@@ -302,7 +302,6 @@ Règles :
 | `infra.symfony.messenger.transport` | `tests/Infrastructure/Unit/Symfony/Messenger/Transport`, `tests/Infrastructure/Integration/Symfony/Messenger/Transport` | non |
 | `infra.symfony.security` | `tests/Infrastructure/Unit/Symfony/Security` | non |
 | `infra.symfony.service.notification` | `tests/Infrastructure/Unit/Symfony/Service/Notification` | non |
-| `pres.state.sendmail` | `tests/Presentation/Unit/State/SendMail` | non |
 | `pres.state.shared` | `tests/Presentation/Unit/State/Shared` | non |
 | `pres.state.user` | `tests/Presentation/Unit/State/User` | non |
 | `api.user` | `tests/Presentation/Api/User` | **oui** |

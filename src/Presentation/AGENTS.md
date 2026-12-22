@@ -169,14 +169,14 @@ d'abord à ces points :
 
 ## Tests Presentation
 
-Suites : `pres.state.sendmail`, `pres.state.shared`, `pres.state.user` ; API (exécutables si la stack Docker tourne, cf. `AGENTS.md` racine) : `api.user`, `api.health`.
+Suites : `pres.state.shared`, `pres.state.user` ; API (exécutables si la stack Docker tourne, cf. `AGENTS.md` racine) : `api.user`, `api.health`.
 
 - Ne jamais modifier `tests/Presentation/Api/BaseTest.php` pour faire passer un test API spécifique. Ce helper est transverse. Le faire si demande explicite de refactor global de `BaseTest`.
 - Tests API : ne pas utiliser `ApiTestCase::findIriBy()` pour résoudre l'IRI d'une fixture quand les `ApiResource` Presentation sont séparées des entités Doctrine (`stateOptions: entityClass`). API Platform reçoit alors l'entité Doctrine, qui n'est pas une ressource exposée, et peut générer une IRI Skolem (`/.well-known/genid/...`). Résoudre l'entité avec `getInstance(...)`, asserter son type, puis construire l'IRI attendue depuis la route API réelle (`self::URL_API_OPE . '/' . $entity->getId()->toString()`). `findIriByHttp()` reste réservé aux cas où la valeur recherchée dépend réellement du rendu HTTP, notamment les champs traduits.
 
 ### Conventions de test (à suivre pour tout nouveau test)
 
-Tout nouveau test de State **doit** reproduire les conventions des tests existants (`State/User`, `State/SendMail`). Ne pas réinventer un autre style.
+Tout nouveau test de State **doit** reproduire les conventions des tests existants (`State/User`, `State/Shared`). Ne pas réinventer un autre style.
 
 - **Test unitaire pur** : `final class …Test extends PHPUnit\Framework\TestCase` (pas de `KernelTestCase`/conteneur). Namespace = miroir de `src/` (cf. règle d'arborescence ci-dessous).
 - **Doubles** :

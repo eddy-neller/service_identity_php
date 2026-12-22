@@ -7,7 +7,6 @@
     "src/Infrastructure/Symfony/EventListener/LastModifiedListener.php": 9,
     "src/Infrastructure/Symfony/EventSubscriber/JwtAuthVersionSubscriber.php": 3,
     "src/Infrastructure/Symfony/EventSubscriber/JwtSubscriber.php": 5,
-    "src/Infrastructure/Symfony/Messenger/Event/Domain/Handler/SendEmail/SendEmailMessageHandler.php": 7,
     "src/Infrastructure/Symfony/Messenger/Failure/KeepFailedReplayInFailureTransportListener.php": 1,
     "src/Infrastructure/Symfony/Messenger/Transport/BrokerOutageTolerantTransport.php": 2,
     "src/Infrastructure/Symfony/Messenger/Transport/DatabaseOutageTolerantTransport.php": 3,

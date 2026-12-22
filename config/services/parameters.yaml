@@ -46,7 +46,6 @@ parameters:
     mailer_password: "%env(resolve:MAILER_PASSWORD)%"
     mailer_reply: "%env(resolve:MAILER_REPLY)%"
     mailer_port: "%env(resolve:MAILER_PORT)%"
-    mailer_to: "%env(resolve:MAILER_TO)%"
     mailerFrontLinkRegisterValidation: "%env(resolve:MAILER_URI_FRONT_REGISTER_VALIDATION)%"
     mailerFrontLinkResetPassword: "%env(resolve:MAILER_URI_FRONT_RESET_PASSWORD)%"
     ###< symfony/mailer ###

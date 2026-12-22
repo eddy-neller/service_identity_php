@@ -19,13 +19,14 @@ framework:
         middleware:
           - doctrine_ping_connection
           - doctrine_close_connection
+      # Bus du transport `async`, sur le RabbitMQ du service. Aucun message n'y est route
+      # aujourd'hui : il attend les traitements lourds a venir (docs/config/packages/messenger.md).
       async.bus: ~
 
     failure_transport: failed_domain_events
 
     routing:
       App\Domain\SharedKernel\Event\DomainEventInterface: domain_events
-      App\Application\Shared\Messenger\Message\SendEmailMessage: async
 
     transports:
       domain_events:
