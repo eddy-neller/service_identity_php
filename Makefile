@@ -323,12 +323,12 @@ messenger-stop-workers:
 ## Run grum tests
 .PHONY: grumphp
 grumphp:
-	@$(APP) sh -c "vendor/bin/grumphp run"
+	@$(APP) sh -c "vendor/bin/grumphp run --no-interaction"
 
 ## Run GrumPHP on staged files
 .PHONY: grumphp-cm
 grumphp-cm:
-	@$(APP) sh -c "vendor/bin/grumphp git:pre-commit"
+	@$(APP) sh -c "vendor/bin/grumphp git:pre-commit --no-interaction"
 
 ## Run phpunit tests
 .PHONY: unit
