@@ -3,7 +3,7 @@
 > **En bref.** Les paramètres de l'application (durées de vie des tokens, bornes de l'avatar,
 > réglages du bus, du stockage et du mailer). Un service qui en a besoin les reçoit **un par un,
 > typés, dans son constructeur**, par `#[Autowire(param: '…')]` — jamais en lisant un
-> `ParameterBagInterface` à l'exécution. Trois classes font encore exception, en attendant leur
+> `ParameterBagInterface` à l'exécution. Deux classes font encore exception, en attendant leur
 > tour (voir plus bas).
 
 ## Ce qui va ici, et ce qui va dans `.env`
@@ -34,31 +34,28 @@ public function __construct(
   échouer `bin/console lint:container`, et non la première requête qui passe par là.
 - **Le test passe une valeur**, sans construire de `ParameterBag`.
 
-C'est la forme de `NativeAvatarImageValidator` et `AvatarUrlResolver`, et celle des adaptateurs
-d'image de `service_shop` et `service_community`.
+C'est la forme de `NativeAvatarImageValidator`, `AvatarUrlResolver` et `LexikJwtAccessTokenProvider`,
+et celle des adaptateurs d'image de `service_shop` et `service_community`.
 
 Seule exception voulue : `ParameterBagConfig`, l'adaptateur de `ConfigInterface`, dont le rôle est
 précisément de lire une clé choisie par l'appelant.
 
-### À traiter plus tard : les trois derniers lecteurs du `ParameterBag`
+### À traiter plus tard : les deux derniers lecteurs du `ParameterBag`
 
-**Décidé le 2026-12-16, pas encore fait.** Trois classes lisent encore leurs paramètres dans un
+**Décidé le 2026-12-16, pas encore fait.** Deux classes lisent encore leurs paramètres dans un
 `ParameterBagInterface` à chaque appel :
 
 | Classe | Paramètres lus |
 |---|---|
 | `Infrastructure/Symfony/Service/Notification/User/UserNotifier` | `app.enabled_locales`, `app.default_locale`, et la base du lien du front (clé variable, voir plus bas) |
 | `Infrastructure/Symfony/Service/Notification/Mailer/Mailer` | `mailer_reply`, `app_title` |
-| `Infrastructure/Adapter/Token/LexikJwtAccessTokenProvider` | `jwt_ttl`, converti par `(int)` |
 
 Ce qui casse aujourd'hui sans prévenir : un paramètre renommé dans `parameters.yaml` laisse le
-conteneur compiler et `lint:container` vert. L'erreur n'apparaît qu'à l'envoi du premier e-mail,
-ou à la première connexion pour `jwt_ttl`.
+conteneur compiler et `lint:container` vert. L'erreur n'apparaît qu'à l'envoi du premier e-mail.
 
 **La cible** : la forme ci-dessus, classe par classe, avec ses tests construits sur des valeurs.
 
-**Par où commencer** : `LexikJwtAccessTokenProvider` et `Mailer`, qui lisent des clés fixes ;
-c'est mécanique.
+**Par où commencer** : `Mailer`, qui lit des clés fixes ; c'est mécanique.
 
 **Le piège : `UserNotifier`.** Il reçoit le **nom** du paramètre du lien
 (`mailerFrontLinkRegisterValidation` ou `mailerFrontLinkResetPassword`) et le lit au dernier moment.

@@ -7,14 +7,15 @@ namespace App\Infrastructure\Adapter\Token;
 use App\Application\User\Port\AccessTokenProviderInterface;
 use App\Domain\User\Model\User;
 use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
-use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 final readonly class LexikJwtAccessTokenProvider implements AccessTokenProviderInterface
 {
     public function __construct(
         private JWTTokenManagerInterface $jwtTokenManager,
-        private ParameterBagInterface $parameterBag,
         private AuthVersionStoreInterface $authVersionStore,
+        #[Autowire(param: 'jwt_ttl')]
+        private int $jwtTtl,
     ) {
     }
 
@@ -32,7 +33,7 @@ final readonly class LexikJwtAccessTokenProvider implements AccessTokenProviderI
             'token' => $this->jwtTokenManager->createFromPayload($tokenUser, [
                 'auth_version' => $this->authVersionStore->getOrCreate($user->getId()->toString()),
             ]),
-            'expiresIn' => (int) $this->parameterBag->get('jwt_ttl'),
+            'expiresIn' => $this->jwtTtl,
         ];
     }
 }

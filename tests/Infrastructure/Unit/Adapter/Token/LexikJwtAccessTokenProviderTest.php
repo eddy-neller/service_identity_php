@@ -17,14 +17,11 @@ use DateTimeImmutable;
 use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 final class LexikJwtAccessTokenProviderTest extends TestCase
 {
     private JWTTokenManagerInterface&MockObject $jwtTokenManager;
-
-    private ParameterBagInterface&MockObject $parameterBag;
 
     private AuthVersionStoreInterface&MockObject $authVersionStore;
 
@@ -33,12 +30,11 @@ final class LexikJwtAccessTokenProviderTest extends TestCase
     protected function setUp(): void
     {
         $this->jwtTokenManager = $this->createMock(JWTTokenManagerInterface::class);
-        $this->parameterBag = $this->createMock(ParameterBagInterface::class);
         $this->authVersionStore = $this->createMock(AuthVersionStoreInterface::class);
         $this->provider = new LexikJwtAccessTokenProvider(
             $this->jwtTokenManager,
-            $this->parameterBag,
             $this->authVersionStore,
+            900,
         );
     }
 
@@ -68,10 +64,6 @@ final class LexikJwtAccessTokenProviderTest extends TestCase
                 ['auth_version' => 'auth-version'],
             )
             ->willReturn('encoded-jwt');
-        $this->parameterBag->expects($this->once())
-            ->method('get')
-            ->with('jwt_ttl')
-            ->willReturn(900);
 
         $token = $this->provider->issue($user);
 
