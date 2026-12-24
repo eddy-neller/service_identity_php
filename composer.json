@@ -1,6 +1,6 @@
 {
-    "name": "en-shop/service-identity",
-    "description": "E.N Shop Service Identity",
+    "name": "en-develop-v3/service-identity",
+    "description": "E.N Develop v3 Service Identity",
     "type": "project",
     "license": "proprietary",
     "minimum-stability": "stable",

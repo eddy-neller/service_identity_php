@@ -161,8 +161,8 @@ printf("%s LOCK_DSN=%s obtenu=%s\n", gethostname(), $_SERVER['LOCK_DSN'], $ok ? 
 if ($ok) { sleep(4); $lock->release(); }
 PHP
 
-docker exec -i en_shop_php_service_identity-app-1 php < /tmp/lock_proof.php &
-docker exec -i -e DELAY_MS=1000 en_shop_php_service_identity-worker-1 php < /tmp/lock_proof.php
+docker exec -i en_develop_v3_php_service_identity-app-1 php < /tmp/lock_proof.php &
+docker exec -i -e DELAY_MS=1000 en_develop_v3_php_service_identity-worker-1 php < /tmp/lock_proof.php
 wait
 # attendu : un OUI, un non. Tester entre DEUX conteneurs : dans un seul, flock passerait aussi.
 ```

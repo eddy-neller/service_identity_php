@@ -160,7 +160,7 @@ puisqu'il n'y a plus d'appel HTTP à autoriser.
 > AsyncAws les lit par `$_ENV` / `$_SERVER` / `getenv()`, dans cet ordre, donc `.env` suffit : rien
 > à passer au client ni à déclarer dans `services.yaml`.
 
-Seul le conteneur `worker` rejoint le réseau `en_shop_php_bus` : c'est lui qui publie. En production
+Seul le conteneur `worker` rejoint le réseau `en_develop_v3_php_bus` : c'est lui qui publie. En production
 il n'y a pas de réseau Docker à rejoindre — le bus est AWS, joint par l'egress normal.
 
 **Brique `aws_local` éteinte, ce service démarre et répond quand même.** La publication échoue dans
@@ -184,7 +184,7 @@ nouvelles tentatives comprises, et rend à AsyncAws ses `AwsRetryStrategy`, que 
 client HTTP lui retirait. Une publication abandonnée a pu atteindre SNS : la rejouer peut donner un
 doublon, que l'inbox du consommateur absorbe.
 
-Mesuré le 2026-10-24 : une publication réussie, `docker network disconnect en_shop_php_bus` sur le
+Mesuré le 2026-10-24 : une publication réussie, `docker network disconnect en_develop_v3_php_bus` sur le
 worker, puis une seconde publication sur la même connexion keep-alive. Avant : `NetworkException`
 au bout de **300 s**, en un seul essai. Après : au bout de **10 s**.
 

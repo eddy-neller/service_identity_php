@@ -68,7 +68,7 @@ services:
 
 ###> symfony/mailer ###
   mailer:
-    container_name: en_shop_php_service_identity_mailer
+    container_name: en_develop_v3_php_service_identity_mailer
     image: axllent/mailpit
     ports:
       - "127.0.0.1:${MAILPIT_SMTP_EXPOSED_PORT:-20906}:1025"
@@ -102,7 +102,7 @@ services:
   s3:
     # Version figee : un `latest` changerait d'emulateur au gre des pulls.
     image: adobe/s3mock:5.2.3
-    container_name: en_shop_php_service_identity_s3
+    container_name: en_develop_v3_php_service_identity_s3
     restart: unless-stopped
     environment:
       COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: ${AVATAR_BUCKET:-identity-avatars}
@@ -134,7 +134,7 @@ volumes:
 networks:
   edge:
     external: true
-    name: en_shop_php_edge
+    name: en_develop_v3_php_edge
 
   # Reseau du bus inter-services, distinct de `edge` : `edge` porte le trafic HTTP nord-sud (Kong
   # vers nginx), `bus` relie les workers a l'API AWS. Les confondre donnerait a Kong un chemin vers
@@ -142,4 +142,4 @@ networks:
   # la brique `aws_local`.
   bus:
     external: true
-    name: en_shop_php_bus
+    name: en_develop_v3_php_bus

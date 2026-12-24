@@ -1,6 +1,6 @@
-## E.N Shop API – Backend e‑commerce avec Symfony 7 & API Platform 4
+## E.N Develop v3 API – Backend e‑commerce avec Symfony 7 & API Platform 4
 
-E.N Shop API est le **backend e‑commerce** du projet E.N Shop, construit avec **Symfony 7** et **API Platform 4**.  
+E.N Develop v3 API est le **backend e‑commerce** du projet E.N Develop v3, construit avec **Symfony 7** et **API Platform 4**.  
 Ce dépôt a été pensé comme un **projet portfolio** pour démontrer des compétences backend modernes : DDD, architecture hexagonale, validation stricte, documentation automatique REST/JSON:API et qualité de code industrielle.
 
 ---
@@ -18,7 +18,7 @@ En résumé : ce repo illustre comment je conçois une API maintenable pour un v
 
 ## 🧩 Rôle de l’API dans l’écosystème
 
-E.N Shop API fournit les **capabilités métier** pour :
+E.N Develop v3 API fournit les **capabilités métier** pour :
 
 -   Gérer le **catalogue produits** (produits, catégories, attributs, etc.).
 -   Exposer des **endpoints REST** pour les frontends (public shop, admin, etc.).
@@ -181,4 +181,4 @@ Il illustre ma manière de :
 -   Structurer un code **orienté métier** et non purement technique.
 -   Mettre en place une **boîte à outils de qualité** (tests, static analysis, conventions de code) prête pour la production.
 
-N’hésite pas à parcourir les autres dépôts associés (front `en_shop_react`, admin, etc.) pour avoir une vision **full‑stack** de l’écosystème E.N Shop.
+N’hésite pas à parcourir les autres dépôts associés (front `en_shop_react`, admin, etc.) pour avoir une vision **full‑stack** de l’écosystème E.N Develop v3.

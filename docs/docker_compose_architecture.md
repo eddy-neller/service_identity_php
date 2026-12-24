@@ -21,7 +21,7 @@ nginx ──> app (PHP-FPM)
 worker ─────┘
 ```
 
-`nginx` est le seul service rejoint au réseau externe `en_shop_php_edge`, dans l'override local. Il
+`nginx` est le seul service rejoint au réseau externe `en_develop_v3_php_edge`, dans l'override local. Il
 porte l'alias `service-identity`, consommé par Kong. Les services de données restent sur le réseau
 Compose `default` : ni la passerelle ni les autres bounded contexts ne peuvent les joindre.
 
@@ -46,7 +46,7 @@ Leur démarrage ne dépend donc pas d'une disponibilité présumée des infrastr
 ## Une image, deux rôles
 
 `app` et `worker` réemploient la même ancre de build et la même image
-`en_shop_php_service_identity_app:latest`. La variable `SUPERVISOR_ROLE` sélectionne les processus :
+`en_develop_v3_php_service_identity_app:latest`. La variable `SUPERVISOR_ROLE` sélectionne les processus :
 
 - `web` démarre PHP-FPM ;
 - `worker` démarre les consommateurs `async` et `domain_events`.

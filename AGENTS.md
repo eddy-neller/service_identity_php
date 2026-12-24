@@ -56,7 +56,7 @@ Ne jamais lancer `composer`, `bin/console` ou `vendor/bin/*` directement sur l'h
 make install              # Build images, containers, vendors, cles JWT, init DB dev+test
 make reinstall            # Recrée les DB dev+test (migrations, fixtures dev) sans rebuild
 make up / make down       # Docker up/down (down-hard pour prune images/volumes)
-make network              # Crée `en_shop_php_edge` si absent (idempotent, appelé par `up`)
+make network              # Crée `en_develop_v3_php_edge` si absent (idempotent, appelé par `up`)
 make jwt-keys             # Génère config/jwt/{private,public}.pem s'ils manquent, en 644
 make bash-app             # Shell dans le conteneur applicatif
 make console c="…"        # bin/console dans le conteneur
@@ -95,7 +95,7 @@ répondre **500** à `POST /api/auth/login`, en accusant la configuration.
 front ──> gateway Kong :20800 ──> nginx (alias `service-identity`) ──> app  (php-fpm:9000)
           (back_php/gateway)      │                                    worker (Messenger)
                                   │                                        │
-                                  └── réseau `en_shop_php_edge` ───────────┘
+                                  └── réseau `en_develop_v3_php_edge` ─────┘
                                                                        ├─ database (postgres)
                                                                        ├─ rabbitmq · redis
                                                                        └─ mailer (mailpit:20907)
@@ -181,7 +181,7 @@ done
 Compter des **lignes** d'access log, pas des octets : le volume dépend de l'état des caches, le nombre
 de requêtes non.
 
-#### Le réseau `en_shop_php_edge`
+#### Le réseau `en_develop_v3_php_edge`
 
 Seul `nginx` le rejoint, sous l'**alias `service-identity`** — que la passerelle vise. Un alias
 explicite est obligatoire : Compose déclare déjà `nginx` comme alias sur chaque réseau, or les deux
@@ -400,7 +400,7 @@ find tests -name '*Test.php' | sort | comm -13 /tmp/phpunit_listed.txt -
 - [ ] Ni PCOV ni Composer dans l'étape `prod` du Dockerfile.
 - [ ] Aucun `container_name` sur `app`, `worker` ou `nginx` — ils doivent rester réplicables.
 - [ ] `app` et `worker` partagent la même image (ancre `&app_image`), jamais deux Dockerfile.
-- [ ] `nginx` joint `en_shop_php_edge` sous l'alias `service-identity`, et **lui seul** y est rattaché.
+- [ ] `nginx` joint `en_develop_v3_php_edge` sous l'alias `service-identity`, et **lui seul** y est rattaché.
 - [ ] `make up` fonctionne sans que la passerelle ait jamais tourné (le service démarre seul).
 - [ ] Les avatars vont dans le bucket S3, jamais sur le disque ; en dev, l'émulateur `s3` reste sur
       le réseau par défaut de la stack, et nginx n'en relaie que les GET. Aucune suite ne dépend

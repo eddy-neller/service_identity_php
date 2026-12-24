@@ -1,8 +1,8 @@
-name: en_shop_php_service_identity
+name: en_develop_v3_php_service_identity
 
 services:
   database:
-    container_name: en_shop_php_service_identity_database
+    container_name: en_develop_v3_php_service_identity_database
     restart: always
     build:
         context: ./docker/database
@@ -25,7 +25,7 @@ services:
       context: .
       dockerfile: ./docker/app/Dockerfile
       target: prod
-    image: &app_image en_shop_php_service_identity_app:latest
+    image: &app_image en_develop_v3_php_service_identity_app:latest
     depends_on:
       database:
         condition: service_healthy
@@ -70,7 +70,7 @@ services:
       - ./docker/nginx/conf.d:/etc/nginx/conf.d:rw
 
   rabbitmq:
-    container_name: en_shop_php_service_identity_rabbitmq
+    container_name: en_develop_v3_php_service_identity_rabbitmq
     restart: unless-stopped
     build:
       context: ./docker/rabbitmq
@@ -89,7 +89,7 @@ services:
       - rabbitmq_data:/var/lib/rabbitmq
 
   redis:
-    container_name: en_shop_php_service_identity_redis
+    container_name: en_develop_v3_php_service_identity_redis
     restart: unless-stopped
     build:
       context: ./docker/redis
