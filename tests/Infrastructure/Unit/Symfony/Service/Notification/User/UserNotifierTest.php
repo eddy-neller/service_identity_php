@@ -17,7 +17,6 @@ use DateTimeImmutable;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\SharedLockInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -28,9 +27,6 @@ final class UserNotifierTest extends TestCase
 
     /** @var TranslatorInterface&MockObject */
     private TranslatorInterface $translator;
-
-    /** @var ParameterBagInterface&MockObject */
-    private ParameterBagInterface $parameterBag;
 
     /** @var Mailer&MockObject */
     private Mailer $mailer;
@@ -48,18 +44,11 @@ final class UserNotifierTest extends TestCase
         parent::setUp();
 
         $this->translator = $this->createMock(TranslatorInterface::class);
-        $this->parameterBag = $this->createMock(ParameterBagInterface::class);
         $this->mailer = $this->createMock(Mailer::class);
         $this->lockFactory = $this->createMock(LockFactory::class);
         $this->logger = $this->createMock(LoggerInterface::class);
 
-        $this->userNotifier = new UserNotifier(
-            $this->translator,
-            $this->parameterBag,
-            $this->mailer,
-            $this->lockFactory,
-            $this->logger,
-        );
+        $this->userNotifier = $this->createNotifier(['en', 'fr']);
     }
 
     public function testSendActivationEmailDirectlyFromTheDomainEventWorker(): void
@@ -67,13 +56,12 @@ final class UserNotifierTest extends TestCase
         $user = $this->createUser('en');
         $lock = $this->acquiredLock();
         $encodedToken = 'encoded-token-123';
-        $expectedLink = 'https://example.com/activate/?token=' . urlencode($encodedToken);
+        $expectedLink = 'https://example.com/activate/?token=' . $encodedToken;
 
         $this->translator->expects($this->once())
             ->method('trans')
             ->with('user.register.activation.title', [], 'messages', 'en')
             ->willReturn('Account Activation Required');
-        $this->configureParameters('mailerFrontLinkRegisterValidation', 'https://example.com/activate/', ['en', 'fr']);
         $this->expectLockForToken($lock, 'activation_email', $encodedToken);
         $this->mailer->expects($this->once())
             ->method('sendEmail')
@@ -97,13 +85,12 @@ final class UserNotifierTest extends TestCase
         $user = $this->createUser('fr');
         $lock = $this->acquiredLock();
         $encodedToken = 'encoded-token-456';
-        $expectedLink = 'https://example.com/reset/?token=' . urlencode($encodedToken);
+        $expectedLink = 'https://example.com/reset/?token=' . $encodedToken;
 
         $this->translator->expects($this->once())
             ->method('trans')
             ->with('user.reset.password.title', [], 'messages', 'fr')
             ->willReturn('Password Reset Request');
-        $this->configureParameters('mailerFrontLinkResetPassword', 'https://example.com/reset/', ['en', 'fr']);
         $this->expectLockForToken($lock, 'password_reset_email', $encodedToken);
         $this->mailer->expects($this->once())
             ->method('sendEmail')
@@ -128,7 +115,6 @@ final class UserNotifierTest extends TestCase
         $lock = $this->createMock(SharedLockInterface::class);
 
         $this->translator->expects($this->once())->method('trans')->willReturn('Account Activation Required');
-        $this->configureParameters('mailerFrontLinkRegisterValidation', 'https://example.com/activate/', ['en']);
         $this->lockFactory->expects($this->once())
             ->method('createLock')
             ->with($this->callback(static fn (mixed $key): bool => is_string($key)), 300.0)
@@ -157,13 +143,6 @@ final class UserNotifierTest extends TestCase
         $keys = [];
 
         $this->translator->expects($this->exactly(2))->method('trans')->willReturn('Account Activation Required');
-        $this->parameterBag->expects($this->exactly(6))
-            ->method('get')
-            ->willReturnMap([
-                ['mailerFrontLinkRegisterValidation', 'https://example.com/activate/'],
-                ['app.enabled_locales', ['en']],
-                ['app.default_locale', 'en'],
-            ]);
         $this->lockFactory->expects($this->exactly(2))
             ->method('createLock')
             ->willReturnCallback(static function (string $key, float $ttl) use (&$keys, $firstLock, $secondLock): SharedLockInterface {
@@ -192,7 +171,6 @@ final class UserNotifierTest extends TestCase
             ->method('trans')
             ->with('user.register.activation.title', [], 'messages', 'en')
             ->willReturn('Account Activation Required');
-        $this->configureParameters('mailerFrontLinkRegisterValidation', 'https://example.com/activate/', ['en']);
         $this->expectLockForToken($lock, 'activation_email', 'encoded-token');
         $this->mailer->expects($this->once())
             ->method('sendEmail')
@@ -204,7 +182,24 @@ final class UserNotifierTest extends TestCase
             );
         $this->logger->expects($this->never())->method('info');
 
-        $this->userNotifier->sendActivationEmail($user, 'encoded-token');
+        $this->createNotifier(['en'])->sendActivationEmail($user, 'encoded-token');
+    }
+
+    /**
+     * @param list<string> $enabledLocales
+     */
+    private function createNotifier(array $enabledLocales): UserNotifier
+    {
+        return new UserNotifier(
+            $this->translator,
+            $this->mailer,
+            $this->lockFactory,
+            $this->logger,
+            $enabledLocales,
+            'en',
+            'https://example.com/activate/',
+            'https://example.com/reset/',
+        );
     }
 
     private function acquiredLock(): SharedLockInterface&MockObject
@@ -227,17 +222,6 @@ final class UserNotifierTest extends TestCase
 
                 return $lock;
             });
-    }
-
-    private function configureParameters(string $linkParameter, string $link, array $enabledLocales): void
-    {
-        $this->parameterBag->expects($this->exactly(3))
-            ->method('get')
-            ->willReturnMap([
-                [$linkParameter, $link],
-                ['app.enabled_locales', $enabledLocales],
-                ['app.default_locale', 'en'],
-            ]);
     }
 
     private function createUser(string $lang): User

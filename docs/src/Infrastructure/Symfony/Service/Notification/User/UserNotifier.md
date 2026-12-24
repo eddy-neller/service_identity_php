@@ -55,15 +55,21 @@ qui l'utilisait, vit dans `service_community` depuis le 2026-12-22.
 | Activation | `user.register.activation.title` | `emails/user/register-activation.html.twig` | `mailerFrontLinkRegisterValidation` |
 | Réinitialisation | `user.reset.password.title` | `emails/user/reset-password.html.twig` | `mailerFrontLinkResetPassword` |
 
+Les deux URL du front sont injectées dans le constructeur, une par paramètre,
+par `#[Autowire(param: …)]` : chaque méthode d'envoi passe la sienne. Un
+paramètre renommé fait donc échouer `lint:container`, et non le premier e-mail.
+
 Le contexte transmis au template est volontairement réduit à `username`,
-`link` et `userLocale`. Le lien est composé avec le token encodé, encodé une
-seconde fois comme valeur de paramètre de requête via `urlencode()`.
+`link` et `userLocale`. Le lien est l'URL du front suivie de `?token=` et du
+token encodé, tel quel : `TokenProvider` l'encode en base64url, dont aucun
+caractère n'a besoin d'être échappé dans une URL.
 
 Le sujet est traduit dans le domaine `messages` avec la langue préférée de
 l'utilisateur. Cette langue n'est utilisée que si elle figure dans
-`app.enabled_locales`; sinon, y compris si ce paramètre est mal configuré et
-n'est pas un tableau, le notifier utilise `app.default_locale`. Les paramètres
-sont déclarés dans
+`app.enabled_locales` ; sinon, le notifier utilise `app.default_locale`. Les
+deux sont injectés typés, liste de chaînes et chaîne : un
+`app.enabled_locales` qui ne serait pas une liste fait échouer
+`lint:container`. Les paramètres sont déclarés dans
 [`config/services/parameters.yaml`](../../../../../../../config/services/parameters.yaml).
 
 ## Déduplication des e-mails à token

@@ -3,8 +3,7 @@
 > **En bref.** Les paramètres de l'application (durées de vie des tokens, bornes de l'avatar,
 > réglages du bus, du stockage et du mailer). Un service qui en a besoin les reçoit **un par un,
 > typés, dans son constructeur**, par `#[Autowire(param: '…')]` — jamais en lisant un
-> `ParameterBagInterface` à l'exécution. `UserNotifier` fait encore exception, en attendant son
-> tour (voir plus bas).
+> `ParameterBagInterface` à l'exécution.
 
 ## Ce qui va ici, et ce qui va dans `.env`
 
@@ -34,31 +33,9 @@ public function __construct(
   échouer `bin/console lint:container`, et non la première requête qui passe par là.
 - **Le test passe une valeur**, sans construire de `ParameterBag`.
 
-C'est la forme de `NativeAvatarImageValidator`, `AvatarUrlResolver`, `LexikJwtAccessTokenProvider` et
-`Mailer`, et celle des adaptateurs d'image de `service_shop` et `service_community`.
+C'est la forme de tous les services d'identity qui lisent un paramètre (`NativeAvatarImageValidator`,
+`LexikJwtAccessTokenProvider`, `Mailer`, `UserNotifier`…), et celle des adaptateurs d'image de
+`service_shop` et `service_community`.
 
 Seule exception voulue : `ParameterBagConfig`, l'adaptateur de `ConfigInterface`, dont le rôle est
 précisément de lire une clé choisie par l'appelant.
-
-### À traiter plus tard : le dernier lecteur du `ParameterBag`
-
-**Décidé le 2026-12-16, pas encore fait.** Une classe lit encore ses paramètres dans un
-`ParameterBagInterface` à chaque appel :
-
-| Classe | Paramètres lus |
-|---|---|
-| `Infrastructure/Symfony/Service/Notification/User/UserNotifier` | `app.enabled_locales`, `app.default_locale`, et la base du lien du front (clé variable, voir plus bas) |
-
-Ce qui casse aujourd'hui sans prévenir : un paramètre renommé dans `parameters.yaml` laisse le
-conteneur compiler et `lint:container` vert. L'erreur n'apparaît qu'à l'envoi du premier e-mail.
-
-**La cible** : la forme ci-dessus, avec des tests construits sur des valeurs.
-
-**Le piège : `UserNotifier`.** Il reçoit le **nom** du paramètre du lien
-(`mailerFrontLinkRegisterValidation` ou `mailerFrontLinkResetPassword`) et le lit au dernier moment.
-Le remède n'est pas d'injecter le `ParameterBag` autrement, mais d'injecter les deux URL et de
-choisir la bonne selon le type de notification. Son comportement est décrit dans
-`docs/src/Infrastructure/Symfony/Service/Notification/User/UserNotifier.md`, à mettre à jour avec
-lui.
-
-**Quand ça devient nécessaire** : dès qu'on touche à l'une de ces classes, ou à leurs paramètres.

@@ -7,7 +7,7 @@ namespace App\Infrastructure\Symfony\Service\Notification\User;
 use App\Domain\User\Model\User;
 use App\Infrastructure\Symfony\Service\Notification\Mailer\Mailer;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -27,12 +27,24 @@ final readonly class UserNotifier implements UserNotifierInterface
      */
     private const float DEDUPLICATION_TTL = 300.0;
 
+    /**
+     * @param list<string> $enabledLocales    langues dans lesquelles un e-mail peut partir
+     * @param string       $activationLink    page du front qui active le compte, sans le token
+     * @param string       $resetPasswordLink page du front qui change le mot de passe, sans le token
+     */
     public function __construct(
         private TranslatorInterface $translator,
-        private ParameterBagInterface $bag,
         private Mailer $mailer,
         private LockFactory $lockFactory,
         private LoggerInterface $logger,
+        #[Autowire(param: 'app.enabled_locales')]
+        private array $enabledLocales,
+        #[Autowire(param: 'app.default_locale')]
+        private string $defaultLocale,
+        #[Autowire(param: 'mailerFrontLinkRegisterValidation')]
+        private string $activationLink,
+        #[Autowire(param: 'mailerFrontLinkResetPassword')]
+        private string $resetPasswordLink,
     ) {
     }
 
@@ -42,7 +54,7 @@ final readonly class UserNotifier implements UserNotifierInterface
             user: $user,
             subjectKey: 'user.register.activation.title',
             template: self::TEMPLATE_REGISTER_ACTIVATION,
-            frontLinkParamKey: 'mailerFrontLinkRegisterValidation',
+            frontLink: $this->activationLink,
             encodedToken: $encodedToken,
             deduplicationKey: $this->mailDeduplicationKey(self::CHANNEL_ACTIVATION, $user, $encodedToken),
         );
@@ -54,7 +66,7 @@ final readonly class UserNotifier implements UserNotifierInterface
             user: $user,
             subjectKey: 'user.reset.password.title',
             template: self::TEMPLATE_RESET_PASSWORD,
-            frontLinkParamKey: 'mailerFrontLinkResetPassword',
+            frontLink: $this->resetPasswordLink,
             encodedToken: $encodedToken,
             deduplicationKey: $this->mailDeduplicationKey(self::CHANNEL_PASSWORD_RESET, $user, $encodedToken),
         );
@@ -64,14 +76,13 @@ final readonly class UserNotifier implements UserNotifierInterface
         User $user,
         string $subjectKey,
         string $template,
-        string $frontLinkParamKey,
+        string $frontLink,
         string $encodedToken,
         string $deduplicationKey,
     ): void {
         $locale = $this->resolveLocale($user);
         $subject = $this->translator->trans($subjectKey, [], 'messages', $locale);
-        $base = (string) $this->bag->get($frontLinkParamKey);
-        $link = $base . '?token=' . $encodedToken;
+        $link = $frontLink . '?token=' . $encodedToken;
 
         $payload = [
             'username' => $user->getUsername()->toString(),
@@ -116,15 +127,8 @@ final readonly class UserNotifier implements UserNotifierInterface
 
     private function resolveLocale(User $user): string
     {
-        $allowed = $this->bag->get('app.enabled_locales');
-        $default = (string) $this->bag->get('app.default_locale');
-
-        if (!is_array($allowed)) {
-            $allowed = [$default];
-        }
-
         $lang = $user->getPreferences()->getLang();
 
-        return (in_array($lang, $allowed, true)) ? $lang : $default;
+        return in_array($lang, $this->enabledLocales, true) ? $lang : $this->defaultLocale;
     }
 }
