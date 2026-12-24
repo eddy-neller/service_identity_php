@@ -7,7 +7,7 @@ namespace App\Infrastructure\Symfony\Service\Notification\Mailer;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
-use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
@@ -23,8 +23,11 @@ readonly class Mailer
 {
     public function __construct(
         private Environment $twig,
-        private ParameterBagInterface $parameter,
         private MailerInterface $mailer,
+        #[Autowire(param: 'mailer_reply')]
+        private string $fromAddress,
+        #[Autowire(param: 'app_title')]
+        private string $fromName,
         private ?LoggerInterface $logger = null,
     ) {
     }
@@ -33,7 +36,7 @@ readonly class Mailer
     {
         try {
             $email = new TemplatedEmail()
-                ->from(new Address($this->parameter->get('mailer_reply'), $this->parameter->get('app_title')))
+                ->from(new Address($this->fromAddress, $this->fromName))
                 ->to($to)
                 ->subject($subject)
                 ->htmlTemplate($template)
