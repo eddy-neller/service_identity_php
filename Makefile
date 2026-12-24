@@ -45,7 +45,7 @@ export COMPOSE_BAKE = true
 APP_REPLICAS ?= 2
 
 # Image des jobs GitLab : etape `ci` de docker/app/Dockerfile.
-CI_IMAGE ?= registry.gitlab.com/en-shop/back-php/serv-identity:ci
+CI_IMAGE ?= registry.gitlab.com/en-develop-v3/back-php/serv-identity:ci
 
 ## Install Project
 .PHONY: install
