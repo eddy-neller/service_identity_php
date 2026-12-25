@@ -1559,6 +1559,42 @@ newPassword: This value should not be blank.',
         $this->assertTrue(InMemoryAvatarStorage::has(basename($second)));
     }
 
+    /**
+     * @return Generator<string, array{array<string, string>, string, string}>
+     */
+    public static function provideUserConflict(): Generator
+    {
+        yield 'Email' => [
+            ['email' => 'user_member@en-develop.fr', 'username' => 'someone_new'],
+            '/errors/email-already-used',
+            'Cet email est déjà utilisé.',
+        ];
+        yield 'Username' => [
+            ['email' => 'someone_new@en-develop.fr', 'username' => 'user_member'],
+            '/errors/username-already-used',
+            "Ce nom d'utilisateur est déjà pris.",
+        ];
+    }
+
+    /**
+     * @param array<string, string> $identity
+     */
+    #[DataProvider('provideUserConflict')]
+    public function testCreateUserNamesTheConflictInFrench(array $identity, string $type, string $detail): void
+    {
+        $response = $this->request(Request::METHOD_POST, self::URL_API_OPE, [
+            'auth_bearer' => $this->getToken('user_admin'),
+            'headers' => ['Accept-Language' => 'fr'],
+            'json' => $identity + ['password' => 'Str0ng!Passw0rd', 'roles' => ['ROLE_USER'], 'status' => 1],
+        ]);
+
+        $this->assertNotNull($response);
+        $error = $response->toArray(false);
+        $this->assertSame(Response::HTTP_CONFLICT, $response->getStatusCode(), (string) json_encode($error));
+        $this->assertSame($type, $error['type'] ?? null);
+        $this->assertSame($detail, $error['detail'] ?? null);
+    }
+
     #[DataProvider('provideRejectedAvatar')]
     public function testEditAvatarRejectsImage(string $image, string $message, ?string $language = null): void
     {

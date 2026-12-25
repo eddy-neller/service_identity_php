@@ -25,6 +25,7 @@
 | `config/packages/api_platform.yaml` → `exception_to_status` | Table exception/interface → code HTTP. |
 | `src/Domain/SharedKernel/Exception/` | `DomainException` (base) + les 3 interfaces sémantiques. |
 | `src/Infrastructure/ApiPlatform/State/TranslatedErrorProvider.php` | Traduit le `detail` d'une erreur métier dans la langue de la requête. |
+| `src/Infrastructure/ApiPlatform/State/ConflictTypeErrorProvider.php` | Nomme un conflit d'email ou de pseudo dans le `type`. |
 | `translations/exceptions.fr.yaml` | Traductions françaises des messages métier (clé : le message anglais). |
 | `src/Domain/<Module>/**/Exception/` | Bases par module (`UserDomainException`, …) + feuilles ciblées. |
 
@@ -222,7 +223,14 @@ quand un message est composé (`sprintf`, concaténation). Une erreur technique 
 `DomainException` : son détail n'est pas traduit.
 
 Un client affiche le `detail`, il ne le compare pas : ce texte change avec la langue et les
-corrections.
+corrections. Pour distinguer deux conflits, il lit le `type` (RFC 7807), posé par
+`ConflictTypeErrorProvider` :
+
+| Erreur | `type` |
+|---|---|
+| Email déjà utilisé | `/errors/email-already-used` |
+| Nom d'utilisateur déjà pris | `/errors/username-already-used` |
+| Toute autre erreur | `/errors/<statut>`, valeur d'API Platform |
 
 Un fichier de traduction ajouté n'est vu qu'à la compilation du conteneur : après en avoir créé un,
 vider le cache (`bin/console cache:clear`, avec `--env=test` pour les tests).
