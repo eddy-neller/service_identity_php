@@ -7,26 +7,28 @@ namespace App\Tests\Presentation\Unit\State\User\Account\Me;
 use ApiPlatform\Metadata\Operation;
 use App\Application\Shared\CQRS\Command\CommandBusInterface;
 use App\Application\User\UseCase\Command\Account\UpdatePassword\UpdatePasswordCommand;
-use App\Infrastructure\Persistence\Doctrine\User\UserEntity as User;
+use App\Infrastructure\Symfony\Security\JwtAuthenticatedUser;
 use App\Presentation\Shared\State\PresentationErrorCode;
 use App\Presentation\User\Dto\Account\Me\UserMePasswordUpdateInput;
 use App\Presentation\User\State\Account\Me\UserMePasswordUpdateProcessor;
+use Lexik\Bundle\JWTAuthenticationBundle\Security\User\JWTUserInterface;
 use LogicException;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Ramsey\Uuid\Uuid;
 use stdClass;
 use Symfony\Bundle\SecurityBundle\Security;
 
 final class UserMePasswordUpdateProcessorTest extends TestCase
 {
+    private const string USER_ID = '550e8400-e29b-41d4-a716-446655440000';
+
     private Security&MockObject $security;
 
     private CommandBusInterface&MockObject $commandBus;
 
     private Operation&MockObject $operation;
 
-    private User&MockObject $user;
+    private JWTUserInterface $user;
 
     private UserMePasswordUpdateProcessor $processor;
 
@@ -37,7 +39,7 @@ final class UserMePasswordUpdateProcessorTest extends TestCase
         $this->operation = $this->createMock(Operation::class);
         $this->operation->expects($this->never())
             ->method('getName');
-        $this->user = $this->createMock(User::class);
+        $this->user = JwtAuthenticatedUser::createFromPayload(self::USER_ID, ['roles' => ['ROLE_USER']]);
 
         $this->processor = new UserMePasswordUpdateProcessor(
             $this->security,
@@ -48,11 +50,6 @@ final class UserMePasswordUpdateProcessorTest extends TestCase
     public function testProcessWithValidInput(): void
     {
         $input = $this->createValidUserMePasswordUpdateInput();
-        $userId = Uuid::uuid4();
-
-        $this->user->expects($this->once())
-            ->method('getId')
-            ->willReturn($userId);
 
         $this->security->expects($this->once())
             ->method('getUser')
@@ -62,6 +59,7 @@ final class UserMePasswordUpdateProcessorTest extends TestCase
             ->method('dispatch')
             ->with($this->callback(function ($command) use ($input) {
                 $this->assertInstanceOf(UpdatePasswordCommand::class, $command);
+                $this->assertSame(self::USER_ID, $command->userId);
                 $this->assertSame($input->currentPassword, $command->currentPassword);
                 $this->assertSame($input->newPassword, $command->newPassword);
 
@@ -77,8 +75,6 @@ final class UserMePasswordUpdateProcessorTest extends TestCase
 
         $this->security->expects($this->never())
             ->method('getUser');
-        $this->user->expects($this->never())
-            ->method('getId');
         $this->commandBus->expects($this->never())
             ->method('dispatch');
 
@@ -92,8 +88,6 @@ final class UserMePasswordUpdateProcessorTest extends TestCase
     {
         $this->security->expects($this->never())
             ->method('getUser');
-        $this->user->expects($this->never())
-            ->method('getId');
         $this->commandBus->expects($this->never())
             ->method('dispatch');
 
@@ -107,8 +101,6 @@ final class UserMePasswordUpdateProcessorTest extends TestCase
     {
         $this->security->expects($this->never())
             ->method('getUser');
-        $this->user->expects($this->never())
-            ->method('getId');
         $this->commandBus->expects($this->never())
             ->method('dispatch');
 
@@ -122,8 +114,6 @@ final class UserMePasswordUpdateProcessorTest extends TestCase
     {
         $this->security->expects($this->never())
             ->method('getUser');
-        $this->user->expects($this->never())
-            ->method('getId');
         $this->commandBus->expects($this->never())
             ->method('dispatch');
 

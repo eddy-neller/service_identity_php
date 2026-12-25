@@ -166,12 +166,8 @@ final readonly class DoctrineUserRepository implements UserRepositoryInterface
         };
     }
 
-    private function findEntity(?UserId $id): ?DoctrineUser
+    private function findEntity(UserId $id): ?DoctrineUser
     {
-        if (null === $id) {
-            return null;
-        }
-
         return $this->repository->find($id->toString());
     }
 

@@ -16,13 +16,14 @@ use App\Domain\User\ValueObject\Identity\UserId;
 use App\Domain\User\ValueObject\Identity\Username;
 use App\Domain\User\ValueObject\Profile\Preferences;
 use App\Domain\User\ValueObject\Security\HashedPassword;
-use App\Infrastructure\Persistence\Doctrine\User\UserEntity as User;
+use App\Infrastructure\Symfony\Security\JwtAuthenticatedUser;
 use App\Presentation\Shared\State\PresentationErrorCode;
 use App\Presentation\User\ApiResource\Account\MeAvatarResource;
 use App\Presentation\User\Dto\Account\Me\UserMeAvatarInput;
 use App\Presentation\User\Presenter\Account\Me\MeAvatarResourcePresenter;
 use App\Presentation\User\State\Account\Me\UserMeAvatarProcessor;
 use DateTimeImmutable;
+use Lexik\Bundle\JWTAuthenticationBundle\Security\User\JWTUserInterface;
 use LogicException;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -33,6 +34,8 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 final class UserMeAvatarProcessorTest extends TestCase
 {
+    private const string USER_ID = '550e8400-e29b-41d4-a716-446655440000';
+
     private Security&MockObject $security;
 
     private CommandBusInterface&MockObject $commandBus;
@@ -41,7 +44,7 @@ final class UserMeAvatarProcessorTest extends TestCase
 
     private Operation&MockObject $operation;
 
-    private User&MockObject $user;
+    private JWTUserInterface $user;
 
     private UserMeAvatarProcessor $userMeAvatarProcessor;
 
@@ -54,7 +57,7 @@ final class UserMeAvatarProcessorTest extends TestCase
         $this->operation = $this->createMock(Operation::class);
         $this->operation->expects($this->never())
             ->method('getName');
-        $this->user = $this->createMock(User::class);
+        $this->user = JwtAuthenticatedUser::createFromPayload(self::USER_ID, ['roles' => ['ROLE_USER']]);
 
         $this->userMeAvatarProcessor = new UserMeAvatarProcessor(
             $this->security,
@@ -66,13 +69,8 @@ final class UserMeAvatarProcessorTest extends TestCase
     public function testProcessWithValidInput(): void
     {
         $input = $this->createValidUserMeAvatarInput();
-        $userId = Uuid::uuid4();
         $domainUser = $this->createDomainUser();
         $output = UserItem::fromUser($domainUser);
-
-        $this->user->expects($this->once())
-            ->method('getId')
-            ->willReturn($userId);
 
         $this->security->expects($this->once())
             ->method('getUser')
@@ -82,6 +80,7 @@ final class UserMeAvatarProcessorTest extends TestCase
             ->method('dispatch')
             ->willReturnCallback(function ($command) use ($output): UserItem {
                 $this->assertInstanceOf(UpdateAvatarCommand::class, $command);
+                $this->assertSame(self::USER_ID, $command->userId);
                 $this->assertInstanceOf(FileInterface::class, $command->avatarFile);
                 $this->assertSame('image/jpeg', $command->avatarFile->getMimeType());
                 $this->assertTrue($command->avatarFile->isValid());
@@ -105,8 +104,6 @@ final class UserMeAvatarProcessorTest extends TestCase
 
         $this->security->expects($this->never())
             ->method('getUser');
-        $this->user->expects($this->never())
-            ->method('getId');
         $this->commandBus->expects($this->never())
             ->method('dispatch');
         $this->avatarUrlResolver->expects($this->never())
@@ -122,8 +119,6 @@ final class UserMeAvatarProcessorTest extends TestCase
     {
         $this->security->expects($this->never())
             ->method('getUser');
-        $this->user->expects($this->never())
-            ->method('getId');
         $this->commandBus->expects($this->never())
             ->method('dispatch');
         $this->avatarUrlResolver->expects($this->never())
@@ -139,8 +134,6 @@ final class UserMeAvatarProcessorTest extends TestCase
     {
         $this->security->expects($this->never())
             ->method('getUser');
-        $this->user->expects($this->never())
-            ->method('getId');
         $this->commandBus->expects($this->never())
             ->method('dispatch');
         $this->avatarUrlResolver->expects($this->never())
@@ -156,8 +149,6 @@ final class UserMeAvatarProcessorTest extends TestCase
     {
         $this->security->expects($this->never())
             ->method('getUser');
-        $this->user->expects($this->never())
-            ->method('getId');
         $this->commandBus->expects($this->never())
             ->method('dispatch');
         $this->avatarUrlResolver->expects($this->never())
@@ -175,8 +166,6 @@ final class UserMeAvatarProcessorTest extends TestCase
 
         $this->security->expects($this->never())
             ->method('getUser');
-        $this->user->expects($this->never())
-            ->method('getId');
         $this->commandBus->expects($this->never())
             ->method('dispatch');
         $this->avatarUrlResolver->expects($this->never())

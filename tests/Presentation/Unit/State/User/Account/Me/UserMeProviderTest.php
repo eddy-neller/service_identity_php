@@ -15,11 +15,12 @@ use App\Domain\User\ValueObject\Identity\UserId;
 use App\Domain\User\ValueObject\Identity\Username;
 use App\Domain\User\ValueObject\Profile\Preferences;
 use App\Domain\User\ValueObject\Security\HashedPassword;
-use App\Infrastructure\Persistence\Doctrine\User\UserEntity as User;
+use App\Infrastructure\Symfony\Security\JwtAuthenticatedUser;
 use App\Presentation\User\ApiResource\Account\MeResource;
 use App\Presentation\User\Presenter\Account\Me\MeResourcePresenter;
 use App\Presentation\User\State\Account\Me\UserMeProvider;
 use DateTimeImmutable;
+use Lexik\Bundle\JWTAuthenticationBundle\Security\User\JWTUserInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Ramsey\Uuid\Uuid;
@@ -28,13 +29,15 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
 final class UserMeProviderTest extends TestCase
 {
+    private const string USER_ID = '550e8400-e29b-41d4-a716-446655440000';
+
     private Security&MockObject $security;
 
     private QueryBusInterface&MockObject $queryBus;
 
     private AvatarUrlResolverInterface&MockObject $avatarUrlResolver;
 
-    private User&MockObject $user;
+    private JWTUserInterface $user;
 
     private Operation&MockObject $operation;
 
@@ -46,7 +49,7 @@ final class UserMeProviderTest extends TestCase
         $this->queryBus = $this->createMock(QueryBusInterface::class);
         $this->avatarUrlResolver = $this->createMock(AvatarUrlResolverInterface::class);
         $presenter = new MeResourcePresenter($this->avatarUrlResolver);
-        $this->user = $this->createMock(User::class);
+        $this->user = JwtAuthenticatedUser::createFromPayload(self::USER_ID, ['roles' => ['ROLE_USER']]);
         $this->operation = $this->createMock(Operation::class);
         $this->operation->expects($this->never())
             ->method('getName');
@@ -61,13 +64,8 @@ final class UserMeProviderTest extends TestCase
     public function testProvide(): void
     {
         $user = $this->user;
-        $userId = Uuid::uuid4();
         $domainUser = $this->createDomainUser();
         $output = UserItem::fromUser($domainUser);
-
-        $this->user->expects($this->once())
-            ->method('getId')
-            ->willReturn($userId);
 
         $this->security->expects($this->once())
             ->method('getUser')
@@ -75,7 +73,7 @@ final class UserMeProviderTest extends TestCase
 
         $this->queryBus->expects($this->once())
             ->method('dispatch')
-            ->with($this->isInstanceOf(DisplayUserQuery::class))
+            ->with(new DisplayUserQuery(self::USER_ID))
             ->willReturn($output);
 
         $this->avatarUrlResolver->expects($this->once())
@@ -90,8 +88,6 @@ final class UserMeProviderTest extends TestCase
 
     public function testProvideThrowsAccessDeniedExceptionForUnauthenticatedUser(): void
     {
-        $this->user->expects($this->never())
-            ->method('getId');
         $this->queryBus->expects($this->never())
             ->method('dispatch');
         $this->avatarUrlResolver->expects($this->never())

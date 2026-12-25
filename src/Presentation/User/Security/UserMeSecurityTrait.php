@@ -64,7 +64,7 @@ trait UserMeSecurityTrait
      */
     protected function getUserIdFromAuthenticatedUser(UserInterface $user): string
     {
-        // L'entité User de l'infrastructure a un getId() qui retourne UuidInterface
+        // `JwtAuthenticatedUser`, l'utilisateur que fournit le pare-feu, a un `getId()` qui rend un UUID.
         if (!method_exists($user, 'getId')) {
             throw new AccessDeniedException('Utilisateur invalide.');
         }

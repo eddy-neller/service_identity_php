@@ -7,13 +7,12 @@ namespace App\Tests\Presentation\Unit\State\User\Auth;
 use ApiPlatform\Metadata\Operation;
 use App\Application\Shared\CQRS\Command\CommandBusInterface;
 use App\Application\User\UseCase\Command\Auth\Logout\LogoutCommand;
-use App\Infrastructure\Persistence\Doctrine\User\UserEntity as User;
+use App\Infrastructure\Symfony\Security\JwtAuthenticatedUser;
 use App\Presentation\Shared\State\PresentationErrorCode;
 use App\Presentation\User\Dto\Auth\LogoutInput;
 use App\Presentation\User\State\Auth\LogoutProcessor;
 use LogicException;
 use PHPUnit\Framework\TestCase;
-use Ramsey\Uuid\Uuid;
 use stdClass;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
@@ -27,10 +26,7 @@ final class LogoutProcessorTest extends TestCase
         $security = $this->createMock(Security::class);
         $operation = $this->createMock(Operation::class);
         $operation->expects($this->never())->method('getName');
-        $user = $this->createMock(User::class);
-        $user->expects($this->once())
-            ->method('getId')
-            ->willReturn(Uuid::fromString('550e8400-e29b-41d4-a716-446655440000'));
+        $user = JwtAuthenticatedUser::createFromPayload('550e8400-e29b-41d4-a716-446655440000', ['roles' => ['ROLE_USER']]);
         $security->expects($this->once())->method('getUser')->willReturn($user);
         $bus->expects($this->once())
             ->method('dispatch')

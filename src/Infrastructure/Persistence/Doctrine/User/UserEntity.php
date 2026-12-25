@@ -4,26 +4,23 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Persistence\Doctrine\User;
 
-use App\Domain\User\ValueObject\Access\RoleSet;
 use App\Domain\User\ValueObject\Identity\ActiveEmail;
 use App\Domain\User\ValueObject\Lifecycle\UserStatus;
 use App\Domain\User\ValueObject\Security\ResetPassword;
 use App\Domain\User\ValueObject\Security\Security;
 use DateTimeImmutable;
-use Deprecated;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Gedmo\Mapping\Annotation as Gedmo;
 use Ramsey\Uuid\UuidInterface;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
-use Symfony\Component\Security\Core\User\UserInterface;
 
 #[ORM\Table(name: '`user`')]
 #[ORM\UniqueConstraint(name: 'UserUsernameUniq', columns: ['username'])]
 #[ORM\UniqueConstraint(name: 'UserEmailUniq', columns: ['email'])]
 #[ORM\Index(name: 'UserCreatedAtIdx', columns: ['created_at'])]
 #[ORM\Entity(repositoryClass: UserRepository::class)]
-class UserEntity implements UserInterface, PasswordAuthenticatedUserInterface
+class UserEntity implements PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
     #[ORM\Column(type: 'uuid', unique: true)]
@@ -88,16 +85,6 @@ class UserEntity implements UserInterface, PasswordAuthenticatedUserInterface
         $this->lastVisit = new DateTimeImmutable();
     }
 
-    public function __toString(): string
-    {
-        return $this->username;
-    }
-
-    public function getUserIdentifier(): string
-    {
-        return $this->email;
-    }
-
     public function getId(): UuidInterface
     {
         return $this->id;
@@ -106,31 +93,6 @@ class UserEntity implements UserInterface, PasswordAuthenticatedUserInterface
     public function setId(UuidInterface $id): void
     {
         $this->id = $id;
-    }
-
-    public function getFirstname(): ?string
-    {
-        return $this->firstname;
-    }
-
-    public function setFirstname(?string $firstname): void
-    {
-        $this->firstname = $firstname;
-    }
-
-    public function getLastname(): ?string
-    {
-        return $this->lastname;
-    }
-
-    public function setLastname(?string $lastname): void
-    {
-        $this->lastname = $lastname;
-    }
-
-    public function getFullname(): string
-    {
-        return $this->firstname . ' ' . $this->lastname;
     }
 
     public function getUsername(): string
@@ -169,27 +131,9 @@ class UserEntity implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    public function getSalt(): ?string
-    {
-        // not needed when using the "bcrypt" algorithm in security.yaml
-        return null;
-    }
-
-    #[Deprecated]
-    public function eraseCredentials(): void
-    {
-    }
-
     public function getRoles(): array
     {
-        $roles = $this->roles;
-
-        // guarantee every user at least has ROLE_USER
-        if (empty($roles)) {
-            $roles[] = RoleSet::ROLE_USER;
-        }
-
-        return array_unique($roles);
+        return $this->roles;
     }
 
     public function setRoles(array $roles): self
@@ -313,10 +257,5 @@ class UserEntity implements UserInterface, PasswordAuthenticatedUserInterface
     public function setUpdatedAt(DateTimeImmutable $updatedAt): void
     {
         $this->updatedAt = $updatedAt;
-    }
-
-    public function getPreferredLang(): ?string
-    {
-        return $this->getPreferences()['lang'] ?? null;
     }
 }
