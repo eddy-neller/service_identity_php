@@ -16,11 +16,11 @@ final class InvalidUsernameException extends UserDomainException implements Inva
 
     public static function tooShort(int $min): self
     {
-        return new self(sprintf('Username must contain at least %d characters.', $min));
+        return new self('Username must contain at least %min% characters.', parameters: ['%min%' => $min]);
     }
 
     public static function tooLong(int $max): self
     {
-        return new self(sprintf('Username cannot exceed %d characters.', $max));
+        return new self('Username cannot exceed %max% characters.', parameters: ['%max%' => $max]);
     }
 }

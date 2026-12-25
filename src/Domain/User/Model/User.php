@@ -565,11 +565,11 @@ final class User
         $ttl = $activeEmail->getTokenTtl() ?? 0;
 
         if ($ttl <= 0 || $ttl <= $now->getTimestamp()) {
-            throw new UserDomainException("Token d'activation expiré.");
+            throw new UserDomainException('Activation token has expired.');
         }
 
         if ($activeEmail->getToken() !== $token) {
-            throw new UserDomainException("Token d'activation invalide.");
+            throw new UserDomainException('Activation token is invalid.');
         }
     }
 
@@ -579,11 +579,11 @@ final class User
         $ttl = $resetPassword->getTokenTtl() ?? 0;
 
         if ($ttl <= 0 || $ttl <= $now->getTimestamp()) {
-            throw new UserDomainException('Token de réinitialisation expiré.');
+            throw new UserDomainException('Password reset token has expired.');
         }
 
         if ($resetPassword->getToken() !== $token) {
-            throw new UserDomainException('Token de réinitialisation invalide.');
+            throw new UserDomainException('Password reset token is invalid.');
         }
     }
 

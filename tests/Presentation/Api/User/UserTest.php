@@ -1503,6 +1503,11 @@ newPassword: This value should not be blank.',
         yield 'Width above the maximum (513x96)' => [self::PLACEHOLDERS['IMAGES']['TOO_WIDE'], $invalidDimensions];
         yield 'Height above the maximum (96x513)' => [self::PLACEHOLDERS['IMAGES']['TOO_TALL'], $invalidDimensions];
         yield 'Both sides above the maximum (800x600)' => [self::PLACEHOLDERS['IMAGES']['PAYSAGE'], $invalidDimensions];
+        yield 'GIF, in French' => [
+            self::PLACEHOLDERS['IMAGES']['GIF'],
+            'Veuillez envoyer un avatar valide (PNG, JPEG ou WebP) : « image/gif » reçu.',
+            'fr',
+        ];
     }
 
     #[DataProvider('provideAcceptedAvatar')]
@@ -1555,12 +1560,12 @@ newPassword: This value should not be blank.',
     }
 
     #[DataProvider('provideRejectedAvatar')]
-    public function testEditAvatarRejectsImage(string $image, string $message): void
+    public function testEditAvatarRejectsImage(string $image, string $message, ?string $language = null): void
     {
         $this->testException(
             Request::METHOD_POST,
             self::URL_API_OPE . '/me/avatar',
-            $this->avatarOptions($image, self::PLACEHOLDERS['TOKENS']['MEMBER']),
+            $this->avatarOptions($image, self::PLACEHOLDERS['TOKENS']['MEMBER'], $language),
             [
                 'class' => ClientExceptionInterface::class,
                 'code' => Response::HTTP_UNPROCESSABLE_ENTITY,
@@ -1649,12 +1654,12 @@ newPassword: This value should not be blank.',
     }
 
     #[DataProvider('provideRejectedAvatar')]
-    public function testEditUserAvatarRejectsImage(string $image, string $message): void
+    public function testEditUserAvatarRejectsImage(string $image, string $message, ?string $language = null): void
     {
         $this->testException(
             Request::METHOD_POST,
             $this->userIri(self::USER_DATA) . '/avatar',
-            $this->avatarOptions($image, self::PLACEHOLDERS['TOKENS']['ADMIN']),
+            $this->avatarOptions($image, self::PLACEHOLDERS['TOKENS']['ADMIN'], $language),
             [
                 'class' => ClientExceptionInterface::class,
                 'code' => Response::HTTP_UNPROCESSABLE_ENTITY,
@@ -2343,11 +2348,17 @@ status: This value should not be blank.',
     /**
      * @return array<string, mixed>
      */
-    private function avatarOptions(string $image, string $token): array
+    private function avatarOptions(string $image, string $token, ?string $language = null): array
     {
+        $headers = ['Content-Type' => 'multipart/form-data'];
+
+        if (null !== $language) {
+            $headers['Accept-Language'] = $language;
+        }
+
         return [
             'extra' => ['files' => ['avatarFile' => $image]],
-            'headers' => ['Content-Type' => 'multipart/form-data'],
+            'headers' => $headers,
             'auth_bearer' => $token,
         ];
     }

@@ -733,7 +733,7 @@ final class UserTest extends TestCase
         $user->requestActivation('token', $now->modify('+1 day'), $now);
 
         $this->expectException(UserDomainException::class);
-        $this->expectExceptionMessage("Token d'activation expiré.");
+        $this->expectExceptionMessage('Activation token has expired.');
 
         $user->activate('token', $now->modify('+1 day'));
     }
@@ -744,7 +744,7 @@ final class UserTest extends TestCase
         $user = $this->createUser();
 
         $this->expectException(UserDomainException::class);
-        $this->expectExceptionMessage("Token d'activation expiré.");
+        $this->expectExceptionMessage('Activation token has expired.');
 
         $user->activate('token', new DateTimeImmutable());
     }
@@ -759,7 +759,7 @@ final class UserTest extends TestCase
             $user->activate('other-token', new DateTimeImmutable());
             $this->fail('A mismatching activation token must be rejected.');
         } catch (UserDomainException $exception) {
-            $this->assertSame("Token d'activation invalide.", $exception->getMessage());
+            $this->assertSame('Activation token is invalid.', $exception->getMessage());
         }
 
         $this->assertFalse($user->isActive());
@@ -773,7 +773,7 @@ final class UserTest extends TestCase
         $user->requestPasswordReset('reset-token', $now->modify('+15 minutes'), $now);
 
         $this->expectException(UserDomainException::class);
-        $this->expectExceptionMessage('Token de réinitialisation expiré.');
+        $this->expectExceptionMessage('Password reset token has expired.');
 
         $user->completePasswordReset('reset-token', HashedPassword::fromString('new-hash'), $now->modify('+15 minutes'));
     }
@@ -790,7 +790,7 @@ final class UserTest extends TestCase
             $user->completePasswordReset('other-token', HashedPassword::fromString('new-hash'), new DateTimeImmutable());
             $this->fail('A mismatching reset token must be rejected.');
         } catch (UserDomainException $exception) {
-            $this->assertSame('Token de réinitialisation invalide.', $exception->getMessage());
+            $this->assertSame('Password reset token is invalid.', $exception->getMessage());
         }
 
         $this->assertSame($previousPassword, $user->getPassword());

@@ -10,6 +10,6 @@ final class InvalidPreferencesException extends ProfileDomainException implement
 {
     public static function unsupportedLang(string $lang): self
     {
-        return new self(sprintf('Unsupported language: %s.', $lang));
+        return new self('Unsupported language: %lang%.', parameters: ['%lang%' => $lang]);
     }
 }

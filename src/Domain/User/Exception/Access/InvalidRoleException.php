@@ -16,6 +16,6 @@ final class InvalidRoleException extends UserDomainException implements InvalidA
 
     public static function notAllowed(string $role): self
     {
-        return new self('Role is not allowed: ' . $role);
+        return new self('Role is not allowed: %role%', parameters: ['%role%' => $role]);
     }
 }

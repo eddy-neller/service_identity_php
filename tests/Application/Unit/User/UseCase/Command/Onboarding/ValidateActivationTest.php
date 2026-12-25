@@ -211,7 +211,7 @@ final class ValidateActivationTest extends TestCase
             ->willReturn(new DateTimeImmutable());
 
         $this->expectException(UserDomainException::class);
-        $this->expectExceptionMessage('Token d\'activation expiré.');
+        $this->expectExceptionMessage('Activation token has expired.');
 
         $this->handler->handle($command);
     }
@@ -247,7 +247,7 @@ final class ValidateActivationTest extends TestCase
             ->willReturn(new DateTimeImmutable());
 
         $this->expectException(UserDomainException::class);
-        $this->expectExceptionMessage("Token d'activation invalide.");
+        $this->expectExceptionMessage('Activation token is invalid.');
 
         $this->handler->handle($command);
     }

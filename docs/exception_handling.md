@@ -24,6 +24,8 @@
 | `config/routes/api_platform.yaml` | Déclare la route API Platform (`prefix: /api`). **Rien à voir avec les exceptions.** |
 | `config/packages/api_platform.yaml` → `exception_to_status` | Table exception/interface → code HTTP. |
 | `src/Domain/SharedKernel/Exception/` | `DomainException` (base) + les 3 interfaces sémantiques. |
+| `src/Infrastructure/ApiPlatform/State/TranslatedErrorProvider.php` | Traduit le `detail` d'une erreur métier dans la langue de la requête. |
+| `translations/exceptions.fr.yaml` | Traductions françaises des messages métier (clé : le message anglais). |
 | `src/Domain/<Module>/**/Exception/` | Bases par module (`UserDomainException`, …) + feuilles ciblées. |
 
 ---
@@ -198,6 +200,32 @@ final class EmailAlreadyUsedException extends UserDomainException implements Con
 **400 — fallback `DomainException`**
 Toute exception Domain non catégorisée, y compris la base de module (`UserDomainException`,
 seule de ce service depuis le jalon 3) et les `throw new <Module>DomainException(...)` directs.
+
+---
+
+## Langue du détail
+
+API Platform recopie le message de l'exception dans le `detail` de la réponse. Le message reste en
+anglais dans le code ; `TranslatedErrorProvider` (décorateur de `api_platform.state.error_provider`)
+le traduit dans la langue de la requête (`Accept-Language`, anglais par défaut) :
+
+- la **clé** est le gabarit du message (`DomainException::getMessageTemplate()`), dans le domaine
+  `exceptions` ;
+- ses **valeurs** viennent de `getMessageParameters()` : un message qui en porte les nomme
+  (`%min%`) et les passe à part, `new self('… %min% …', parameters: ['%min%' => $min])`. Avec un
+  `sprintf`, la clé changerait à chaque valeur et ne serait jamais trouvée ;
+- sans traduction, le message anglais reste.
+
+`ExceptionTranslationsTest` relève les messages des sources et casse quand l'un manque dans
+`translations/exceptions.fr.yaml`, quand une traduction ne sert plus, quand elle perd une valeur, ou
+quand un message est composé (`sprintf`, concaténation). Une erreur technique (500) n'est pas une
+`DomainException` : son détail n'est pas traduit.
+
+Un client affiche le `detail`, il ne le compare pas : ce texte change avec la langue et les
+corrections.
+
+Un fichier de traduction ajouté n'est vu qu'à la compilation du conteneur : après en avoir créé un,
+vider le cache (`bin/console cache:clear`, avec `--env=test` pour les tests).
 
 ---
 

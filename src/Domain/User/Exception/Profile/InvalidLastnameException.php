@@ -15,11 +15,11 @@ final class InvalidLastnameException extends ProfileDomainException implements I
 
     public static function tooShort(int $min): self
     {
-        return new self(sprintf('Last name must contain at least %d characters.', $min));
+        return new self('Last name must contain at least %min% characters.', parameters: ['%min%' => $min]);
     }
 
     public static function tooLong(int $max): self
     {
-        return new self(sprintf('Last name cannot exceed %d characters.', $max));
+        return new self('Last name cannot exceed %max% characters.', parameters: ['%max%' => $max]);
     }
 }

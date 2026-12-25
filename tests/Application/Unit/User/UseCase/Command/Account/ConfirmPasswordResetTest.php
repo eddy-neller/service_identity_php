@@ -202,7 +202,7 @@ final class ConfirmPasswordResetTest extends TestCase
             ->willReturn(new DateTimeImmutable());
 
         $this->expectException(UserDomainException::class);
-        $this->expectExceptionMessage('Token de réinitialisation expiré.');
+        $this->expectExceptionMessage('Password reset token has expired.');
 
         $this->handler->handle($command);
     }
@@ -244,7 +244,7 @@ final class ConfirmPasswordResetTest extends TestCase
             ->willReturn(new DateTimeImmutable());
 
         $this->expectException(UserDomainException::class);
-        $this->expectExceptionMessage('Token de réinitialisation invalide.');
+        $this->expectExceptionMessage('Password reset token is invalid.');
 
         $this->handler->handle($command);
     }
