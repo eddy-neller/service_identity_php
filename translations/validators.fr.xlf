@@ -689,6 +689,23 @@
         <source>app.user.username.taken</source>
         <target>Ce nom d’utilisateur est déjà utilisé. Veuillez en choisir un autre.</target>
       </trans-unit>
+      <!-- Messages des contraintes de src/Presentation (ValidationTranslationsTest). -->
+      <trans-unit id="identity.e149b63" resname="Invalid role.">
+        <source>Invalid role.</source>
+        <target>Rôle invalide.</target>
+      </trans-unit>
+      <trans-unit id="identity.b87989f" resname="Invalid status.">
+        <source>Invalid status.</source>
+        <target>Statut invalide.</target>
+      </trans-unit>
+      <trans-unit id="identity.db68d1b" resname="Please upload an avatar.">
+        <source>Please upload an avatar.</source>
+        <target>Veuillez envoyer un avatar.</target>
+      </trans-unit>
+      <trans-unit id="identity.1fbaaa5" resname="The new password must be different from the current password.">
+        <source>The new password must be different from the current password.</source>
+        <target>Le nouveau mot de passe doit être différent du mot de passe actuel.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

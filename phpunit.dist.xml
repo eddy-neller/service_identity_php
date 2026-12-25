@@ -88,6 +88,9 @@
         <testsuite name="pres.state.user">
             <directory>tests/Presentation/Unit/State/User</directory>
         </testsuite>
+        <testsuite name="pres.translation">
+            <directory>tests/Presentation/Unit/Translation</directory>
+        </testsuite>
 
         <testsuite name="api.user">
             <directory>tests/Presentation/Api/User</directory>

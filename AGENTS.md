@@ -305,6 +305,7 @@ Règles :
 | `infra.symfony.service.notification` | `tests/Infrastructure/Unit/Symfony/Service/Notification` | non |
 | `pres.state.shared` | `tests/Presentation/Unit/State/Shared` | non |
 | `pres.state.user` | `tests/Presentation/Unit/State/User` | non |
+| `pres.translation` | `tests/Presentation/Unit/Translation` | non |
 | `api.user` | `tests/Presentation/Api/User` | **oui** |
 | `api.health` | `tests/Presentation/Api/Shared/HealthTest.php` | non |
 | `api.jwt` | `tests/Presentation/Api/Shared/JwtAuthenticationTest.php` | non |
