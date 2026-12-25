@@ -1,6 +1,7 @@
 user:
   reset:
     password:
+      invalid_token: This password reset link is invalid or has expired.
       title: Reset your password
       content: "Hello %name%, <br><br>
       You're receiving this email because you requested a password reset for your %appName% account. Please click on the button below to set a new password. Also note, this link will only be valid for <b>15 minutes</b>."

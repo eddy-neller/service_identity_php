@@ -938,6 +938,30 @@ preferences: This value should not be blank.',
         ];
     }
 
+    /**
+     * @return Generator<string, array{string, string}>
+     */
+    public static function providePasswordResetCheckLanguages(): Generator
+    {
+        yield 'English' => ['en', 'This password reset link is invalid or has expired.'];
+        yield 'French' => ['fr', 'Le lien de réinitialisation est invalide ou a expiré.'];
+    }
+
+    #[DataProvider('providePasswordResetCheckLanguages')]
+    public function testPasswordResetCheckRefusesAnUnknownTokenInTheRequestLanguage(string $language, string $detail): void
+    {
+        $this->testException(
+            Request::METHOD_POST,
+            self::URL_API_OPE . '/reset-password/check',
+            ['headers' => ['Accept-Language' => $language], 'json' => ['token' => 'unknown-token']],
+            [
+                'class' => ClientExceptionInterface::class,
+                'code' => Response::HTTP_BAD_REQUEST,
+                'message' => $detail,
+            ],
+        );
+    }
+
     #[DataProvider('providePasswordResetCheckException')]
     public function testPasswordResetCheckException(
         array $options,

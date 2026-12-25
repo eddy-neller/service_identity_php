@@ -12,11 +12,13 @@ use App\Presentation\Shared\State\PresentationErrorCode;
 use App\Presentation\User\Dto\Account\AccountRecovery\PasswordResetCheckInput;
 use LogicException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final readonly class PasswordResetCheckProcessor implements ProcessorInterface
 {
     public function __construct(
         private QueryBusInterface $queryBus,
+        private TranslatorInterface $translator,
     ) {
     }
 
@@ -29,7 +31,9 @@ final readonly class PasswordResetCheckProcessor implements ProcessorInterface
         $output = $this->queryBus->dispatch(new CheckPasswordResetTokenQuery($data->token));
 
         if (!$output) {
-            throw new BadRequestHttpException('Token de réinitialisation invalide ou expiré.');
+            // Pas une exception métier, que TranslatedErrorProvider traduirait : la vérification
+            // répond oui ou non, et la Presentation ne lève rien du Domain.
+            throw new BadRequestHttpException($this->translator->trans('user.reset.password.invalid_token'));
         }
     }
 }

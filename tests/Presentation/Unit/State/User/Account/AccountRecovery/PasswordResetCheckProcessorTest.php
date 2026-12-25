@@ -15,6 +15,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\Translation\IdentityTranslator;
 
 final class PasswordResetCheckProcessorTest extends TestCase
 {
@@ -32,7 +33,8 @@ final class PasswordResetCheckProcessorTest extends TestCase
             ->method('getName');
 
         $this->processor = new PasswordResetCheckProcessor(
-            $this->queryBus
+            $this->queryBus,
+            new IdentityTranslator(),
         );
     }
 
@@ -109,7 +111,7 @@ final class PasswordResetCheckProcessorTest extends TestCase
             ->willReturn($output);
 
         $this->expectException(BadRequestHttpException::class);
-        $this->expectExceptionMessage('Token de réinitialisation invalide ou expiré.');
+        $this->expectExceptionMessage('user.reset.password.invalid_token');
 
         $this->processor->process($input, $this->operation);
     }
