@@ -10,6 +10,8 @@ use App\Domain\User\ValueObject\Identity\EmailAddress;
 use App\Domain\User\ValueObject\Identity\UserId;
 use App\Domain\User\ValueObject\Identity\Username;
 use App\Domain\User\ValueObject\Lifecycle\UserStatus;
+use App\Domain\User\ValueObject\Profile\Firstname;
+use App\Domain\User\ValueObject\Profile\Lastname;
 use App\Domain\User\ValueObject\Profile\Preferences;
 use App\Domain\User\ValueObject\Security\HashedPassword;
 use App\Infrastructure\Adapter\Uuid\UuidGeneratorInterface;
@@ -19,6 +21,7 @@ use App\Infrastructure\Persistence\Doctrine\User\UserMapper;
 use App\Infrastructure\Persistence\Doctrine\User\UserRepository;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 final class DoctrineUserRepositoryTest extends KernelTestCase
@@ -78,6 +81,30 @@ final class DoctrineUserRepositoryTest extends KernelTestCase
         $this->assertSame(['okapi', 'zebraFinder'], $this->listedUsernames(['q' => 'ZEBRA']));
     }
 
+    /**
+     * @param list<string> $usernames
+     */
+    #[DataProvider('provideNameSearches')]
+    public function testListSearchesTheFullNameWithOrWithoutAccents(string $search, array $usernames): void
+    {
+        $this->addSearchableUsers();
+        $this->repository->add($this->createUser('550e8400-e29b-41d4-a716-446655440087', 'gnu', 'gnu@example.com', firstname: 'Zélie', lastname: 'Dœvré'));
+        $this->repository->add($this->createUser('550e8400-e29b-41d4-a716-446655440088', 'yak', 'yak@example.com', lastname: 'Zelander'));
+
+        $this->assertSame($usernames, $this->listedUsernames(['q' => $search]));
+    }
+
+    /**
+     * @return iterable<string, array{string, list<string>}>
+     */
+    public static function provideNameSearches(): iterable
+    {
+        yield 'either name, without the accents' => ['ZEL', ['gnu', 'yak']];
+        yield 'both names' => ['zelie dœvre', ['gnu']];
+        yield 'an accent the last name lacks' => ['zélander', ['yak']];
+        yield 'nobody' => ['zelie zelander', []];
+    }
+
     public function testListFiltersTheUsernameAndTheEmailWithoutCase(): void
     {
         $this->addSearchableUsers();
@@ -133,6 +160,8 @@ final class DoctrineUserRepositoryTest extends KernelTestCase
         string $username = 'lockedreread',
         string $email = 'lockedreread@example.com',
         array $roles = ['ROLE_USER'],
+        ?string $firstname = null,
+        ?string $lastname = null,
     ): User {
         return User::createByAdmin(
             id: UserId::fromString($id),
@@ -142,6 +171,8 @@ final class DoctrineUserRepositoryTest extends KernelTestCase
             roles: RoleSet::fromArray($roles),
             status: UserStatus::active(),
             now: new DateTimeImmutable('2026-07-18 10:00:00'),
+            firstname: null === $firstname ? null : Firstname::fromString($firstname),
+            lastname: null === $lastname ? null : Lastname::fromString($lastname),
             preferences: Preferences::create(),
         );
     }

@@ -176,15 +176,19 @@ final readonly class DoctrineUserRepository implements UserRepositoryInterface
     }
 
     /**
-     * `q` cherche dans le pseudo **ou** l'e-mail (la recherche de l'admin) ; `username` et `email`,
-     * chacun dans le sien. Tous sans casse, et sur une partie de la valeur. `roles` garde les
-     * comptes qui portent ce rôle, tel qu'il est enregistré (sans la hiérarchie de `security.yaml`).
+     * `q`, la recherche de l'admin, cherche dans le pseudo, l'e-mail et le nom complet (prénom puis
+     * nom), sans accents obligatoires ; `username` et `email`, chacun dans le sien. Tous sans casse,
+     * et sur une partie de la valeur. `roles` garde les comptes qui portent ce rôle, tel qu'il est enregistré (sans la hiérarchie de `security.yaml`).
      */
     private function applyFilters(QueryBuilder $qb, array $filters): void
     {
         $search = $this->containsPattern($filters['q'] ?? null);
         if (null !== $search) {
-            $qb->andWhere($qb->expr()->orX('LOWER(u.username) LIKE :q', 'LOWER(u.email) LIKE :q'))
+            $qb->andWhere($qb->expr()->orX(
+                'SEARCHABLE(u.username) LIKE SEARCHABLE(:q)',
+                'SEARCHABLE(u.email) LIKE SEARCHABLE(:q)',
+                "SEARCHABLE(CONCAT(COALESCE(u.firstname, ''), ' ', COALESCE(u.lastname, ''))) LIKE SEARCHABLE(:q)",
+            ))
                 ->setParameter('q', $search);
         }
 

@@ -28,6 +28,7 @@ doctrine:
             string_functions:
                 JSON_GET_TEXT: Scienta\DoctrineJsonFunctions\Query\AST\Functions\Postgresql\JsonGetText
                 JSONB_CONTAINS: Scienta\DoctrineJsonFunctions\Query\AST\Functions\Postgresql\JsonbContains
+                SEARCHABLE: App\Infrastructure\Persistence\Doctrine\Function\SearchableFunction
 
 when@test:
     doctrine:

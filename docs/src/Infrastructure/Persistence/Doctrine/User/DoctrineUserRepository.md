@@ -50,8 +50,8 @@ mapping d'erreur.
 
 ## Lecture de collection
 
-`list()` applique les filtres `q` (pseudo **ou** e-mail : la recherche de
-l'admin), `username`, `email` et `roles`, et les champs de tri autorisés par le
+`list()` applique les filtres `q` (pseudo, e-mail et nom complet, accents
+facultatifs grâce à la fonction DQL `SEARCHABLE` : la recherche de l'admin), `username`, `email` et `roles`, et les champs de tri autorisés par le
 port. Les trois premiers cherchent une partie de la valeur, sans casse
 (`LOWER(...) LIKE`) ; `%` et `_` y sont cherchés tels quels. `roles` garde les
 comptes qui portent ce rôle tel qu'il est enregistré : `roles @> '["ROLE_X"]'`

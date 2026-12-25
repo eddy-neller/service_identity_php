@@ -73,7 +73,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
                     new Model\Parameter(
                         name: 'q',
                         in: 'query',
-                        description: 'Searches the username or the email.',
+                        description: 'Searches the username, the email and the full name, with or without accents.',
                         required: false,
                         schema: ['type' => 'string'],
                     ),
