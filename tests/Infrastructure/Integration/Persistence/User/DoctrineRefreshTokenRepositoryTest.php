@@ -63,6 +63,29 @@ final class DoctrineRefreshTokenRepositoryTest extends KernelTestCase
         $this->assertSame(1, $entityRepository->count(['userId' => $secondUserId->toString()]));
     }
 
+    /**
+     * Deux déconnexions simultanées avec le même jeton : la seconde ne trouve plus rien à supprimer,
+     * et ne doit pas échouer pour autant.
+     */
+    public function testDeleteIgnoresATokenAlreadyDeleted(): void
+    {
+        $userId = UserId::fromString('550e8400-e29b-41d4-a716-446655440000');
+        $deleted = $this->createRefreshToken('550e8400-e29b-41d4-a716-446655440010', $userId, 'deleted-token');
+        $kept = $this->createRefreshToken('550e8400-e29b-41d4-a716-446655440011', $userId, 'kept-token');
+        $this->repository->save($deleted);
+        $this->repository->save($kept);
+
+        $this->repository->delete($deleted);
+        $this->repository->delete($deleted);
+
+        // `findByHash()` verrouille la ligne : il lui faut une transaction.
+        $find = fn (RefreshToken $token): ?RefreshToken => $this->entityManager->wrapInTransaction(
+            fn (): ?RefreshToken => $this->repository->findByHash($token->getHash()),
+        );
+        $this->assertNull($find($deleted));
+        $this->assertNotNull($find($kept));
+    }
+
     protected function tearDown(): void
     {
         parent::tearDown();

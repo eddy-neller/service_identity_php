@@ -16,6 +16,7 @@ use Symfony\Component\Messenger\Event\WorkerMessageFailedEvent;
 use Symfony\Component\Messenger\EventListener\SendFailedMessageToFailureTransportListener;
 use Symfony\Component\Messenger\Stamp\SentToFailureTransportStamp;
 use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
+use Symfony\Component\Messenger\Transport\Receiver\ReceiverInterface;
 
 /**
  * L'écouteur est éprouvé avec le **vrai** `SendFailedMessageToFailureTransportListener` de Messenger,
@@ -42,6 +43,7 @@ final class KeepFailedReplayInFailureTransportListenerTest extends TestCase
         $transports = new ServiceLocator([
             'failed_async' => fn (): InMemoryTransport => $this->failedAsync,
             'failed_domain_events' => fn (): InMemoryTransport => $this->failedDomainEvents,
+            'read_only' => fn (): ReceiverInterface => $this->createStub(ReceiverInterface::class),
         ]);
 
         $this->dispatcher = new EventDispatcher();
@@ -115,6 +117,21 @@ final class KeepFailedReplayInFailureTransportListenerTest extends TestCase
 
         $this->dispatcher->dispatch($event);
 
+        self::assertCount(0, $this->failedAsync->getSent());
+        self::assertCount(0, $this->failedDomainEvents->getSent());
+    }
+
+    /**
+     * Une file qu'on sait lire mais pas écrire ne peut rien reprendre : l'écouteur s'efface, sans
+     * marquer le message comme rangé, et laisse la suite aux autres écouteurs de Messenger.
+     */
+    public function testAReplayFromAReadOnlyTransportIsLeftUntouched(): void
+    {
+        $event = new WorkerMessageFailedEvent($this->replayedFrom('domain_events'), 'read_only', new RuntimeException('again'));
+
+        $this->dispatcher->dispatch($event);
+
+        self::assertCount(1, $event->getEnvelope()->all(SentToFailureTransportStamp::class));
         self::assertCount(0, $this->failedAsync->getSent());
         self::assertCount(0, $this->failedDomainEvents->getSent());
     }

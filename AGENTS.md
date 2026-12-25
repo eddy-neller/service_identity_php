@@ -295,6 +295,7 @@ Règles :
 | `infra.adapter.token` | `tests/Infrastructure/Unit/Adapter/Token` | non |
 | `infra.messaging` | `tests/Infrastructure/Unit/Messaging`, `tests/Infrastructure/Integration/Messaging` | non |
 | `infra.persist` | `tests/Infrastructure/Integration/Persistence` | **oui** |
+| `infra.symfony.event_listener` | `tests/Infrastructure/Unit/Symfony/EventListener` | non |
 | `infra.symfony.event_subscriber` | `tests/Infrastructure/Unit/Symfony/EventSubscriber` | non |
 | `infra.symfony.messenger.cqrs` | `tests/Infrastructure/Unit/Symfony/Messenger/CQRS`, `tests/Infrastructure/Integration/Symfony/Messenger/CQRS` | non |
 | `infra.symfony.messenger.event` | `tests/Infrastructure/Unit/Symfony/Messenger/Event`, `tests/Infrastructure/Integration/Symfony/Messenger/Event` | **oui** |

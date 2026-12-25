@@ -83,39 +83,15 @@ seul de ces endroits, c'est obtenir un autre chiffre, et une baseline juste en l
 
 ## Où en est la dette
 
-`coverage-baseline.json` en est la seule mesure à jour : ce document n'en recopie pas les
-chiffres, qui vieilliraient au premier test ajouté. Au départ (2026-12-15), `src/Domain` et
-`src/Application` sont à 100 % ; la dette est en `Infrastructure` (adaptateurs Doctrine,
-*listeners* Symfony, transports Messenger) et, pour quelques lignes, en `Presentation`.
+**Il n'y en a plus : `coverage-baseline.json` est vide depuis le 2026-12-25.** Les quatre couches sont
+à 100 %, Infrastructure comprise. Toute ligne non couverte est donc refusée, où qu'elle soit : une
+branche arrive avec ses tests, ou avec une entrée de baseline justifiée dans sa MR.
 
-### À traiter plus tard : couvrir l'Infrastructure
-
-**Décidé le 2026-12-15, pas encore fait.** `src/Infrastructure` est à 94,2 % : c'est toute la
-dette restante (14 fichiers, 49 lignes). Le garde-fou l'empêche de grossir, mais d'ici là, ces
-lignes peuvent casser sans qu'un test le dise. Par exemple, si `JwtSubscriber` ne
-s'abonnait plus à ses événements, aucun test ne passerait au rouge : aucun ne le vérifie.
-
-La cible : `src/Infrastructure` à 100 %, la baseline vide. Une ligne qu'on ne peut vraiment pas
-tester devient une exception définitive (`@codeCoverageIgnore` et sa raison), jamais une entrée
-qu'on garde dans la baseline.
-
-| Groupe | Lignes | Piste |
-|---|---|---|
-| `UserEntity` | 11 | **Chercher le code mort d'abord.** `getFullname`, `setFirstname`, `setLastname` et `getPreferredLang` n'ont aucun appelant dans `src/`, `config/` ni `templates/` (vérifié le 2026-12-15). Doctrine hydrate par réflexion, sans passer par les setters. |
-| `DoctrineUserRepository` | 3 | Tri de liste : champ hors liste blanche, direction invalide (`infra.persist`, base). |
-| `LastModifiedListener` | 9 | Collection vide, élément sans date, objet sans `getUpdatedAt()` : un test unitaire. |
-| `JwtSubscriber`, `JwtAuthVersionSubscriber` | 8 | Seulement `getSubscribedEvents()` : un test qui en vérifie le contenu. |
-| Transports Messenger tolérants | 5 | `getMessageCount()` et le retour de la base ou du broker. |
-| `eraseCredentials()` ×2, et 4 lignes isolées | 6 | `eraseCredentials()` est imposée par l'interface et vide : candidate à `@codeCoverageIgnore`. Les autres se couvrent une à une. |
-
-**Par où commencer :** le détail ligne à ligne vient de `make unit-coverage` (rapport HTML). Traiter
-le code mort de `UserEntity` en premier, puis les tests unitaires sans base. Lancer
-`make coverage-baseline` à chaque groupe couvert : l'entrée correspondante doit disparaître de la
-baseline, sans qu'aucune autre ne monte.
-
-**Pièges déjà payés :**
-- ne pas compter sur un cache froid pour couvrir `getSubscribedEvents()` : `bin/coverage`
-  préchauffe le cache précisément pour qu'il ne compte pas ;
-- construire les objets dans le test, pas dans le `#[DataProvider]`, qui n'est pas mesuré ;
-- avant de tester une méthode, vérifier qu'elle sert : `FileInterface` portait deux méthodes mortes
-  (commit `844c8d4`).
+Ce qui a servi à solder l'Infrastructure, et sert encore pour du code nouveau :
+- **chercher le code mort avant d'écrire un test** : `UserEntity` portait dix méthodes sans appelant
+  en production ;
+- **éprouver un abonné par un vrai `EventDispatcher`**, pas en appelant sa méthode : c'est le seul
+  moyen de voir un abonnement perdu, `getSubscribedEvents()` ne tournant sinon qu'à la compilation du
+  conteneur (`JwtSubscriberTest`, `JwtAuthVersionSubscriberTest`) ;
+- **réserver `@codeCoverageIgnore` à ce qui ne s'exécute jamais** : `eraseCredentials()`, imposée par
+  `UserInterface` et que Symfony n'appelle pas quand elle porte `#[Deprecated]`.

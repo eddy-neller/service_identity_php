@@ -54,6 +54,9 @@
         <testsuite name="infra.persist">
             <directory>tests/Infrastructure/Integration/Persistence</directory>
         </testsuite>
+        <testsuite name="infra.symfony.event_listener">
+            <directory>tests/Infrastructure/Unit/Symfony/EventListener</directory>
+        </testsuite>
         <testsuite name="infra.symfony.event_subscriber">
             <directory>tests/Infrastructure/Unit/Symfony/EventSubscriber</directory>
         </testsuite>

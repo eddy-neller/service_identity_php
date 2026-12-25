@@ -10,6 +10,7 @@ use Doctrine\DBAL\Exception\ConnectionException;
 use Doctrine\DBAL\Exception\ConnectionLost;
 use Doctrine\DBAL\Exception\DriverException;
 use Doctrine\DBAL\Exception\TableNotFoundException;
+use LogicException;
 use Monolog\Handler\TestHandler;
 use Monolog\Level;
 use Monolog\Logger;
@@ -22,6 +23,7 @@ use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Messenger\Bridge\Doctrine\Transport\DoctrineTransport;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Exception\TransportException;
+use Symfony\Component\Messenger\Transport\TransportInterface;
 use Throwable;
 
 final class DatabaseOutageTolerantTransportTest extends TestCase
@@ -72,6 +74,20 @@ final class DatabaseOutageTolerantTransportTest extends TestCase
         yield 'conteneur arrete : hote introuvable (08006)' => [new ConnectionException(self::driverFailure('could not translate host name "database" to address', '08006'), null)];
         yield 'connexion coupee par l arret du serveur' => [new ConnectionLost(self::driverFailure('FATAL:  terminating connection due to administrator command', 'HY000'), null)];
         yield 'serveur en cours d arret ou de demarrage (57P03)' => [new DriverException(self::driverFailure('the database system is starting up', '57P03'), null)];
+    }
+
+    /**
+     * Le cas ordinaire : base joignable, les messages passent, sans attente ni journal. Un « de
+     * nouveau joignable » sans panne avant lui ferait chercher un incident qui n'a pas eu lieu.
+     */
+    public function testItStaysSilentWhileTheDatabaseAnswers(): void
+    {
+        $envelope = new Envelope(new stdClass());
+        $this->inner->method('get')->willReturn([$envelope]);
+
+        self::assertSame([$envelope], $this->transport->get());
+        self::assertSame(0, $this->secondsWaited());
+        self::assertSame([], $this->logs->getRecords());
     }
 
     /**
@@ -171,6 +187,28 @@ final class DatabaseOutageTolerantTransportTest extends TestCase
         self::assertSame([$envelope], $transport->all(10));
         self::assertSame($envelope, $transport->find('42'));
         $transport->keepalive($envelope, 30);
+    }
+
+    /**
+     * Un transport decore qui ne sait ni compter ses messages ni les lister : le
+     * decorateur le dit au lieu de rendre un faux zero ou une liste vide, qui feraient croire a une
+     * file vide. La commande echoue alors avec le nom du transport en cause.
+     */
+    public function testItRefusesACapabilityTheDecoratedTransportLacks(): void
+    {
+        $transport = new DatabaseOutageTolerantTransport($this->createStub(TransportInterface::class), $this->clock, $this->logger);
+
+        try {
+            $transport->getMessageCount();
+            self::fail('getMessageCount() should refuse a transport that cannot count.');
+        } catch (LogicException $exception) {
+            self::assertStringContainsString('cannot count its messages', $exception->getMessage());
+        }
+
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessage('cannot list its messages');
+
+        $transport->find('42');
     }
 
     private function secondsWaited(): int

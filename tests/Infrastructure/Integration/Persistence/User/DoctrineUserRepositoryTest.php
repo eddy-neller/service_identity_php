@@ -132,6 +132,20 @@ final class DoctrineUserRepositoryTest extends KernelTestCase
         $this->assertCount(6, $this->listedUsernames(['roles' => ' ']));
     }
 
+    /**
+     * Le tri vient de l'URL : un champ inconnu est ignoré, et une direction inconnue vaut `ASC`. Ni
+     * l'un ni l'autre n'atteint la requête DQL, où il lèverait une erreur.
+     */
+    public function testListIgnoresAnUnknownSortFieldAndReadsAnUnknownDirectionAsAscending(): void
+    {
+        $this->addSearchableUsers();
+
+        $this->assertSame(
+            ['lionXking', 'lion_king', 'okapi', 'zebraFinder'],
+            $this->listedUsernames([], ['password' => 'DESC', 'username' => 'sideways']),
+        );
+    }
+
     private function addSearchableUsers(): void
     {
         $this->repository->add($this->createUser('550e8400-e29b-41d4-a716-446655440081', 'zebraFinder', 'finder@example.com'));
@@ -142,12 +156,13 @@ final class DoctrineUserRepositoryTest extends KernelTestCase
 
     /**
      * @param array<string, string> $filters
+     * @param array<string, string> $orderBy
      *
      * @return list<string>
      */
-    private function listedUsernames(array $filters): array
+    private function listedUsernames(array $filters, array $orderBy = ['username' => 'ASC']): array
     {
-        $result = $this->repository->list($filters, ['username' => 'ASC'], 1, 100);
+        $result = $this->repository->list($filters, $orderBy, 1, 100);
 
         return array_map(static fn (User $user): string => $user->getUsername()->toString(), $result['items']);
     }

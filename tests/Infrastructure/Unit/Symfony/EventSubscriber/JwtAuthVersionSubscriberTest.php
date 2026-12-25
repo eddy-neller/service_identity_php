@@ -7,19 +7,23 @@ namespace App\Tests\Infrastructure\Unit\Symfony\EventSubscriber;
 use App\Infrastructure\Adapter\Token\AuthVersionStoreInterface;
 use App\Infrastructure\Symfony\EventSubscriber\JwtAuthVersionSubscriber;
 use Lexik\Bundle\JWTAuthenticationBundle\Event\JWTDecodedEvent;
+use Lexik\Bundle\JWTAuthenticationBundle\Events;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\EventDispatcher\EventDispatcher;
 
 final class JwtAuthVersionSubscriberTest extends TestCase
 {
     private AuthVersionStoreInterface&MockObject $authVersionStore;
 
-    private JwtAuthVersionSubscriber $subscriber;
+    /** Un vrai dispatcher : un abonnement perdu laisserait passer les tokens révoqués. */
+    private EventDispatcher $dispatcher;
 
     protected function setUp(): void
     {
         $this->authVersionStore = $this->createMock(AuthVersionStoreInterface::class);
-        $this->subscriber = new JwtAuthVersionSubscriber($this->authVersionStore);
+        $this->dispatcher = new EventDispatcher();
+        $this->dispatcher->addSubscriber(new JwtAuthVersionSubscriber($this->authVersionStore));
     }
 
     public function testOnJWTDecodedKeepsAValidCurrentToken(): void
@@ -34,7 +38,7 @@ final class JwtAuthVersionSubscriberTest extends TestCase
             ->with('550e8400-e29b-41d4-a716-446655440000', 'current-version')
             ->willReturn(true);
 
-        $this->subscriber->onJWTDecoded($event);
+        $this->dispatcher->dispatch($event, Events::JWT_DECODED);
 
         $this->assertTrue($event->isValid());
     }
@@ -50,7 +54,7 @@ final class JwtAuthVersionSubscriberTest extends TestCase
             ->method('matches')
             ->willReturn(false);
 
-        $this->subscriber->onJWTDecoded($event);
+        $this->dispatcher->dispatch($event, Events::JWT_DECODED);
 
         $this->assertFalse($event->isValid());
     }
@@ -62,7 +66,7 @@ final class JwtAuthVersionSubscriberTest extends TestCase
         $this->authVersionStore->expects($this->never())
             ->method('matches');
 
-        $this->subscriber->onJWTDecoded($event);
+        $this->dispatcher->dispatch($event, Events::JWT_DECODED);
 
         $this->assertFalse($event->isValid());
     }
